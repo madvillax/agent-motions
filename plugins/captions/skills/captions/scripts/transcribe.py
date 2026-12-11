@@ -7,6 +7,11 @@
     uv run transcribe.py voice.wav -o words.json
     uv run transcribe.py final.mp4 -o words.json --model small --lang en
     uv run transcribe.py vo.wav -o words.json --script script.txt   # fix spellings from a known script
+    uv run transcribe.py vo.wav -o words.json --lang hi --script script.txt   # Hindi
+
+Hindi and other non-English speech: Whisper gets the timings right but often misspells words.
+Pass --script with the exact text (in the writing system you want on screen, e.g. Devanagari) and
+every word comes back spelled right. Without a script the default model is `medium` instead of `small`.
 
 Writes {"language", "duration", "words": [{"text", "start", "end", "prob"}], "segments": [...]}.
 Runs locally (faster-whisper / CTranslate2). The first run downloads the model.
@@ -37,9 +42,12 @@ def align_to_script(words, script_text):
     script = script_text.split()
     a = [norm(w["text"]) for w in words]
     b = [norm(w) for w in script]
-    out = []
+    out, heard = [], 0
     for op, i1, i2, j1, j2 in difflib.SequenceMatcher(a=a, b=b, autojunk=False).get_opcodes():
+        if op == "replace":
+            heard += min(i2 - i1, j2 - j1)
         if op == "equal":
+            heard += i2 - i1
             for k in range(i2 - i1):
                 out.append({**words[i1 + k], "text": script[j1 + k]})
         elif op in ("replace", "insert") and j2 > j1:
@@ -55,6 +63,10 @@ def align_to_script(words, script_text):
                 out.append({"text": script[j1 + k], "start": round(t0 + k * step, 3),
                             "end": round(t0 + (k + 1) * step, 3), "prob": 0.5})
         # "delete": whisper heard words not in the script (fillers) -> drop them
+    if script and heard / len(script) < 0.7:
+        print(f"warning: only {heard} of {len(script)} script words line up with the audio; "
+              "is this the right script for this recording? Unheard words were squeezed in at the end.",
+              file=sys.stderr)
     return out
 
 
@@ -62,12 +74,19 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("input", help="audio or video file")
     ap.add_argument("-o", "--out", default="words.json")
-    ap.add_argument("--model", default="small", help="tiny | base | small | medium | large-v3 (default small)")
+    ap.add_argument("--model", default=None, help="tiny | base | small | medium | large-v3 (default small; medium for non-English without --script)")
     ap.add_argument("--lang", default=None, help="language code, e.g. en, hi; auto-detect when omitted")
     ap.add_argument("--prompt", default=None, help="vocabulary hint: brand and product names")
     ap.add_argument("--script", default=None, help="text file of the exact script; corrects spellings")
     ap.add_argument("--device", default="auto", help="auto | cpu | cuda")
     a = ap.parse_args()
+
+    english = a.lang is None or a.lang.lower().startswith("en")
+    if a.model is None:
+        a.model = "small" if english or a.script else "medium"
+    if not english and not a.script:
+        print(f"note: {a.lang} without --script; Whisper's spelling is unreliable outside English, "
+              "so check the words or pass --script with the exact text", file=sys.stderr)
 
     from faster_whisper import WhisperModel
 

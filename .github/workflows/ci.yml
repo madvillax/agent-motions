@@ -12,8 +12,8 @@ jobs:
         with: { node-version: 24 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - name: Install ffmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install ffmpeg, a Devanagari font and fribidi
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core libfribidi0
       - name: Repo consistency (marketplace, plugins, skills, mirrors, templates, projects)
         run: node scripts/validate.ts --repo
       - name: Shell syntax
@@ -30,6 +30,14 @@ jobs:
           printf '{"words":[{"text":"Ship","start":0,"end":0.3},{"text":"it","start":0.3,"end":0.5},{"text":"today.","start":0.5,"end":0.9}]}' > /tmp/w.json
           python plugins/captions/skills/captions/scripts/captions.py /tmp/w.json --preset short
           test -s /tmp/w.srt && test -s /tmp/w.pages.json
+      - name: Hindi captions smoke test
+        run: |
+          printf '{"words":[{"text":"आपके","start":0,"end":0.4},{"text":"नोट्स","start":0.4,"end":0.8},{"text":"बिखरे","start":0.8,"end":1.2},{"text":"हैं।","start":1.2,"end":1.6}]}' > /tmp/hi.json
+          python plugins/captions/skills/captions/scripts/captions.py /tmp/hi.json --preset short
+          ffmpeg -v error -f lavfi -i color=c=black:s=540x960:d=2 -c:v libx264 -pix_fmt yuv420p /tmp/hi.mp4
+          python -m pip install -q 'pillow>=10.1'
+          python plugins/captions/skills/captions/scripts/burn.py /tmp/hi.mp4 /tmp/hi.pages.json -o /tmp/hi.cap.mp4 | tee /tmp/hi.log
+          grep -q devanagari /tmp/hi.log && test -s /tmp/hi.cap.mp4
       - name: Project scaffold smoke test
         run: |
           for t in $(ls templates); do node scripts/create-project.ts "ci-$t" --template "$t" --duration 17; done

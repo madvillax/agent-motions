@@ -109,7 +109,7 @@ Every picture below was made by this repo's own engines and tools (two are outpu
 - Copy that goes with it: X posts and threads, LinkedIn posts, Instagram captions, newsletters, ad copy for Meta, Google and LinkedIn, YouTube titles, descriptions and chapters
 - `check-script.ts` checks all of it: word budget and per-beat timing, hook, call to action, filler and hype words, uncited claims, reading level and each platform's limits
 - Storyboards that the tools validate
-- Captions and subtitles (SRT, VTT, ASS) from local Whisper, with brand names spelled right
+- Captions and subtitles (SRT, VTT, ASS) from local Whisper, with brand names spelled right, in English, Hindi (Devanagari, shaped correctly when burned in) and other languages
 
 **Sound and delivery**
 
@@ -119,7 +119,7 @@ Every picture below was made by this repo's own engines and tools (two are outpu
 ![A waveform with beat ticks, dashed downbeats and an orange drop marker at 8 seconds](docs/images/music-beats.jpg)
 <sub>`music/beats.py` on a 16 s test track: 120 BPM, downbeats, and the drop at 8 s where the reveal should land.</sub>
 
-- Voice-overs from local text-to-speech, recorded takes, or a voice model through a provider adapter
+- Voice-overs from local text-to-speech (including the system Hindi voice for drafts), recorded takes, or a voice model through a provider adapter
 - Music picked or generated with a clear license, scored to the story; sound effects on cue
 - Beat grids (tempo, downbeats, drops) for cutting on the beat; tracks fitted to length so they end on a downbeat
 - Voice-over ducking, SFX on cue, -14 LUFS masters

@@ -14,6 +14,12 @@ Styles:
     karaoke  whole phrase, spoken words bright, upcoming dim, active coloured
     clean    plain sentence-case lines with a soft shadow               (longform)
     boxed    lines on a rounded translucent box                          (talking heads, busy footage)
+
+Hindi and other complex scripts: captions in Devanagari get a Devanagari font automatically
+(Kohinoor Devanagari on macOS, Noto Sans Devanagari on Linux, Nirmala UI on Windows) and are
+shaped with raqm, so vowel signs and conjuncts join correctly. raqm needs the fribidi library:
+`brew install fribidi` (macOS) or `apt install libfribidi0` (Linux). Without it the script stops
+instead of burning broken text.
 """
 import argparse
 import json
@@ -34,6 +40,58 @@ FONT_CANDIDATES = [
     "C:/Windows/Fonts/arialbd.ttf",
 ]
 
+# Fonts per writing system, tried in order. A .ttc holds several faces; the boldest is picked.
+SCRIPT_FONTS = {
+    "devanagari": [
+        "/System/Library/Fonts/Kohinoor.ttc",                                  # macOS: Kohinoor Devanagari
+        "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf",          # Debian/Ubuntu fonts-noto-core
+        "/usr/share/fonts/noto/NotoSansDevanagari-Bold.ttf",                   # Arch, Fedora
+        "/usr/share/fonts/google-noto/NotoSansDevanagari-Bold.ttf",
+        "/System/Library/Fonts/Supplemental/Devanagari Sangam MN.ttc",
+        "C:/Windows/Fonts/NirmalaB.ttf",                                       # Windows: Nirmala UI Bold
+    ],
+}
+
+# Scripts whose letters change shape or order when joined; they need raqm to render correctly.
+COMPLEX_RANGES = [
+    (0x0590, 0x08FF, "Hebrew/Arabic"), (0x0900, 0x097F, "devanagari"), (0x0980, 0x0DFF, "Indic"),
+    (0x0E00, 0x0EFF, "Thai/Lao"), (0x0F00, 0x0FFF, "Tibetan"), (0x1000, 0x109F, "Myanmar"),
+    (0x1780, 0x17FF, "Khmer"), (0xA8E0, 0xA8FF, "devanagari"),
+]
+
+
+def detect_script(texts):
+    """The first complex script found in the caption text, or None for Latin/Cyrillic/CJK etc."""
+    for t in texts:
+        for ch in t:
+            o = ord(ch)
+            for lo, hi, name in COMPLEX_RANGES:
+                if lo <= o <= hi:
+                    return name
+    return None
+
+
+def raqm_available():
+    from PIL import features
+    return bool(features.check_feature("raqm"))
+
+
+def boldest_face(path):
+    """Index of the boldest face in a font collection (or 0 for a single font)."""
+    if not path.lower().endswith(".ttc"):
+        return 0
+    rank = {"black": 6, "heavy": 6, "extrabold": 5, "bold": 4, "semibold": 3, "demibold": 3, "medium": 2, "regular": 1}
+    best, best_rank = 0, -1
+    for i in range(32):
+        try:
+            name = ImageFont.truetype(path, 20, index=i).getname()[1].lower().replace(" ", "")
+        except OSError:
+            break
+        r = rank.get(name, 0)
+        if r > best_rank:
+            best, best_rank = i, r
+    return best
+
 
 def probe(path):
     out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
@@ -44,17 +102,29 @@ def probe(path):
     return s["width"], s["height"], float(d["format"]["duration"])
 
 
-def load_font(path, size):
-    for p in [path] + FONT_CANDIDATES if path else FONT_CANDIDATES:
+_FACE = {}
+
+
+def load_font(path, size, script=None):
+    """The given font, else one made for the caption's script, else a bold Latin default.
+    Complex scripts are laid out with raqm (checked in main)."""
+    candidates = ([path] if path else []) + SCRIPT_FONTS.get(script, []) + ([] if script in SCRIPT_FONTS else FONT_CANDIDATES)
+    layout = {"layout_engine": ImageFont.Layout.RAQM} if script else {}
+    for p in candidates:
         if p and os.path.exists(p):
-            return ImageFont.truetype(p, size)
+            if p not in _FACE:
+                _FACE[p] = boldest_face(p)
+            return ImageFont.truetype(p, size, index=_FACE[p], **layout)
+    if script:
+        sys.exit(f"no font for {script} captions found; pass --font with a font that covers it "
+                 "(for Hindi: Noto Sans Devanagari, https://fonts.google.com/noto/specimen/Noto+Sans+Devanagari)")
     print("warning: no TTF font found, using Pillow default; pass --font", file=sys.stderr)
     return ImageFont.load_default(size)
 
 
 class Painter:
-    def __init__(self, W, H, a):
-        self.W, self.H, self.a = W, H, a
+    def __init__(self, W, H, a, script=None):
+        self.W, self.H, self.a, self.script = W, H, a, script
         vertical = H > W
         base = a.size or round((W if vertical else H) * {"pop": 0.085, "karaoke": 0.065}.get(a.style, 0.055 if vertical else 0.05))
         self.base = base
@@ -68,12 +138,12 @@ class Painter:
         """Largest size <= base at which every line fits inside the margins."""
         size = self.base
         while size > 12:
-            f = load_font(self.a.font, size)
+            f = load_font(self.a.font, size, self.script)
             widest = max(self.line_width(page, line, f) for line in page["lines"])
             if widest <= self.W - 2 * self.margin:
                 return f
             size = int(size * 0.92)
-        return load_font(self.a.font, size)
+        return load_font(self.a.font, size, self.script)
 
     @staticmethod
     def line_width(page, line, f):
@@ -164,7 +234,13 @@ def main():
     W, H, dur = probe(a.video)
     pages = json.load(open(a.pages, encoding="utf-8"))["pages"]
     out = a.out or os.path.splitext(a.video)[0] + ".captioned.mp4"
-    painter = Painter(W, H, a)
+    script = detect_script(w["text"] for p in pages for w in p["words"])
+    if script and not raqm_available():
+        sys.exit(f"captions contain {script} text, which needs text shaping (raqm) to render correctly, "
+                 "and raqm is not available: install fribidi (macOS: brew install fribidi; "
+                 "Debian/Ubuntu: sudo apt install libfribidi0) and run again. "
+                 "Or put the captions in the HyperFrames composition, which shapes text in Chrome.")
+    painter = Painter(W, H, a, script)
 
     tmp = tempfile.mkdtemp(prefix="captions-")
     blank = os.path.join(tmp, "blank.png")
@@ -198,7 +274,7 @@ def main():
            "-map", "[v]", "-map", "0:a?", "-c:v", "libx264", "-preset", "medium", "-crf", str(a.crf),
            "-c:a", "copy", "-movflags", "+faststart", out]
     subprocess.run(cmd, check=True)
-    print(f"{out}: {len(cache)} caption states over {dur:.1f}s ({a.style})")
+    print(f"{out}: {len(cache)} caption states over {dur:.1f}s ({a.style}{', ' + script if script else ''})")
     if a.keep_frames:
         print(f"frames kept in {tmp}")
     else:

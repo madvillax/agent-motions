@@ -10,8 +10,8 @@ Adapters that **generate** assets for a project: images, video clips, voice-over
 
 | id | Kind | What |
 |---|---|---|
-| `whisper-local` | transcription | faster-whisper word timings (captions, lip-sync, edit points) |
-| `system-tts` | voice | macOS `say` / Linux `espeak-ng` scratch voice-over for timing |
+| `whisper-local` | transcription | faster-whisper word timings (captions, lip-sync, edit points); any language Whisper knows, e.g. `options: { lang: "hi", script: "vo.txt" }` |
+| `system-tts` | voice | macOS `say` / Linux `espeak-ng` scratch voice-over for timing; `options: { lang: "hi" }` picks the Hindi voice (macOS Lekha) |
 | `manual` | any | made by hand or by another skill; listed as a to-do until the file exists |
 
 ## Adding a provider

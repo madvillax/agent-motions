@@ -4,6 +4,7 @@
 //   node scripts/check-script.ts path/to/script.md --kind short --duration 30
 //   node scripts/check-script.ts copy/linkedin.md                      # copy: format from frontmatter
 //   node scripts/check-script.ts <project> --speak                     # also time the VO with the system voice
+//   node scripts/check-script.ts <project> --speak --lang hi           # in another language (auto for Devanagari)
 //   node scripts/check-script.ts <project> --json
 //
 // Video/audio scripts: length vs duration, per-beat fit, hook, call to action, filler and hype,
@@ -18,6 +19,7 @@ import { ROOT, args, readJson } from "./lib/project.ts";
 import type { Project } from "./lib/project.ts";
 import { KIND_OF_TEMPLATE, RATE, checkCopy, checkResearch, checkScript, frontmatter, score, stripCitations } from "./lib/script-check.ts";
 import type { CopyFormat, Finding, Research, ScriptKind } from "./lib/script-check.ts";
+import { speakCommand } from "./lib/system-voice.ts";
 
 const KINDS = Object.keys(RATE) as ScriptKind[];
 const FORMATS: CopyFormat[] = ["x-post", "x-thread", "linkedin-post", "instagram-caption", "newsletter", "ad-copy", "youtube-meta"];
@@ -36,13 +38,12 @@ function loadResearch(path: string | null): Research | null {
 }
 
 /** Speak the VO with the OS voice and measure how long it really takes. */
-function speak(text: string, wordsPerMinute: number): number | null {
+function speak(text: string, wordsPerMinute: number, lang?: string): number | null {
   const tmp = mkdtempSync(join(tmpdir(), "speak-"));
   try {
     const out = join(tmp, process.platform === "darwin" ? "vo.aiff" : "vo.wav");
-    const r = process.platform === "darwin"
-      ? spawnSync("say", ["-r", String(wordsPerMinute), "-o", out, text])
-      : spawnSync("espeak-ng", ["-s", String(wordsPerMinute), "-w", out, text]);
+    const c = speakCommand(text, out, { lang, wordsPerMinute });
+    const r = spawnSync(c.cmd, c.args);
     if (r.status !== 0 || r.error) return null;
     const p = spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", out], { encoding: "utf8" });
     return p.status === 0 ? parseFloat(p.stdout) : null;
@@ -82,7 +83,10 @@ function checkFile(file: string, opts: Record<string, unknown>, project: Project
   ];
   if (opts.speak) {
     const vo = stripCitations(r.rows.map((x) => x.vo).join(" "));
-    const secs = vo ? speak(vo, Math.round(r.rate * 60)) : null;
+    // Language: --lang, lang: in frontmatter, else Hindi when the VO is in Devanagari.
+    const lang = String(opts.lang || data.lang || (/[\u0900-\u097F]/.test(vo) ? "hi" : "")) || undefined;
+    let secs: number | null = null;
+    try { secs = vo ? speak(vo, Math.round(r.rate * 60), lang) : null; } catch (e) { summary.push(`speak: ${(e as Error).message}`); }
     if (secs === null) summary.push("speak: no system voice here (macOS say or espeak-ng)");
     else {
       summary.push(`spoken by the system voice at ${Math.round(r.rate * 60)} wpm: ${secs.toFixed(1)} s`);
@@ -125,7 +129,7 @@ function print(r: Result) {
 if (import.meta.main) {
   const a = parseArgs();
   if (a.help || !a._.length) {
-    console.log("usage: node scripts/check-script.ts <project | file.md | folder> [--kind k] [--duration s] [--rate w/s] [--format f] [--platform p] [--speak] [--json]");
+    console.log("usage: node scripts/check-script.ts <project | file.md | folder> [--kind k] [--duration s] [--rate w/s] [--format f] [--platform p] [--speak] [--lang hi] [--json]");
     console.log(`kinds:   ${KINDS.join(", ")}\nformats: ${FORMATS.join(", ")}`);
     process.exit(a.help ? 0 : 1);
   }

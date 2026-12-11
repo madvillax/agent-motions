@@ -1,0 +1,65 @@
+{
+  "fps": 30,
+  "music": {
+    "file": null,
+    "bpm": null,
+    "beats": null
+  },
+  "scenes": [
+    {
+      "id": "question",
+      "start": 0,
+      "duration": 10,
+      "engine": "hyperframes",
+      "description": "The question, made concrete",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "model",
+      "start": 10,
+      "duration": 40,
+      "engine": "hyperframes",
+      "description": "The idea as a diagram that builds step by step",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "example",
+      "start": 50,
+      "duration": 40,
+      "engine": "hyperframes",
+      "description": "Worked example",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "recap",
+      "start": 90,
+      "duration": 20,
+      "engine": "hyperframes",
+      "description": "The idea in one sentence + one picture",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "next",
+      "start": 110,
+      "duration": 10,
+      "engine": "hyperframes",
+      "description": "What to learn next",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    }
+  ]
+}

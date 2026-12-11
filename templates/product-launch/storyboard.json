@@ -1,0 +1,76 @@
+{
+  "fps": 30,
+  "music": {
+    "file": null,
+    "bpm": null,
+    "beats": null
+  },
+  "scenes": [
+    {
+      "id": "tension",
+      "start": 0,
+      "duration": 6,
+      "engine": "hyperframes",
+      "description": "The old way, in one image",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "reveal",
+      "start": 6,
+      "duration": 6,
+      "engine": "hyperframes",
+      "description": "Product name + one-line promise on the music drop",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "outcome-1",
+      "start": 12,
+      "duration": 8,
+      "engine": "hyperframes",
+      "description": "Outcome 1 happening in the real UI (cursor, click, result)",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "outcome-2",
+      "start": 20,
+      "duration": 8,
+      "engine": "hyperframes",
+      "description": "Outcome 2",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "outcome-3",
+      "start": 28,
+      "duration": 8,
+      "engine": "hyperframes",
+      "description": "Outcome 3",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "logo-cta",
+      "start": 36,
+      "duration": 9,
+      "engine": "hyperframes",
+      "description": "Logo slam, tagline, URL / launch date",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    }
+  ]
+}

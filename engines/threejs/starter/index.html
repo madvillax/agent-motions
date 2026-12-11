@@ -1,0 +1,83 @@
+<!doctype html>
+<!-- Seekable Three.js starter for HyperFrames. Follows the HyperFrames seek protocol:
+     the frame is drawn only from e.detail.time in an "hf-seek" listener (frames render out of
+     order), the root declares data-duration/width/height, randomness is seeded.
+     Opened directly in a browser (no HyperFrames runtime) it plays itself for previewing. -->
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>three starter</title>
+  <style>
+    html, body { margin: 0; background: #0a0a0b; overflow: hidden; }
+    #root { position: absolute; inset: 0; }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="6" data-width="1080" data-height="1920"></div>
+<script type="module">
+import * as THREE from "three";
+
+const root = document.getElementById("root");
+const W = +root.dataset.width, H = +root.dataset.height, DURATION = +root.dataset.duration;
+
+// seeded PRNG: identical scene on every render worker
+function mulberry32(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const rand = mulberry32(42);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+root.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#0a0a0b");
+const camera = new THREE.PerspectiveCamera(35, W / H, 0.1, 100);
+
+scene.add(new THREE.HemisphereLight("#b8c4ff", "#1a1020", 0.6));
+const key = new THREE.DirectionalLight("#ffe9d6", 2.2); key.position.set(3, 4, 5); scene.add(key);   // warm key
+const rim = new THREE.DirectionalLight("#6b8cff", 3); rim.position.set(-4, 2, -4); scene.add(rim);    // cool rim
+
+const hero = new THREE.Mesh(
+  new THREE.TorusKnotGeometry(0.8, 0.28, 256, 32),
+  new THREE.MeshStandardMaterial({ color: "#d9d9e0", metalness: 0.9, roughness: 0.45 }),
+);
+scene.add(hero);
+
+const dots = new THREE.Group();
+for (let i = 0; i < 300; i++) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 8), new THREE.MeshBasicMaterial({ color: "#7c8cff" }));
+  m.position.set((rand() - 0.5) * 8, (rand() - 0.5) * 14, (rand() - 0.5) * 6 - 2);
+  dots.add(m);
+}
+scene.add(dots);
+
+const ease = (x) => 1 - Math.pow(1 - x, 3);
+
+// Pure function of t: nothing here may depend on a previous frame.
+function renderAt(t) {
+  const p = Math.min(Math.max(t / DURATION, 0), 1);
+  const orbit = -0.6 + 1.2 * ease(p);
+  camera.position.set(Math.sin(orbit) * 6, 0.4 + 0.3 * p, Math.cos(orbit) * 6);
+  camera.lookAt(0, 0, 0);
+  hero.rotation.set(t * 0.4, t * 0.6, 0);
+  hero.scale.setScalar(0.6 + 0.4 * ease(Math.min(t / 1.2, 1)));
+  dots.position.y = t * 0.15;
+  renderer.render(scene, camera);
+}
+
+// HyperFrames drives time through this event.
+window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+renderAt(0);
+
+// Preview outside HyperFrames only: play in a plain browser tab.
+if (!window.__hf && !navigator.webdriver) {
+  const t0 = performance.now();
+  const tick = () => { renderAt(((performance.now() - t0) / 1000) % DURATION); requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

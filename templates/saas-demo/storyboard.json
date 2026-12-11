@@ -1,0 +1,76 @@
+{
+  "fps": 30,
+  "music": {
+    "file": null,
+    "bpm": null,
+    "beats": null
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "start": 0,
+      "duration": 5,
+      "engine": "hyperframes",
+      "description": "The end result first",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "problem",
+      "start": 5,
+      "duration": 10,
+      "engine": "hyperframes",
+      "description": "The job the user is trying to do today",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "walkthrough-1",
+      "start": 15,
+      "duration": 20,
+      "engine": "hyperframes",
+      "description": "Step 1 in the real UI, zoomed to what matters",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "walkthrough-2",
+      "start": 35,
+      "duration": 20,
+      "engine": "hyperframes",
+      "description": "Step 2",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "walkthrough-3",
+      "start": 55,
+      "duration": 20,
+      "engine": "hyperframes",
+      "description": "Step 3 and the result",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "cta",
+      "start": 75,
+      "duration": 15,
+      "engine": "hyperframes",
+      "description": "Start free / book a demo",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    }
+  ]
+}

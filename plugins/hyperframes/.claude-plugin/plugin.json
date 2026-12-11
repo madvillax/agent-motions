@@ -1,0 +1,14 @@
+{
+  "name": "hyperframes",
+  "version": "0.1.0",
+  "description": "HyperFrames (HTML rendered to video): launch films, explainers, kinetic type, captions, charts, ~450 registry blocks, media (voice, music, SFX), Figma import, reverse-engineering any video.",
+  "author": {
+    "name": "madvillax"
+  },
+  "keywords": [
+    "hyperframes",
+    "html-video",
+    "motion-graphics",
+    "captions"
+  ]
+}

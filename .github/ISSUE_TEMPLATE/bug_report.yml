@@ -1,0 +1,17 @@
+name: Bug report
+description: Something in a script, skill, template or render is broken
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: "What you ran, what you expected, what you got. Paste the command output." }
+    validations: { required: true }
+  - type: input
+    id: area
+    attributes: { label: Area, placeholder: "e.g. captions/burn.py, scripts/render.ts, templates/product-launch" }
+  - type: textarea
+    id: doctor
+    attributes: { label: tools/doctor.sh output, render: text }
+  - type: input
+    id: agent
+    attributes: { label: Agent, placeholder: "Claude Code / Codex / other, and version" }

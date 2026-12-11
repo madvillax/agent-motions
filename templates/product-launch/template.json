@@ -1,0 +1,22 @@
+{
+  "$comment": "Product launch film",
+  "engine": "hyperframes",
+  "style": "minimal-tech",
+  "master": "long4k",
+  "deliverables": [
+    "long4k",
+    "long",
+    "short",
+    "square"
+  ],
+  "duration": 45,
+  "workflow": "product-launch",
+  "captions": null,
+  "template": "product-launch",
+  "src": "src",
+  "audio": {
+    "music": null,
+    "vo": null,
+    "lufs": -14
+  }
+}

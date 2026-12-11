@@ -1,0 +1,23 @@
+{
+  "$comment": "YouTube longform explainer",
+  "engine": "hyperframes",
+  "style": "documentary",
+  "master": "long",
+  "deliverables": [
+    "long",
+    "short"
+  ],
+  "duration": 300,
+  "workflow": "longform",
+  "captions": {
+    "style": "clean",
+    "burn": false
+  },
+  "template": "youtube-longform",
+  "src": "src",
+  "audio": {
+    "music": null,
+    "vo": null,
+    "lufs": -16
+  }
+}

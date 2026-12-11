@@ -1,0 +1,25 @@
+{
+  "$comment": "Cinematic ad",
+  "engine": "hyperframes",
+  "style": "cinematic",
+  "master": "short",
+  "deliverables": [
+    "short",
+    "feed",
+    "square",
+    "long"
+  ],
+  "duration": 20,
+  "workflow": "marketing",
+  "captions": {
+    "style": "boxed",
+    "burn": true
+  },
+  "template": "cinematic-ads",
+  "src": "src",
+  "audio": {
+    "music": null,
+    "vo": null,
+    "lufs": -14
+  }
+}

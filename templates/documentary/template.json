@@ -1,0 +1,22 @@
+{
+  "$comment": "Documentary",
+  "engine": "hyperframes",
+  "style": "documentary",
+  "master": "long",
+  "deliverables": [
+    "long"
+  ],
+  "duration": 600,
+  "workflow": "longform",
+  "captions": {
+    "style": "clean",
+    "burn": false
+  },
+  "template": "documentary",
+  "src": "src",
+  "audio": {
+    "music": null,
+    "vo": null,
+    "lufs": -16
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "motion-studio",
+  "version": "0.1.0",
+  "description": "Studio director and craft skills: routes every brief to a workflow and engine, plus script writing, storyboarding, cinematography, motion design, 2D/3D/character animation, product marketing and quality control. /new-video",
+  "author": {
+    "name": "madvillax"
+  },
+  "keywords": [
+    "director",
+    "router",
+    "video",
+    "shorts",
+    "longform"
+  ],
+  "license": "MIT"
+}

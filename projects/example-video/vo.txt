@@ -1,0 +1,1 @@
+Your notes are a mess. Watch this. Drop them into Northwind. It sorts every line, pulls out the action items, and writes the summary for you. Northwind Notes. Notes that write themselves.

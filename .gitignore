@@ -1,0 +1,20 @@
+# renders and heavy media
+output/*
+!output/.gitkeep
+projects/*/stills/
+projects/*/generated-assets/*
+!projects/*/generated-assets/.gitkeep
+projects/*/src/out/
+*_frames/
+*.blend1
+out/
+# deps / caches
+node_modules/
+pnpm-lock.yaml
+.remotion/
+__pycache__/
+.DS_Store
+# secrets
+.env
+.env.*
+!.env.example

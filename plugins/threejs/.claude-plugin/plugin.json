@@ -1,0 +1,14 @@
+{
+  "name": "threejs",
+  "version": "0.1.0",
+  "description": "Three.js skills for 3D motion: fundamentals, animation, geometry, materials, lighting, shaders, post-processing, loaders, R3F, performance.",
+  "author": {
+    "name": "madvillax"
+  },
+  "keywords": [
+    "3d",
+    "threejs",
+    "webgl",
+    "r3f"
+  ]
+}

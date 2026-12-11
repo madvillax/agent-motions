@@ -1,0 +1,191 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "agent-motions",
+  "owner": {
+    "name": "madvillax"
+  },
+  "metadata": {
+    "description": "Open-source AI video studio for coding agents: 2D, 3D, product, launch and marketing videos, shorts and longform",
+    "version": "0.1.0",
+    "pluginRoot": "./plugins"
+  },
+  "plugins": [
+    {
+      "name": "motion-studio",
+      "source": "motion-studio",
+      "description": "Studio director and craft skills: routes every brief to a workflow and engine, plus script writing, storyboarding, cinematography, motion design, 2D/3D/character animation, product marketing and quality control. /new-video",
+      "version": "0.1.0",
+      "keywords": [
+        "director",
+        "router",
+        "video",
+        "shorts",
+        "longform"
+      ],
+      "category": "design",
+      "license": "MIT"
+    },
+    {
+      "name": "hyperframes",
+      "source": "hyperframes",
+      "description": "HyperFrames (HTML rendered to video): launch films, explainers, kinetic type, captions, charts, ~450 registry blocks, media (voice, music, SFX), Figma import, reverse-engineering any video.",
+      "version": "0.1.0",
+      "keywords": [
+        "hyperframes",
+        "html-video",
+        "motion-graphics",
+        "captions"
+      ],
+      "category": "design",
+      "license": "MIT"
+    },
+    {
+      "name": "anidoodle",
+      "source": "anidoodle",
+      "description": "Code-drawn 2D art and film in 32 styles with scores composed in code, narration, and multi-aspect product launch renders (anidoodle by Alex Greenshpun).",
+      "version": "0.1.0",
+      "keywords": [
+        "2d",
+        "illustration",
+        "animation",
+        "launch",
+        "music"
+      ],
+      "category": "design",
+      "license": "MIT"
+    },
+    {
+      "name": "threejs",
+      "source": "threejs",
+      "description": "Three.js skills for 3D motion: fundamentals, animation, geometry, materials, lighting, shaders, post-processing, loaders, R3F, performance.",
+      "version": "0.1.0",
+      "keywords": [
+        "3d",
+        "threejs",
+        "webgl",
+        "r3f"
+      ],
+      "category": "design",
+      "license": "MIT"
+    },
+    {
+      "name": "blender-3d",
+      "source": "blender-3d",
+      "description": "3D in Blender over MCP: Finn x Blender shot library (product, logo, maps, data, x-ray, widgets), viral-format workflows, the Ricks Clips Remotion+R3F studio, and Blender MCP export know-how. Bundles the blender-mcp server.",
+      "version": "0.1.0",
+      "keywords": [
+        "3d",
+        "blender",
+        "mcp",
+        "product-shot",
+        "shorts"
+      ],
+      "category": "design",
+      "license": "MIT"
+    },
+    {
+      "name": "launch-motion",
+      "source": "launch-motion",
+      "description": "Product launch films and UI motion reels: cursor choreography, morphing UI, springs, beat-synced music, logo slams.",
+      "version": "0.1.0",
+      "keywords": [
+        "launch",
+        "product",
+        "ui-motion",
+        "startup"
+      ],
+      "category": "design",
+      "license": "MIT"
+    },
+    {
+      "name": "genai-video",
+      "source": "genai-video",
+      "description": "Generative-model video: Higgsfield faceless narrated videos (MiniMax H3 lives in the minimax-h3 plugin).",
+      "version": "0.1.0",
+      "keywords": [
+        "generative",
+        "text-to-video",
+        "faceless",
+        "higgsfield",
+        "minimax"
+      ],
+      "category": "design",
+      "license": "MIT"
+    },
+    {
+      "name": "post-production",
+      "source": "post-production",
+      "description": "Local FFmpeg post: cut, join, reframe 16:9 to 9:16, captions, silence removal, loudness (LUFS), platform exports and checks.",
+      "version": "0.1.0",
+      "keywords": [
+        "ffmpeg",
+        "post",
+        "export",
+        "captions",
+        "loudness"
+      ],
+      "category": "design",
+      "license": "MIT"
+    },
+    {
+      "name": "captions",
+      "source": "captions",
+      "description": "Captions and subtitles: local Whisper word timings, script-corrected spellings, SRT/VTT/ASS, and burned-in pop/karaoke/clean/boxed styles that work on any FFmpeg build.",
+      "version": "0.1.0",
+      "keywords": [
+        "captions",
+        "subtitles",
+        "whisper",
+        "karaoke",
+        "accessibility"
+      ],
+      "category": "design",
+      "license": "MIT"
+    },
+    {
+      "name": "music",
+      "source": "music",
+      "description": "Music and sound design: licensed or generated tracks, scoring to the story arc, beat grids (tempo, downbeats, drops), fit-to-length, SFX cues, voice ducking and -14 LUFS mixes.",
+      "version": "0.1.0",
+      "keywords": [
+        "music",
+        "sound-design",
+        "beat-sync",
+        "sfx",
+        "mixing"
+      ],
+      "category": "design",
+      "license": "MIT"
+    },
+    {
+      "name": "remotion",
+      "source": {
+        "source": "github",
+        "repo": "remotion-dev/skills"
+      },
+      "description": "Remotion's official agent skills (installed from remotion-dev/skills): best practices, captions, create, render, maps, multimedia, studio and more.",
+      "keywords": [
+        "remotion",
+        "react",
+        "video"
+      ],
+      "category": "design",
+      "homepage": "https://github.com/remotion-dev/skills"
+    },
+    {
+      "name": "minimax-h3",
+      "source": {
+        "source": "github",
+        "repo": "MiniMax-AI/MiniMax-H3"
+      },
+      "description": "MiniMax H3 video-generation skills (installed from MiniMax-AI/MiniMax-H3): H3 prompt writing and ready-made generators. Optional, ~90 MB.",
+      "keywords": [
+        "generative",
+        "text-to-video",
+        "minimax"
+      ],
+      "category": "design",
+      "homepage": "https://github.com/MiniMax-AI/MiniMax-H3"
+    }
+  ]
+}

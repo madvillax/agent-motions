@@ -1,0 +1,16 @@
+{
+  "name": "music",
+  "version": "0.1.0",
+  "description": "Music and sound design: licensed or generated tracks, scoring to the story arc, beat grids (tempo, downbeats, drops), fit-to-length, SFX cues, voice ducking and -14 LUFS mixes.",
+  "author": {
+    "name": "madvillax"
+  },
+  "license": "MIT",
+  "keywords": [
+    "music",
+    "sound-design",
+    "beat-sync",
+    "sfx",
+    "mixing"
+  ]
+}

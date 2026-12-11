@@ -1,0 +1,60 @@
+{
+  "fps": 30,
+  "music": { "file": null, "bpm": 120, "beats": null },
+  "scenes": [
+    {
+      "id": "hook",
+      "start": 0,
+      "duration": 2,
+      "engine": "hyperframes",
+      "description": "Chaotic sticky notes and half-sentences fill the frame; headline slams in word by word.",
+      "camera": "static, 3% push-in",
+      "text": ["YOUR NOTES", "ARE A MESS"],
+      "transition_out": "hard cut on the beat",
+      "assets": ["assets/brand-kits/example/brand.json"],
+      "generate": [
+        { "kind": "voice", "provider": "system-tts", "prompt": "Your notes are a mess. Watch this. Drop them into Northwind. It sorts every line, pulls out the action items, and writes the summary for you. Northwind Notes. Notes that write themselves.", "out": "generated-assets/vo.wav", "options": { "rate": 175 } }
+      ]
+    },
+    {
+      "id": "drop-in",
+      "start": 2,
+      "duration": 3.333,
+      "engine": "hyperframes",
+      "description": "The cursor drags the pile of notes into a Northwind window that springs open.",
+      "camera": "follow the cursor, slight zoom toward the window",
+      "text": ["DROP THEM IN"],
+      "transition_out": "morph: window expands to full frame",
+      "assets": [],
+      "generate": [
+        { "kind": "transcription", "provider": "whisper-local", "input": "generated-assets/vo.wav", "out": "generated-assets/words.json", "options": { "model": "base.en", "lang": "en", "script": "vo.txt" } }
+      ]
+    },
+    {
+      "id": "sort",
+      "start": 5.333,
+      "duration": 10,
+      "engine": "hyperframes",
+      "description": "Notes fly into place: headings, action items with owner avatars, then a summary card writes itself.",
+      "camera": "zoom to each section as it forms",
+      "text": ["SORTED", "ACTION ITEMS", "SUMMARY"],
+      "transition_out": "blur swap",
+      "assets": [],
+      "generate": [
+        { "kind": "music", "provider": "manual", "prompt": "minimal electronic pluck, 120 BPM, builds to a drop at ~5.3 s, button ending at 20 s; licensed or composed", "out": "assets/audio/music.wav" }
+      ]
+    },
+    {
+      "id": "logo",
+      "start": 15.333,
+      "duration": 4.667,
+      "engine": "hyperframes",
+      "description": "The clean doc settles; Northwind logo and tagline land on the final hit; URL underneath.",
+      "camera": "static",
+      "text": ["Northwind Notes", "Notes that write themselves.", "northwind.example"],
+      "transition_out": "none",
+      "assets": [],
+      "generate": []
+    }
+  ]
+}

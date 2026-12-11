@@ -1,0 +1,27 @@
+// Copy to providers/<kind-folder>/<id>.ts and fill in. The registry picks it up by `id`.
+// Keep secrets in .env (see .env.example); never hard-code keys.
+//
+// Kind folders: image-generation, video-generation, voice-generation, music-generation, transcription.
+import { writeFileSync } from "node:fs";
+import type { Provider } from "../types.ts";
+
+const provider: Provider = {
+  id: "example-image",                       // storyboard.json: "provider": "example-image"
+  kinds: ["image"],
+  description: "Example HTTP image API",
+  requiredEnv: ["EXAMPLE_API_KEY"],
+  local: false,
+  async generate(job, ctx) {
+    const res = await fetch("https://api.example.com/v1/images", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${ctx.env.EXAMPLE_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: job.prompt, ...(job.options ?? {}) }),
+    });
+    if (!res.ok) throw new Error(`example-image ${res.status}: ${await res.text()}`);
+    const { url, model, seed } = (await res.json()) as { url: string; model: string; seed: number };
+    const bytes = Buffer.from(await (await fetch(url)).arrayBuffer());
+    writeFileSync(ctx.outPath, bytes);
+    return { file: ctx.outPath, model, seed, license: "Example ToS: commercial use on paid plans" };
+  },
+};
+export default provider;

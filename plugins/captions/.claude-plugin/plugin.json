@@ -1,0 +1,16 @@
+{
+  "name": "captions",
+  "version": "0.1.0",
+  "description": "Captions and subtitles: local Whisper word timings, script-corrected spellings, SRT/VTT/ASS, and burned-in pop/karaoke/clean/boxed styles that work on any FFmpeg build.",
+  "author": {
+    "name": "madvillax"
+  },
+  "license": "MIT",
+  "keywords": [
+    "captions",
+    "subtitles",
+    "whisper",
+    "karaoke",
+    "accessibility"
+  ]
+}

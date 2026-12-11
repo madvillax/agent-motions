@@ -1,0 +1,24 @@
+{
+  "extraKnownMarketplaces": {
+    "agent-motions": {
+      "source": {
+        "source": "directory",
+        "path": "."
+      }
+    }
+  },
+  "enabledPlugins": {
+    "motion-studio@agent-motions": true,
+    "hyperframes@agent-motions": true,
+    "anidoodle@agent-motions": true,
+    "threejs@agent-motions": true,
+    "blender-3d@agent-motions": true,
+    "launch-motion@agent-motions": true,
+    "genai-video@agent-motions": true,
+    "post-production@agent-motions": true,
+    "captions@agent-motions": true,
+    "music@agent-motions": true,
+    "remotion@agent-motions": true,
+    "minimax-h3@agent-motions": false
+  }
+}

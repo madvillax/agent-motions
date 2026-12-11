@@ -1,0 +1,331 @@
+{
+  "$comment": "Upstream source of every skill in this repo. tools/sync-skills.py reads this file. 'path' is the skill folder inside the upstream repo ('.' = repo root); 'include' is an allow-list, 'exclude' paths are left out. source 'local' = authored here. 'upstream_plugins' are installed straight from their own repos by the marketplace because their licenses do not allow redistribution; they are never copied into this repo.",
+  "skills": [
+    {
+      "plugin": "motion-studio",
+      "skill": "video-director",
+      "source": "local",
+      "license": "MIT"
+    },
+    {
+      "plugin": "motion-studio",
+      "skill": "script-writing",
+      "source": "local",
+      "license": "MIT"
+    },
+    {
+      "plugin": "motion-studio",
+      "skill": "storyboarding",
+      "source": "local",
+      "license": "MIT"
+    },
+    {
+      "plugin": "motion-studio",
+      "skill": "cinematography",
+      "source": "local",
+      "license": "MIT"
+    },
+    {
+      "plugin": "motion-studio",
+      "skill": "motion-design",
+      "source": "local",
+      "license": "MIT"
+    },
+    {
+      "plugin": "motion-studio",
+      "skill": "2d-animation",
+      "source": "local",
+      "license": "MIT"
+    },
+    {
+      "plugin": "motion-studio",
+      "skill": "3d-animation",
+      "source": "local",
+      "license": "MIT"
+    },
+    {
+      "plugin": "motion-studio",
+      "skill": "character-animation",
+      "source": "local",
+      "license": "MIT"
+    },
+    {
+      "plugin": "motion-studio",
+      "skill": "product-marketing",
+      "source": "local",
+      "license": "MIT"
+    },
+    {
+      "plugin": "motion-studio",
+      "skill": "quality-control",
+      "source": "local",
+      "license": "MIT"
+    },
+    {
+      "plugin": "captions",
+      "skill": "captions",
+      "source": "local",
+      "license": "MIT"
+    },
+    {
+      "plugin": "music",
+      "skill": "music",
+      "source": "local",
+      "license": "MIT"
+    },
+    {
+      "plugin": "hyperframes",
+      "skill": "hyperframes",
+      "repo": "heygen-com/hyperframes",
+      "path": "skills/hyperframes",
+      "license": "Apache-2.0",
+      "commit": "bf4ce935e624d29cb332d1306c69a371991be9e5"
+    },
+    {
+      "plugin": "hyperframes",
+      "skill": "hyperframes-cli",
+      "repo": "heygen-com/hyperframes",
+      "path": "skills/hyperframes-cli",
+      "license": "Apache-2.0",
+      "commit": "bf4ce935e624d29cb332d1306c69a371991be9e5"
+    },
+    {
+      "plugin": "hyperframes",
+      "skill": "hyperframes-registry",
+      "repo": "heygen-com/hyperframes",
+      "path": "skills/hyperframes-registry",
+      "license": "Apache-2.0",
+      "commit": "bf4ce935e624d29cb332d1306c69a371991be9e5"
+    },
+    {
+      "plugin": "hyperframes",
+      "skill": "media-use",
+      "repo": "heygen-com/hyperframes",
+      "path": "skills/media-use",
+      "license": "Apache-2.0",
+      "commit": "bf4ce935e624d29cb332d1306c69a371991be9e5"
+    },
+    {
+      "plugin": "hyperframes",
+      "skill": "reverse-any-video",
+      "repo": "heygen-com/hyperframes",
+      "path": "skills/reverse-any-video",
+      "license": "Apache-2.0",
+      "commit": "bf4ce935e624d29cb332d1306c69a371991be9e5"
+    },
+    {
+      "plugin": "hyperframes",
+      "skill": "style-sampling",
+      "repo": "heygen-com/hyperframes",
+      "path": "skills/style-sampling",
+      "license": "Apache-2.0",
+      "commit": "bf4ce935e624d29cb332d1306c69a371991be9e5"
+    },
+    {
+      "plugin": "hyperframes",
+      "skill": "figma",
+      "repo": "heygen-com/hyperframes",
+      "path": "skills/figma",
+      "license": "Apache-2.0",
+      "commit": "bf4ce935e624d29cb332d1306c69a371991be9e5"
+    },
+    {
+      "plugin": "hyperframes",
+      "skill": "slideshow",
+      "repo": "heygen-com/hyperframes",
+      "path": "skills/slideshow",
+      "license": "Apache-2.0",
+      "commit": "bf4ce935e624d29cb332d1306c69a371991be9e5"
+    },
+    {
+      "plugin": "hyperframes",
+      "skill": "remotion-to-hyperframes",
+      "repo": "heygen-com/hyperframes",
+      "path": "skills/remotion-to-hyperframes",
+      "license": "Apache-2.0",
+      "commit": "bf4ce935e624d29cb332d1306c69a371991be9e5"
+    },
+    {
+      "plugin": "anidoodle",
+      "skill": "anidoodle",
+      "repo": "alexgreensh/anidoodle",
+      "path": "skills/anidoodle",
+      "license": "Apache-2.0",
+      "commit": "4c782c89199ed27ab6394b9b1a744eb61e9fc159"
+    },
+    {
+      "plugin": "threejs",
+      "skill": "threejs-fundamentals",
+      "repo": "cloudai-x/threejs-skills",
+      "path": "skills/threejs-fundamentals",
+      "license": "MIT",
+      "commit": "0e181866f095b5f06d005133876e926515390d95"
+    },
+    {
+      "plugin": "threejs",
+      "skill": "threejs-animation",
+      "repo": "cloudai-x/threejs-skills",
+      "path": "skills/threejs-animation",
+      "license": "MIT",
+      "commit": "0e181866f095b5f06d005133876e926515390d95"
+    },
+    {
+      "plugin": "threejs",
+      "skill": "threejs-geometry",
+      "repo": "cloudai-x/threejs-skills",
+      "path": "skills/threejs-geometry",
+      "license": "MIT",
+      "commit": "0e181866f095b5f06d005133876e926515390d95"
+    },
+    {
+      "plugin": "threejs",
+      "skill": "threejs-materials",
+      "repo": "cloudai-x/threejs-skills",
+      "path": "skills/threejs-materials",
+      "license": "MIT",
+      "commit": "0e181866f095b5f06d005133876e926515390d95"
+    },
+    {
+      "plugin": "threejs",
+      "skill": "threejs-lighting",
+      "repo": "cloudai-x/threejs-skills",
+      "path": "skills/threejs-lighting",
+      "license": "MIT",
+      "commit": "0e181866f095b5f06d005133876e926515390d95"
+    },
+    {
+      "plugin": "threejs",
+      "skill": "threejs-shaders",
+      "repo": "cloudai-x/threejs-skills",
+      "path": "skills/threejs-shaders",
+      "license": "MIT",
+      "commit": "0e181866f095b5f06d005133876e926515390d95"
+    },
+    {
+      "plugin": "threejs",
+      "skill": "threejs-postprocessing",
+      "repo": "cloudai-x/threejs-skills",
+      "path": "skills/threejs-postprocessing",
+      "license": "MIT",
+      "commit": "0e181866f095b5f06d005133876e926515390d95"
+    },
+    {
+      "plugin": "threejs",
+      "skill": "threejs-textures",
+      "repo": "cloudai-x/threejs-skills",
+      "path": "skills/threejs-textures",
+      "license": "MIT",
+      "commit": "0e181866f095b5f06d005133876e926515390d95"
+    },
+    {
+      "plugin": "threejs",
+      "skill": "threejs-loaders",
+      "repo": "cloudai-x/threejs-skills",
+      "path": "skills/threejs-loaders",
+      "license": "MIT",
+      "commit": "0e181866f095b5f06d005133876e926515390d95"
+    },
+    {
+      "plugin": "threejs",
+      "skill": "threejs-asset-pipeline",
+      "repo": "cloudai-x/threejs-skills",
+      "path": "skills/threejs-asset-pipeline",
+      "license": "MIT",
+      "commit": "0e181866f095b5f06d005133876e926515390d95"
+    },
+    {
+      "plugin": "threejs",
+      "skill": "threejs-react-three-fiber",
+      "repo": "cloudai-x/threejs-skills",
+      "path": "skills/threejs-react-three-fiber",
+      "license": "MIT",
+      "commit": "0e181866f095b5f06d005133876e926515390d95"
+    },
+    {
+      "plugin": "threejs",
+      "skill": "threejs-performance",
+      "repo": "cloudai-x/threejs-skills",
+      "path": "skills/threejs-performance",
+      "license": "MIT",
+      "commit": "0e181866f095b5f06d005133876e926515390d95"
+    },
+    {
+      "plugin": "blender-3d",
+      "skill": "finn-x-blender-mcp",
+      "source": "local",
+      "note": "unpacked from finn-x-blender-mcp.md by tools/unpack-bundle.py",
+      "license": "Used with permission of the author (@finnardley); not covered by the repo MIT license"
+    },
+    {
+      "plugin": "blender-3d",
+      "skill": "ricks-clips-studio",
+      "source": "local",
+      "note": "unpacked from finn-x-blender-mcp.md by tools/unpack-bundle.py",
+      "license": "Used with permission of the author (@finnardley); not covered by the repo MIT license"
+    },
+    {
+      "plugin": "blender-3d",
+      "skill": "blender-mcp",
+      "repo": "vladmdgolam/agent-skills",
+      "path": "skills/blender-mcp",
+      "license": "MIT",
+      "commit": "b66d157341c7c08023f6ef61324bd3ba3c1b6f85"
+    },
+    {
+      "plugin": "launch-motion",
+      "skill": "product-launch-motion",
+      "repo": "AbubakrChan/product-launch-motion",
+      "path": ".",
+      "license": "MIT",
+      "commit": "edbfb105382f21507bad895d8b5f6e0faa67487c",
+      "include": [
+        "SKILL.md",
+        "README.md",
+        "LICENSE",
+        "NOTICE",
+        "references",
+        "legacy"
+      ]
+    },
+    {
+      "plugin": "genai-video",
+      "skill": "higgsfield-faceless-video",
+      "repo": "higgsfield-ai/skills",
+      "path": "higgsfield-faceless-video",
+      "commit": "27000402070db19d958789d05b3b52b6f4718d7c",
+      "license": "MIT"
+    },
+    {
+      "plugin": "post-production",
+      "skill": "ffmpeg-skill",
+      "repo": "kajisho5/ffmpeg-skill",
+      "path": ".",
+      "license": "MIT",
+      "commit": "b94e605d6ed5deb0d89113c92dad1248013f6793",
+      "include": [
+        "SKILL.md",
+        "LICENSE",
+        "package.json",
+        "mcp",
+        "references",
+        "scripts",
+        "templates",
+        "docs/contract.md"
+      ]
+    }
+  ],
+  "upstream_plugins": [
+    {
+      "plugin": "remotion",
+      "repo": "remotion-dev/skills",
+      "skills": "remotion-best-practices, remotion-captions, remotion-create, remotion-render, remotion-maps, remotion-multimedia and more",
+      "reason": "no license upstream"
+    },
+    {
+      "plugin": "minimax-h3",
+      "repo": "MiniMax-AI/MiniMax-H3",
+      "skills": "h3-prompt-writing and H3 video generators",
+      "reason": "no license upstream; 93 MB, so off by default"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "post-production",
+  "version": "0.1.0",
+  "description": "Local FFmpeg post: cut, join, reframe 16:9 to 9:16, captions, silence removal, loudness (LUFS), platform exports and checks.",
+  "author": {
+    "name": "madvillax"
+  },
+  "keywords": [
+    "ffmpeg",
+    "post",
+    "export",
+    "captions",
+    "loudness"
+  ]
+}

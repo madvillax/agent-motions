@@ -1,0 +1,14 @@
+{
+  "name": "launch-motion",
+  "version": "0.1.0",
+  "description": "Product launch films and UI motion reels: cursor choreography, morphing UI, springs, beat-synced music, logo slams.",
+  "author": {
+    "name": "madvillax"
+  },
+  "keywords": [
+    "launch",
+    "product",
+    "ui-motion",
+    "startup"
+  ]
+}

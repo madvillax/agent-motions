@@ -1,0 +1,23 @@
+{
+  "$comment": "Animated story",
+  "engine": "anidoodle",
+  "style": "cartoon",
+  "master": "short",
+  "deliverables": [
+    "short",
+    "long"
+  ],
+  "duration": 60,
+  "workflow": "animated-story",
+  "captions": {
+    "style": "karaoke",
+    "burn": true
+  },
+  "template": "animated-stories",
+  "src": "src",
+  "audio": {
+    "music": null,
+    "vo": null,
+    "lufs": -14
+  }
+}

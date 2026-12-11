@@ -1,0 +1,22 @@
+{
+  "$comment": "YouTube Short / Reel / TikTok",
+  "engine": "hyperframes",
+  "style": "motion-graphics",
+  "master": "short",
+  "deliverables": [
+    "short"
+  ],
+  "duration": 30,
+  "workflow": "shorts",
+  "captions": {
+    "style": "pop",
+    "burn": true
+  },
+  "template": "youtube-shorts",
+  "src": "src",
+  "audio": {
+    "music": null,
+    "vo": null,
+    "lufs": -14
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "engine": "hyperframes",
+  "style": "minimal-tech",
+  "master": "short",
+  "deliverables": [
+    "short"
+  ],
+  "duration": 20,
+  "workflow": "shorts",
+  "captions": {
+    "style": "pop",
+    "burn": true
+  },
+  "template": "youtube-shorts",
+  "src": "src",
+  "audio": {
+    "music": null,
+    "vo": null,
+    "lufs": -14
+  },
+  "title": "Northwind Notes - launch short",
+  "slug": "example-video"
+}

@@ -1,0 +1,65 @@
+{
+  "fps": 30,
+  "music": {
+    "file": null,
+    "bpm": null,
+    "beats": null
+  },
+  "scenes": [
+    {
+      "id": "cold-open",
+      "start": 0,
+      "duration": 45,
+      "engine": "hyperframes",
+      "description": "The pivotal moment, before context",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "act-1",
+      "start": 45,
+      "duration": 180,
+      "engine": "hyperframes",
+      "description": "Setup: people, place, stakes",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "act-2",
+      "start": 225,
+      "duration": 180,
+      "engine": "hyperframes",
+      "description": "Complication: what went wrong / changed",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "act-3",
+      "start": 405,
+      "duration": 150,
+      "engine": "hyperframes",
+      "description": "Resolution and what it means now",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "outro",
+      "start": 555,
+      "duration": 45,
+      "engine": "hyperframes",
+      "description": "Final image, credits, sources",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    }
+  ]
+}

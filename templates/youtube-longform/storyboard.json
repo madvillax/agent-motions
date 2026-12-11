@@ -1,0 +1,76 @@
+{
+  "fps": 30,
+  "music": {
+    "file": null,
+    "bpm": null,
+    "beats": null
+  },
+  "scenes": [
+    {
+      "id": "cold-open",
+      "start": 0,
+      "duration": 20,
+      "engine": "hyperframes",
+      "description": "The most surprising moment of the video, first",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "intro",
+      "start": 20,
+      "duration": 10,
+      "engine": "hyperframes",
+      "description": "Title + promise of what the viewer will understand",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "chapter-1",
+      "start": 30,
+      "duration": 80,
+      "engine": "hyperframes",
+      "description": "Build the mental model, step 1",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "chapter-2",
+      "start": 110,
+      "duration": 80,
+      "engine": "hyperframes",
+      "description": "Step 2 + a concrete example",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "chapter-3",
+      "start": 190,
+      "duration": 80,
+      "engine": "hyperframes",
+      "description": "Step 3 + the implication",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "outro",
+      "start": 270,
+      "duration": 30,
+      "engine": "hyperframes",
+      "description": "Recap in one line, next video, subscribe",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    }
+  ]
+}

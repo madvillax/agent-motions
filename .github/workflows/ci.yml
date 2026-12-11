@@ -1,0 +1,36 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Repo consistency (marketplace, plugins, skills, mirrors, templates, projects)
+        run: node scripts/validate.ts --repo
+      - name: Shell syntax
+        run: for f in tools/*.sh; do bash -n "$f"; done
+      - name: Python syntax
+        run: python -m py_compile plugins/*/skills/*/scripts/*.py tools/*.py engines/*/starter/*.py
+      - name: Captions smoke test
+        run: |
+          printf '{"words":[{"text":"Ship","start":0,"end":0.3},{"text":"it","start":0.3,"end":0.5},{"text":"today.","start":0.5,"end":0.9}]}' > /tmp/w.json
+          python plugins/captions/skills/captions/scripts/captions.py /tmp/w.json --preset short
+          test -s /tmp/w.srt && test -s /tmp/w.pages.json
+      - name: Project scaffold smoke test
+        run: |
+          for t in $(ls templates); do node scripts/create-project.ts "ci-$t" --template "$t" --duration 17; done
+          for p in projects/*-ci-*; do node scripts/validate.ts "$p"; done
+      - name: Export preset smoke test
+        run: |
+          ffmpeg -v error -f lavfi -i testsrc2=s=1920x1080:r=30:d=2 -f lavfi -i sine=d=2 -shortest -c:v libx264 -c:a aac /tmp/m.mp4
+          bash tools/export.sh short /tmp/m.mp4 /tmp/s.mp4
+          ffprobe -v error -show_entries stream=width,height -of csv=p=0 /tmp/s.mp4 | grep -q 1080,1920

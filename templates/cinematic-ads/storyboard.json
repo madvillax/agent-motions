@@ -1,0 +1,54 @@
+{
+  "fps": 30,
+  "music": {
+    "file": null,
+    "bpm": null,
+    "beats": null
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "start": 0,
+      "duration": 3,
+      "engine": "hyperframes",
+      "description": "Arresting image: scale, light or motion",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "desire",
+      "start": 3,
+      "duration": 6,
+      "engine": "hyperframes",
+      "description": "The feeling the product gives, not the product",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "product",
+      "start": 9,
+      "duration": 6,
+      "engine": "hyperframes",
+      "description": "Hero shot of the product, premium light",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "cta",
+      "start": 15,
+      "duration": 5,
+      "engine": "hyperframes",
+      "description": "Brand, offer, action",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    }
+  ]
+}

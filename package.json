@@ -1,0 +1,26 @@
+{
+  "name": "agent-motions",
+  "version": "0.1.0",
+  "description": "Open-source AI video studio for coding agents: 2D, 3D, product, launch and marketing videos, shorts and longform.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "new": "node scripts/create-project.ts",
+    "validate": "node scripts/validate.ts",
+    "check": "node scripts/validate.ts --repo",
+    "assets": "node scripts/generate-assets.ts",
+    "preview": "node scripts/preview.ts",
+    "render": "node scripts/render.ts",
+    "doctor": "bash tools/doctor.sh",
+    "sync-skills": "python3 -I tools/sync-skills.py",
+    "wf:shorts": "node workflows/shorts.ts",
+    "wf:longform": "node workflows/longform.ts",
+    "wf:launch": "node workflows/product-launch.ts",
+    "wf:story": "node workflows/animated-story.ts",
+    "wf:marketing": "node workflows/marketing.ts"
+  },
+  "repository": { "type": "git", "url": "https://github.com/madvillax/agent-motions.git" },
+  "keywords": ["ai-video", "agent-skills", "claude-code", "codex", "hyperframes", "remotion", "threejs", "blender", "manim", "motion-graphics"]
+}

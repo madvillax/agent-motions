@@ -1,0 +1,23 @@
+{
+  "$comment": "SaaS product demo",
+  "engine": "hyperframes",
+  "style": "minimal-tech",
+  "master": "long",
+  "deliverables": [
+    "long",
+    "short"
+  ],
+  "duration": 90,
+  "workflow": "product-launch",
+  "captions": {
+    "style": "clean",
+    "burn": false
+  },
+  "template": "saas-demo",
+  "src": "src",
+  "audio": {
+    "music": null,
+    "vo": null,
+    "lufs": -14
+  }
+}

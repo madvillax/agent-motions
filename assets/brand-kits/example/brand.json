@@ -1,0 +1,8 @@
+{
+  "name": "Northwind",
+  "colors": { "background": "#0A0A0B", "text": "#F5F5F4", "accent": "#7C8CFF", "muted": "#8A8A93" },
+  "fonts": { "display": "Inter", "text": "Inter", "files": [] },
+  "logo": { "light": "logo-light.svg", "dark": "logo-dark.svg" },
+  "voice": "Confident, plain words, short sentences. No hype words.",
+  "tagline": "Notes that write themselves."
+}

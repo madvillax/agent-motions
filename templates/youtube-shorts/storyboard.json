@@ -1,0 +1,54 @@
+{
+  "fps": 30,
+  "music": {
+    "file": null,
+    "bpm": null,
+    "beats": null
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "start": 0,
+      "duration": 3,
+      "engine": "hyperframes",
+      "description": "Pattern-break visual + the hook line on screen from frame 1",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "setup",
+      "start": 3,
+      "duration": 5,
+      "engine": "hyperframes",
+      "description": "The problem in the viewer's words",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "turn",
+      "start": 8,
+      "duration": 15,
+      "engine": "hyperframes",
+      "description": "The answer, shown not told: 3-5 quick beats cut on the music",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    },
+    {
+      "id": "payoff",
+      "start": 23,
+      "duration": 7,
+      "engine": "hyperframes",
+      "description": "Result + one CTA",
+      "camera": "",
+      "text": [],
+      "assets": [],
+      "generate": []
+    }
+  ]
+}

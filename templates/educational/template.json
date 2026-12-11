@@ -1,0 +1,23 @@
+{
+  "$comment": "Educational explainer",
+  "engine": "hyperframes",
+  "style": "motion-graphics",
+  "master": "long",
+  "deliverables": [
+    "long",
+    "short"
+  ],
+  "duration": 120,
+  "workflow": "longform",
+  "captions": {
+    "style": "clean",
+    "burn": false
+  },
+  "template": "educational",
+  "src": "src",
+  "audio": {
+    "music": null,
+    "vo": null,
+    "lufs": -16
+  }
+}

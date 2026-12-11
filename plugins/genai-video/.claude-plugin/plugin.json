@@ -1,0 +1,13 @@
+{
+  "name": "genai-video",
+  "version": "0.1.0",
+  "description": "Generative footage: Higgsfield faceless narrated videos (explainers, documentaries, kids songs).",
+  "author": {
+    "name": "madvillax"
+  },
+  "keywords": [
+    "generative",
+    "faceless",
+    "higgsfield"
+  ]
+}

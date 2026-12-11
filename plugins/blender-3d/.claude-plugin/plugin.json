@@ -1,0 +1,15 @@
+{
+  "name": "blender-3d",
+  "version": "0.1.0",
+  "description": "3D in Blender over MCP: Finn x Blender shot library (product, logo, maps, data, x-ray, widgets), viral-format workflows, the Ricks Clips Remotion+R3F studio, and Blender MCP export know-how. Bundles the blender-mcp server.",
+  "author": {
+    "name": "madvillax"
+  },
+  "keywords": [
+    "3d",
+    "blender",
+    "mcp",
+    "product-shot",
+    "shorts"
+  ]
+}

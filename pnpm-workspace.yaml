@@ -1,0 +1,5 @@
+# Engine projects that carry their own package.json (HyperFrames, Remotion, anidoodle scaffolds)
+# join the workspace, so one `pnpm install` at the root covers them.
+packages:
+  - "projects/*/src"
+  - "engines/*/starter"

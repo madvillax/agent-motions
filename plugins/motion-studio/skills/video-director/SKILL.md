@@ -1,0 +1,79 @@
+---
+name: video-director
+description: Read first for any video request in the agent-motions studio - 2D animation, 3D, product motion, startup/product launch films, SaaS demos, marketing ads, explainers, animated stories, UGC-style shorts, documentaries, generative AI footage, shorts (9:16) or longform (16:9). Picks the workflow, template, style and engine, names the 2-4 skills to load, and runs brief -> script -> storyboard -> assets -> build -> still -> render -> QA.
+---
+
+# Video Director
+
+You direct; the engine skills build. Turn a brief into the right workflow, engine and format, get one approved frame, then hand each stage to its skill. Load only the skills a stage names, never all of them.
+
+## 1. Start the project
+
+| The request is... | Workflow (creates the project + prints the stage plan) |
+|---|---|
+| a short / reel / TikTok | `node workflows/shorts.ts <name>` |
+| a YouTube video, explainer, tutorial, documentary | `node workflows/longform.ts <name>` |
+| a startup / product launch film | `node workflows/product-launch.ts <name>` |
+| an animated story with characters | `node workflows/animated-story.ts <name>` |
+| ads / marketing creative / hook tests | `node workflows/marketing.ts <name>` |
+
+Override defaults with `--title`, `--style`, `--engine`, `--duration`, `--master`, `--deliverables`. Other templates (`saas-demo`, `educational`, `documentary`, `cinematic-ads`, ...) via `node scripts/create-project.ts <name> --template <t>`. Projects live in `projects/<date>-<slug>/`.
+
+Settle before building, ask once for what is truly missing (brand assets, exact copy, product URL), decide the rest and log it in `brief.md`:
+
+| Question | Default |
+|---|---|
+| Kind of video | infer from the wording |
+| Platform / format | short = 9:16 1080x1920 30 fps; longform = 16:9 1920x1080 |
+| Length | short 15-45 s · launch 30-60 s · longform 3-10 min |
+| Style | one of `styles/*.md` |
+| Sound | music + SFX; voice-over when there is a script |
+
+## 2. Route each scene to an engine
+
+| The scene is... | Engine | Skills |
+|---|---|---|
+| Launch film, UI motion, cursor + morphing UI, logo slam | HyperFrames | `launch-motion:product-launch-motion`, `hyperframes:hyperframes`, `motion-studio:motion-design` |
+| Motion graphics: kinetic type, charts, lower thirds, transitions | HyperFrames | `hyperframes:hyperframes`, `hyperframes:hyperframes-registry` |
+| Hand-drawn / illustrated 2D (32 styles), scored loops, multi-aspect launch | anidoodle | `anidoodle:anidoodle`, `motion-studio:2d-animation` |
+| Flat-vector explainer (Kurzgesagt / Infographics / Stickman / maps) | code | `blender-3d:finn-x-blender-mcp` (W01-W03, W09) |
+| Maths, physics, diagrams | Manim | `engines/manim/README.md`, `motion-studio:2d-animation` |
+| Photoreal 3D product, logo, maps, data, x-ray, UI widgets | Blender MCP | `blender-3d:finn-x-blender-mcp`, `blender-3d:blender-mcp`, `motion-studio:3d-animation` |
+| Stylised 3D, particles, shaders, abstract loops (no Blender) | Three.js | `threejs:threejs-fundamentals` + specific `threejs:*`, `engines/threejs` |
+| 2.5D / 3D story shorts, Roblox / Minecraft looks | Remotion + R3F | `blender-3d:ricks-clips-studio` |
+| React / data-driven batch renders | Remotion | `remotion:remotion-best-practices` |
+| Recurring characters | any | `motion-studio:character-animation` |
+| Generated footage, images, voices, music | providers | `providers/README.md`, `motion-studio:cinematography` (prompting) |
+| Faceless narrated explainer / documentary / kids song | Higgsfield | `genai-video:higgsfield-faceless-video` |
+| App UGC short (hook-first) | HyperFrames | `blender-3d:finn-x-blender-mcp` → `references/ugc-hooks.md` |
+| Remake a reference video or style | HyperFrames | `hyperframes:reverse-any-video`, `hyperframes:style-sampling` |
+| Design in Figma | HyperFrames | `hyperframes:figma` |
+| Edit existing footage | FFmpeg | `post-production:ffmpeg-skill` |
+
+Mix engines freely: render Blender/Three.js/Manim scenes to clips in `scenes/`, then compose titles, captions and music in HyperFrames. If Blender MCP is not connected (`tools/doctor.sh`), take the Three.js route and say so.
+
+## 3. Stages
+
+| Stage | Skill | Output | Command |
+|---|---|---|---|
+| Brief | this one + `motion-studio:product-marketing` when it sells | `brief.md` | |
+| Script | `motion-studio:script-writing` | `script.md` | |
+| Storyboard | `motion-studio:storyboarding`, `motion-studio:cinematography` | `storyboard.json`, key frames | `node scripts/validate.ts <p>` |
+| Assets | providers, `hyperframes:media-use` | `generated-assets/`, `manifest.json` | `node scripts/generate-assets.ts <p>` |
+| Music & sound | `music:music` | track, beat grid, SFX, licenses | `beats.py`, `fit.py` |
+| Build | the engine skills above, `motion-studio:motion-design` | `src/` | `node scripts/preview.ts <p>` |
+| Captions | `captions:captions` | `words.json`, `words.pages.json` | `transcribe.py`, `captions.py` |
+| Render & deliver | `motion-studio:quality-control` | `output/<slug>/*.mp4` | `node scripts/render.ts <p>` |
+
+Always: show a reference frame before building, and render and look at test stills before the full render.
+
+## 4. Quality bar
+
+- Real content only: real product UI, copy and numbers; no fake logos, testimonials or claims.
+- Motion eased or spring-driven; one idea per beat; text held 1.2 s + 0.3 s per word.
+- Shorts: hook from frame 1; nothing in the top 220 px / bottom 420 px; captions burned in.
+- Audio: -14 LUFS (-16 for voice-led longform), true peak ≤ -1 dBTP, music ducked under voice.
+- Every frame a pure function of time; seeded randomness only.
+- Every asset's source and license recorded.
+
+Formats: `references/formats.md`. QA checklist: `motion-studio:quality-control`.

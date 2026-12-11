@@ -1,0 +1,15 @@
+{
+  "name": "anidoodle",
+  "version": "0.1.0",
+  "description": "Code-drawn 2D art and film in 32 styles with scores composed in code, narration, and multi-aspect product launch renders (anidoodle by Alex Greenshpun).",
+  "author": {
+    "name": "madvillax"
+  },
+  "keywords": [
+    "2d",
+    "illustration",
+    "animation",
+    "launch",
+    "music"
+  ]
+}

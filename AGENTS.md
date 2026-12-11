@@ -1,0 +1,46 @@
+# agent-motions: instructions for agents
+
+This repo is an AI video studio. You make videos here: 2D, 3D, product and launch films, marketing, explainers and documentaries, as shorts (9:16) and longform (16:9).
+
+## Start every video here
+
+1. Read the **video-director** skill: `.agents/skills/video-director/SKILL.md`. It picks the workflow, template, style and engine, and names the 2-4 skills each stage needs. Do not load every skill.
+2. Start the project with a workflow: `node workflows/<shorts|longform|product-launch|animated-story|marketing>.ts <name>`. It creates `projects/<date>-<name>/` and prints the stage plan.
+3. Work the stages in order: brief → script → storyboard (validate) → assets → music → build → captions → test stills → render → QA.
+
+## Where things are
+
+| Need | Look in |
+|---|---|
+| Skills (all 40) | `.agents/skills/<name>/SKILL.md` (links into `plugins/<plugin>/skills/`) |
+| Engine setup, preview and render | `engines/<name>/README.md`, `scripts/lib/engines.ts` |
+| Project defaults per video type | `templates/<name>/` |
+| A look (palette, type, motion, sound, prompt fragment) | `styles/<name>.md` |
+| Reusable motion pieces | `components/<category>/`; search the HyperFrames registry first |
+| AI generation (image, video, voice, music, transcription) | `providers/README.md` |
+| Shared fonts, music, SFX, models, brand kits | `assets/` (licenses in `assets/LICENSES.md`) |
+| Formats and safe zones | `.agents/skills/video-director/references/formats.md` |
+
+## Commands
+
+```bash
+bash tools/doctor.sh                               # what this machine can render; run before 3D work
+node scripts/create-project.ts <name> --template <t> [--style s] [--engine e] [--duration n]
+node scripts/validate.ts <project>                 # after every storyboard change
+node scripts/generate-assets.ts <project>          # run storyboard generate jobs
+node scripts/preview.ts <project>
+node scripts/render.ts <project> [--quality draft|looks|delivery]
+bash tools/export.sh <short|feed|square|long|long4k|cinema> in.mp4
+node scripts/validate.ts --repo                    # after changing plugins, skills, templates
+```
+
+## Rules
+
+- **Projects go in `projects/`**, renders in `output/`. Never build inside `plugins/`, `engines/` or `templates/`.
+- **Don't edit vendored skills** (any skill with a `repo` in `skills-lock.json`); sync overwrites them. House rules go in `motion-studio` skills or here.
+- **Look before showing.** Render stills, open them, fix, then render the full piece. Run the quality-control checklist before handing over.
+- **Deterministic renders.** Every frame is a function of time; seeded randomness only.
+- **Check 3D capability first.** If Blender or its MCP add-on is missing (`tools/doctor.sh`), use Three.js and say so.
+- **Rights.** Log every asset's source and license (`assets/LICENSES.md`, `generated-assets/manifest.json`). No real people's likeness or voice without consent; no fake testimonials, logos or claims.
+- **Secrets.** API keys live in `.env` only. Never print them, commit them, or put them in project files.
+- Report every delivery with its path, duration, resolution, fps and loudness, and what you could not check.

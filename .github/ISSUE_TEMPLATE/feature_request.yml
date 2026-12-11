@@ -1,0 +1,16 @@
+name: Feature or skill request
+description: A new video type, engine, provider, template, style, component or skill
+labels: [enhancement]
+body:
+  - type: textarea
+    id: want
+    attributes: { label: What should the studio be able to make?, description: "Describe the video or capability, with a reference link if you have one." }
+    validations: { required: true }
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options: [skill, provider adapter, template, style, component, engine, workflow, other]
+  - type: textarea
+    id: license
+    attributes: { label: Licensing, description: "If this involves a third-party skill, model or asset, what is its license?" }

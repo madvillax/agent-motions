@@ -54,7 +54,8 @@ export interface Project {
   slug: string;
   template: string;
   workflow?: string;
-  style?: string;
+  style?: string; // a house look in styles/
+  style_no?: number; // a numbered style from styles/catalog.json (node scripts/style.ts <n>)
   engine: Engine;
   master: FormatName; // the format the engine renders at
   deliverables: FormatName[]; // exported from the master by tools/export.sh
@@ -77,7 +78,8 @@ export function projectDir(arg?: string): string {
 }
 
 export function listStyles(): string[] {
-  return readdirSync(join(ROOT, "styles")).filter((f) => f.endsWith(".md")).map((f) => f.replace(/\.md$/, ""));
+  // house looks are the lowercase files; CATALOG.md is the numbered list of every style, not a look
+  return readdirSync(join(ROOT, "styles")).filter((f) => /^[a-z0-9-]+\.md$/.test(f)).map((f) => f.replace(/\.md$/, ""));
 }
 
 export function listTemplates(): string[] {
@@ -95,6 +97,10 @@ export function validateProject(dir: string, knownProviders: string[]): string[]
   if (p.master && !(p.master in FORMATS)) errs.push(`project.json: master "${p.master}" not a format`);
   for (const d of p.deliverables ?? []) if (!(d in FORMATS)) errs.push(`project.json: deliverable "${d}" not a format`);
   if (p.style && !listStyles().includes(p.style)) errs.push(`project.json: style "${p.style}" has no styles/${p.style}.md`);
+  if (p.style_no !== undefined) {
+    const n = readJson<{ styles: unknown[] }>(join(ROOT, "styles", "catalog.json")).styles.length;
+    if (!Number.isInteger(p.style_no) || p.style_no < 1 || p.style_no > n) errs.push(`project.json: style_no ${p.style_no} is not in styles/catalog.json (1-${n})`);
+  }
 
   const sbPath = join(dir, "storyboard.json");
   if (!existsSync(sbPath)) return [...errs, "storyboard.json missing"];

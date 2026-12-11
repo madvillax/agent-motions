@@ -1,10 +1,30 @@
 // Create a video project from a template.
-//   node scripts/create-project.ts <name> --template product-launch [--style minimal-tech] [--engine hyperframes]
+//   node scripts/create-project.ts <name> --template product-launch [--style minimal-tech|74] [--engine hyperframes]
+//        --style takes a house look by name, or any style from styles/CATALOG.md by number or name
 //        [--master short] [--deliverables short,square] [--duration 30] [--title "Northwind launch"]
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ENGINES, FORMATS, ROOT, args, listStyles, listTemplates, readJson, slugify, today } from "./lib/project.ts";
 import type { Engine, FormatName, Project, Storyboard } from "./lib/project.ts";
+import { findStyle, loadCatalog } from "./lib/style-catalog.ts";
+
+/** Turn --style (a house look, a catalog number or a style name) into project fields and a label for the brief. */
+function resolveStyle(raw: string): { style?: string; style_no?: number; engine?: Engine; label: string } {
+  if (listStyles().includes(raw)) {
+    const hit = loadCatalog().styles.find((s) => s.source === "house" && s.id === raw);
+    return { style: raw, ...(hit ? { style_no: hit.n } : {}), label: raw };
+  }
+  const hits = findStyle(raw);
+  if (hits.length !== 1) {
+    const list = hits.slice(0, 8).map((s) => `#${s.n} ${s.name}`).join(", ");
+    throw new Error(hits.length ? `style "${raw}" matches ${hits.length} styles (${list}${hits.length > 8 ? ", ..." : ""}); give its number`
+      : `no style "${raw}": use a house look (${listStyles().join(", ")}) or a number from styles/CATALOG.md`);
+  }
+  const s = hits[0];
+  const label = `#${s.n} ${s.name} (${s.source}: ${s.id})`;
+  if (s.source === "house") return { style: s.id, style_no: s.n, label };
+  return { style_no: s.n, ...(s.source === "anidoodle" ? { engine: "anidoodle" as Engine } : {}), label };
+}
 
 export function createProject(name: string, opts: Record<string, string | boolean | string[]>): string {
   const template = String(opts.template ?? "youtube-shorts");
@@ -16,12 +36,16 @@ export function createProject(name: string, opts: Record<string, string | boolea
   const dir = join(ROOT, "projects", `${today()}-${slug}`);
   if (existsSync(dir)) throw new Error(`exists: ${dir}`);
 
+  const picked = opts.style ? resolveStyle(String(opts.style)) : null;
+  const { style: _baseStyle, ...baseRest } = base;
   const project: Project = {
-    ...base,
+    ...(picked ? baseRest : base),
     title: String(opts.title ?? name),
     slug,
     template,
-    ...(opts.style ? { style: String(opts.style) } : {}),
+    ...(picked?.style ? { style: picked.style } : {}),
+    ...(picked?.style_no ? { style_no: picked.style_no } : {}),
+    ...(picked?.engine ? { engine: picked.engine } : {}),
     ...(opts.engine ? { engine: String(opts.engine) as Engine } : {}),
     ...(opts.master ? { master: String(opts.master) as FormatName } : {}),
     ...(opts.deliverables ? { deliverables: String(opts.deliverables).split(",") as FormatName[] } : {}),
@@ -40,7 +64,7 @@ export function createProject(name: string, opts: Record<string, string | boolea
         .replaceAll("{{title}}", project.title)
         .replaceAll("{{date}}", today())
         .replaceAll("{{duration}}", String(project.duration))
-        .replaceAll("{{style}}", project.style ?? "")
+        .replaceAll("{{style}}", picked?.label ?? project.style ?? "")
         .replaceAll("{{engine}}", project.engine);
       writeFileSync(join(dir, f), text);
     } else cpSync(src, join(dir, f), { recursive: true });
@@ -72,7 +96,7 @@ if (import.meta.main) {
   if (!name || a.help) {
     console.log(`usage: node scripts/create-project.ts <name> --template <t> [--style s] [--engine e] [--master f] [--deliverables a,b] [--duration n]
 templates: ${listTemplates().join(", ")}
-styles:    ${listStyles().join(", ")}
+styles:    ${listStyles().join(", ")}, or any number from styles/CATALOG.md (node scripts/style.ts --list)
 engines:   ${ENGINES.join(", ")}
 formats:   ${Object.keys(FORMATS).join(", ")}`);
     process.exit(name ? 0 : 1);

@@ -6,7 +6,7 @@
 
     uv run docs/gallery/make.py            # everything
     uv run docs/gallery/make.py captions   # one or more of: threejs manim ui captions music formats
-                                           #   stickman opuscar capabilities hero
+                                           #   stickman opuscar capabilities catalog hero
 
 Needs Chrome or Chromium (set CHROME=/path if it is not found), FFmpeg, uv. Manim is run through uvx.
 All text in the images is set in Questrial (assets/fonts/questrial, SIL OFL). Questrial has one weight,
@@ -341,8 +341,93 @@ def capabilities():
     to_jpg(BUILD / "capabilities.png", OUT / "capabilities.jpg")
 
 
+# anidoodle's own sheet (assets/styles.jpg) is an 8x4 grid of 392 px squares on a 400 x 444 pitch, in this order
+ANIDOODLE_SHEET = ["ranunculus", "colouredPencil", "koi", "scrapbook", "pixelArt", "sumiE", "woodcut", "toyBrick",
+                   "pocketWatch", "brokenColour", "scratchboard", "isometric", "balloon", "paintedOil", "embroidery", "halftone",
+                   "wren", "midCentury", "stipple", "lowPoly", "moonPhases", "charcoalErasure", "rubberHose", "flatVector",
+                   "fox", "paperCraft", "lighthouse", "blueprint", "mellan", "storybook", "folkTale", "dreamGlaze"]
+
+# a small frame for each house look (they have no picture of their own): palette, type and layout from styles/<id>.md
+HOUSE_TILES = {
+    "cartoon": '<div class="h" style="background:#FFE3A3"><i style="left:8%;top:18%;width:34%;height:46%;background:#FF7A59;border-radius:50%;border:4px solid #B5432B"></i><i style="right:10%;top:12%;width:26%;height:34%;background:#5CC8A8;border-radius:40%;border:4px solid #2E7D66"></i><i style="left:44%;bottom:10%;width:30%;height:22%;background:#7C8CFF;border-radius:30px;border:4px solid #3E4AB0"></i><b style="left:8%;bottom:8%;color:#5A2E12;font-size:22px">Hello!</b></div>',
+    "cinematic": '<div class="h" style="background:linear-gradient(115deg,#0B2A33 0%,#145A63 45%,#D9853B 100%)"><i style="left:0;right:0;top:0;height:13%;background:#000"></i><i style="left:0;right:0;bottom:0;height:13%;background:#000"></i><b style="left:0;right:0;top:44%;text-align:center;color:#F6E7D2;font-size:15px;letter-spacing:.45em">THE LONG DARK</b></div>',
+    "claymation": '<div class="h" style="background:#F3E6D8"><i style="left:12%;bottom:16%;width:30%;height:42%;background:#F29E8E;border-radius:46% 46% 30% 30%;box-shadow:inset -8px -10px 0 #D97B6B,0 8px 10px rgba(0,0,0,.18)"></i><i style="left:48%;bottom:16%;width:22%;height:30%;background:#9CC9E8;border-radius:50%;box-shadow:inset -7px -8px 0 #75A9CC,0 8px 10px rgba(0,0,0,.18)"></i><i style="right:9%;bottom:16%;width:16%;height:50%;background:#F7D774;border-radius:40px;box-shadow:inset -6px -8px 0 #DDB84E,0 8px 10px rgba(0,0,0,.18)"></i><i style="left:0;right:0;bottom:0;height:16%;background:#CDB79E"></i></div>',
+    "documentary": '<div class="h" style="background:radial-gradient(circle at 60% 40%,#B59B76,#5B4A35)"><i style="left:14%;top:16%;width:44%;height:52%;background:#D8C7A6;border:6px solid #F1E8D6;transform:rotate(-4deg);box-shadow:0 6px 12px rgba(0,0,0,.35)"></i><i style="left:6%;bottom:10%;width:62%;height:17%;background:rgba(20,16,12,.82)"></i><b style="left:9%;bottom:13%;color:#F1E8D6;font-size:13px">Lisbon, 1755</b></div>',
+    "minimal-tech": '<div class="h" style="background:#0A0A0B"><i style="left:46%;top:20%;width:46%;height:60%;background:#1C1C1F;border:1px solid #2A2A2E;border-radius:10px"></i><i style="left:51%;top:32%;width:30%;height:6%;background:#2A2A2E;border-radius:4px"></i><i style="left:51%;top:44%;width:22%;height:6%;background:#7C8CFF;border-radius:4px"></i><b style="left:8%;top:34%;color:#F5F5F4;font-size:20px;line-height:1.1">Ship<br>faster.</b></div>',
+    "motion-graphics": '<div class="h" style="background:#111"><i style="left:0;top:0;width:38%;height:100%;background:#FF3D5A"></i><i style="right:8%;bottom:14%;width:9%;height:30%;background:#FFD23F"></i><i style="right:20%;bottom:14%;width:9%;height:52%;background:#FFD23F"></i><i style="right:32%;bottom:14%;width:9%;height:18%;background:#FFD23F"></i><b style="left:6%;bottom:8%;color:#fff;font-size:44px;line-height:.9">3X</b></div>',
+}
+
+
+def catalog():
+    """Every style in styles/catalog.json, numbered, in one picture."""
+    cat = json.loads((ROOT / "styles/catalog.json").read_text())
+    data = styles_data()
+    # anidoodle: cut each style's square out of its sheet
+    sheet_img = Image.open(ROOT / "plugins/anidoodle/skills/anidoodle/assets/styles.jpg").convert("RGB")
+    ad_dir = BUILD / "cache" / "anidoodle"
+    ad_dir.mkdir(parents=True, exist_ok=True)
+    ad = {}
+    for i, sid in enumerate(ANIDOODLE_SHEET):
+        c, r = i % 8, i // 8
+        f = ad_dir / f"{sid}.jpg"
+        sheet_img.crop((4 + 400 * c, 4 + 444 * r, 396 + 400 * c, 396 + 444 * r)).save(f, quality=90)
+        ad[sid] = f
+    st = fetch_previews(data["stickman"], [s["id"].lower() for s in cat["styles"] if s["source"] == "stickman"])
+    excluded = data["opuscar"]["excluded"]
+    op = fetch_previews(data["opuscar"], [s["id"] for s in cat["styles"] if s["source"] == "lemo-opuscar" and s["id"] not in excluded])
+
+    def picture(s):
+        if s["source"] == "house":
+            return HOUSE_TILES[s["id"]]
+        path = {"anidoodle": lambda: ad.get(s["id"]), "stickman": lambda: st.get(s["id"].lower()),
+                "lemo-opuscar": lambda: op.get(s["id"])}[s["source"]]()
+        if path is None:
+            return '<div class="h none"><span>picture not shown:<br>third-party material</span></div>'
+        return f'<div class="h"><img src="{path.as_uri()}"></div>'
+
+    sections = []
+    for key, src in cat["sources"].items():
+        rows = [s for s in cat["styles"] if s["source"] == key]
+        tiles = "".join(
+            f'<figure>{picture(s)}<em>{s["n"]}</em><figcaption>{htmllib.escape(htmllib.unescape(s["name"]))}</figcaption></figure>'
+            for s in rows)
+        opt = ' <span>optional plugin</span>' if src["optional"] else ""
+        sections.append(f'<section><h3><b>{rows[0]["n"]}–{rows[-1]["n"]}</b> {htmllib.escape(src["label"])}{opt}</h3>'
+                        f'<div class="grid">{tiles}</div></section>')
+    css = """
+      body{margin:0;width:2400px;background:#0A0A0B;color:#F5F5F4;overflow:hidden}
+      .wrap{padding:56px 72px 60px}
+      h2{margin:0;font-size:52px} h2 span{color:#8A8A93}
+      .lead{margin:14px 0 0;font-size:24px;color:#B5B5BD} .lead code{color:#7C8CFF;font-family:inherit}
+      section{margin-top:44px} h3{margin:0 0 16px;font-size:28px;color:#D0D0D6}
+      h3 b{color:#7C8CFF;margin-right:10px} h3 span{font-size:17px;color:#8A8A93;border:1px solid #33333A;border-radius:99px;padding:3px 12px;margin-left:10px;vertical-align:4px}
+      .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+      figure{margin:0;position:relative}
+      .h{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#15151A;border:1px solid #26262C}
+      .h img{width:100%;height:100%;object-fit:cover;display:block}
+      .h i,.h b{position:absolute;display:block;font-style:normal;font-weight:400}
+      .none{display:flex;align-items:center;justify-content:center;text-align:center;background:repeating-linear-gradient(135deg,#15151A 0 12px,#191920 12px 24px)}
+      .none span{font-size:14px;color:#6E6E78;line-height:1.35}
+      em{position:absolute;left:8px;top:8px;font-style:normal;font-size:24px;line-height:1;padding:6px 10px 5px;border-radius:9px;background:rgba(10,10,11,.86);color:#fff;border:1px solid rgba(255,255,255,.18)}
+      figcaption{margin-top:8px;font-size:17px;color:#D0D0D6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    """
+    n = len(cat["styles"])
+    html = (f'<!doctype html><meta charset="utf-8"><style>{css}</style><div class="wrap">'
+            f'<h2>{n} animation styles <span>· one number each</span></h2>'
+            f'<p class="lead">Ask for a style by its number: <code>make a 30 s reel in style 81</code>. '
+            f'The agent looks it up with <code>node scripts/style.ts 81</code>; the full list is styles/CATALOG.md.</p>'
+            + "".join(sections) + "</div>")
+    p = page("catalog.html", html)
+    shot(p, BUILD / "catalog.png", 2400, 5200)
+    im = Image.open(BUILD / "catalog.png").convert("RGB")
+    a = np.array(im).astype(int)
+    rows = np.where(np.abs(a - a[-1, -1]).max(axis=(1, 2)) > 12)[0]
+    im.crop((0, 0, 2400, min(im.height, int(rows.max()) + 60))).save(BUILD / "catalog.png")
+    to_jpg(BUILD / "catalog.png", OUT / "styles-all.jpg", q=82)
+
+
 STEPS = {"threejs": threejs, "manim": manim, "ui": ui, "captions": captions, "music": music,
-         "formats": formats, "stickman": stickman, "opuscar": opuscar, "capabilities": capabilities, "hero": hero}
+         "formats": formats, "stickman": stickman, "opuscar": opuscar, "capabilities": capabilities, "catalog": catalog, "hero": hero}
 
 if __name__ == "__main__":
     BUILD.mkdir(parents=True, exist_ok=True)

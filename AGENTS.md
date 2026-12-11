@@ -16,6 +16,7 @@ This repo is a setup for making AI-generated content. You make it here: videos a
 | Engine setup, preview and render | `engines/<name>/README.md`, `scripts/lib/engines.ts` |
 | Project defaults per video type | `templates/<name>/` |
 | A look (palette, type, motion, sound, prompt fragment) | `styles/<name>.md` |
+| A style by number ("style 81"): all 157 animation styles | `node scripts/style.ts <n>`, `styles/CATALOG.md`, `docs/images/styles-all.jpg` |
 | Reusable motion pieces | `components/<category>/`; search the HyperFrames registry first |
 | AI generation (image, video, voice, music, transcription) | `providers/README.md` |
 | Shared fonts, music, SFX, models, brand kits | `assets/` (licenses in `assets/LICENSES.md`) |
@@ -25,9 +26,10 @@ This repo is a setup for making AI-generated content. You make it here: videos a
 
 ```bash
 bash tools/doctor.sh                               # what this machine can render; run before 3D work
-node scripts/create-project.ts <name> --template <t> [--style s] [--engine e] [--duration n]
+node scripts/create-project.ts <name> --template <t> [--style name|number] [--engine e] [--duration n]
 node scripts/validate.ts <project>                 # after every storyboard change
 node scripts/check-script.ts <project|file.md>     # script and copy: length, hook, CTA, claims, platform limits
+node scripts/style.ts <number|name>                # what a numbered style is and how to build it (--list for all)
 node scripts/generate-assets.ts <project>          # run storyboard generate jobs
 node scripts/preview.ts <project>
 node scripts/render.ts <project> [--quality draft|looks|delivery]

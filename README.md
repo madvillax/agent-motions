@@ -70,10 +70,10 @@ That's it. The agent creates a project in `projects/`, works through each stage,
 
 ## Things to ask for
 
-Copy one of these, change the details, and send it to your agent. (Northwind and Tidewater are made-up brands.)
+Copy one of these, change the details, and send it to your agent. Pick a look by its number from the [style sheet](#157-animation-styles). (Northwind and Tidewater are made-up brands.)
 
 ```
-Make a 30-second vertical reel about why sleep matters, hand-drawn watercolour style, calm music, captions.
+Make a 30-second vertical reel about why sleep matters in style 29, calm music, captions.
 ```
 ```
 Launch film for Northwind Notes: 45 seconds, cursor and UI motion, logo slam at the end. Export 16:9, 1:1 and 9:16.
@@ -122,7 +122,22 @@ Add Hindi captions to output/my-video.mp4 and burn them in.
 
 ## 157 animation styles
 
-Name a style in your request ("in the ukiyo-e style", "as a stickman whiteboard video"), or let the director pick one that fits the story.
+Every style has a number. Find the look you want below and put its number in your request: *"a 45-second explainer in style 81"*. The agent looks the number up (`node scripts/style.ts 81`), loads the right skill and builds in that style. You can also name a style ("in the ukiyo-e style"), or leave it out and let the director choose.
+
+![All 157 animation styles in one numbered sheet: 1–6 house looks, 7–38 anidoodle hand-drawn styles, 39–58 stickman and whiteboard styles, 59–157 Lemo-Opuscar film styles](docs/images/styles-all.jpg)
+<sub>The full list with ids and families is in [styles/CATALOG.md](styles/CATALOG.md). Pictures for 7–38 from [anidoodle](https://github.com/alexgreensh/anidoodle) (Apache-2.0); 39–58 from [stickman-video-director](https://github.com/kaomei/stickman-video-director) (© Stickman Video Director contributors, MIT); 59–157 posters from [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar) by Lemomo (LemoLab), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). All resized, cropped and arranged into one sheet; six Opuscar posters are left out because they include third-party material. 1–6 are drawn by this repo.</sub>
+
+| Numbers | Styles | Needs |
+|---|---|---|
+| 1–6 | House looks: cartoon, cinematic, claymation, documentary, minimal tech, motion graphics | nothing extra, any engine |
+| 7–38 | anidoodle hand-drawn styles | nothing extra (bundled) |
+| 39–58 | stickman and whiteboard styles | the `stickman` plugin (optional, ~950 MB) |
+| 59–157 | Lemo-Opuscar film styles, in 15 families | the `lemo-opuscar` plugin (optional) |
+
+New styles get the next free number; a number never changes meaning.
+
+<details>
+<summary><b>Larger previews by source</b></summary>
 
 **32 hand-drawn styles** (anidoodle). Each one draws itself on screen, with a composed score.
 
@@ -139,7 +154,9 @@ Name a style in your request ("in the ukiyo-e style", "as a stickman whiteboard 
 ![93 of the 99 Lemo-Opuscar film styles, grouped into their 15 families](docs/images/styles-opuscar.jpg)
 <sub>Posters from [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar) by Lemomo (LemoLab), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: resized and arranged into one sheet. Six posters are left out because they include third-party material under its own terms.</sub>
 
-**6 house looks** in `styles/`, usable with any engine: `minimal-tech`, `cinematic`, `cartoon`, `claymation`, `motion-graphics` and `documentary`. Each sets the palette, type, aspect, motion, camera and light, texture and sound, gives an image-prompt fragment, and lists what to avoid.
+</details>
+
+**The 6 house looks** (1–6) live in `styles/` and work with any engine. Each sets the palette, type, aspect, motion, camera and light, texture and sound, gives an image-prompt fragment, and lists what to avoid.
 
 ---
 
@@ -263,7 +280,7 @@ agent-motions/
 ├── workflows/                    shorts · longform · product-launch · animated-story · marketing
 ├── templates/                    youtube-shorts · youtube-longform · animated-stories · product-launch
 │                                 saas-demo · cinematic-ads · educational · documentary
-├── styles/                       minimal-tech · cinematic · cartoon · claymation · motion-graphics · documentary
+├── styles/                       6 house looks + catalog.json / CATALOG.md: all 157 styles, numbered
 ├── components/                   typography · transitions · backgrounds · particles · captions · charts
 │                                 camera-effects · device-mockups · ui-animations · character-rigs
 ├── providers/                    image · video · voice · music · transcription adapters
@@ -359,6 +376,7 @@ python3 plugins/captions/skills/captions/scripts/captions.py projects/example-vi
 | `bash tools/doctor.sh` | Checks Node, FFmpeg, Python, uv, Chromium, Blender and its MCP add-on, Manim and API keys (prints only set or not set) |
 | `node scripts/check-script.ts <project\|file.md\|folder> [--speak] [--lang hi] [--json]` | Checks scripts and copy; `--speak` times the voice-over by reading it aloud |
 | `bash tools/export.sh <short\|feed\|square\|long\|long4k\|cinema> in.mp4 [out] [--fit\|--crop]` | H.264, -14 LUFS, fast start |
+| `node scripts/style.ts <number\|name> [--list]` | What a numbered style is, which skill builds it and what to read |
 | `node scripts/validate.ts --repo` | Checks the repo is consistent after you change plugins, skills or templates |
 | `python3 -I tools/sync-skills.py [--only <plugin>]` | Refreshes vendored skills from upstream and pins their commits |
 | `python3 -I tools/gen-notice.py` | Regenerates NOTICE.md from skills-lock.json |
@@ -412,8 +430,8 @@ The setup's code and our own skills are [MIT](LICENSE). Bundled third-party skil
 - the Finn × Blender MCP kit by @finnardley, included with the author's permission and **not** under MIT
 - the Questrial font by Joe Prince and Laura Meseguer (SIL OFL 1.1), used in the README pictures
 
-Remotion, MiniMax H3 and stickman-video-director (© Stickman Video Director contributors, MIT) are installed from their own repositories and are not redistributed here. The stickman style sheet above uses its preview pictures under that MIT licence.
+Remotion, MiniMax H3 and stickman-video-director (© Stickman Video Director contributors, MIT) are installed from their own repositories and are not redistributed here. The style sheets above use its preview pictures under that MIT licence.
 
-Lemo-Opuscar by Lemomo (LemoLab) is installed from its own [lemolab marketplace](https://github.com/lemomo-ai/lemo-opuscar) and is not redistributed here. Its code is MIT, its demo films and posters CC BY 4.0, and its guides and style prompts [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Films you make with it are yours, commercial ones included; selling its guides or building them into a commercial product needs a licence from LemoLab (see its [LICENSE](https://github.com/lemomo-ai/lemo-opuscar/blob/main/LICENSE)). The style sheet above uses 93 of its posters under CC BY 4.0, resized and arranged. Memphis Diorama is by EianLu and Crayon World 3D by 2nd1st, both in Lemo-Opuscar.
+Lemo-Opuscar by Lemomo (LemoLab) is installed from its own [lemolab marketplace](https://github.com/lemomo-ai/lemo-opuscar) and is not redistributed here. Its code is MIT, its demo films and posters CC BY 4.0, and its guides and style prompts [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Films you make with it are yours, commercial ones included; selling its guides or building them into a commercial product needs a licence from LemoLab (see its [LICENSE](https://github.com/lemomo-ai/lemo-opuscar/blob/main/LICENSE)). The style sheets above use 93 of its posters under CC BY 4.0, resized, cropped and arranged. Memphis Diorama is by EianLu and Crayon World 3D by 2nd1st, both in Lemo-Opuscar.
 
 Thanks to [anidoodle](https://github.com/alexgreensh/anidoodle), whose layout inspired this repository's.

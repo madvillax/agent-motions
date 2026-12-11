@@ -4,7 +4,8 @@
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { loadProviders } from "../providers/registry.ts";
-import { ROOT, args, listTemplates, projectDir, readJson, validateProject } from "./lib/project.ts";
+import { ROOT, args, listStyles, listTemplates, projectDir, readJson, validateProject } from "./lib/project.ts";
+import { CATALOG_MD, catalogMarkdown, checkCatalog, loadCatalog } from "./lib/style-catalog.ts";
 
 function frontmatter(path: string): Record<string, string> {
   const m = readFileSync(path, "utf8").match(/^---\n([\s\S]*?)\n---/);
@@ -62,6 +63,11 @@ function checkRepo(providers: string[]): string[] {
       if (!existsSync(join(ROOT, "templates", t, f))) errs.push(`templates/${t}: missing ${f}`);
     }
   }
+  // the numbered style catalog: numbering, references, every house look listed, CATALOG.md in sync
+  const cat = loadCatalog();
+  errs.push(...checkCatalog(cat));
+  for (const look of listStyles()) if (!cat.styles.some((s) => s.source === "house" && s.id === look)) errs.push(`styles/${look}.md is not in styles/catalog.json: append it with the next number`);
+  if (!existsSync(CATALOG_MD) || readFileSync(CATALOG_MD, "utf8") !== catalogMarkdown(cat)) errs.push("styles/CATALOG.md is out of date: run node scripts/style.ts --write");
   for (const p of readdirSync(join(ROOT, "projects"))) {
     if (existsSync(join(ROOT, "projects", p, "project.json"))) {
       for (const e of validateProject(join(ROOT, "projects", p), providers)) errs.push(`projects/${p}: ${e}`);

@@ -1,0 +1,1191 @@
+{
+ "$comment": "Numbered catalog of every animation style. Numbers are permanent: add new styles at the end, never renumber or reuse a number. Look one up with `node scripts/style.ts <number|name>`; styles/CATALOG.md and docs/images/styles-all.jpg are built from this file.",
+ "sources": {
+  "house": {
+   "label": "House looks",
+   "optional": false,
+   "skill": "motion-studio:video-director",
+   "build": "Any engine. Start the project with `--style <id>` and follow styles/<id>.md for palette, type, motion, camera, texture and sound."
+  },
+  "anidoodle": {
+   "label": "anidoodle hand-drawn styles",
+   "optional": false,
+   "plugin": "anidoodle@agent-motions",
+   "skill": "anidoodle:anidoodle",
+   "build": "Build in the anidoodle engine with this style id. Read the file under read: and study the style's plate before drawing; the score comes from anidoodle's music vocabularies."
+  },
+  "stickman": {
+   "label": "stickman and whiteboard styles",
+   "optional": true,
+   "plugin": "stickman@agent-motions",
+   "skill": "stickman:directing-stickman-videos",
+   "build": "Enable the stickman plugin (~950 MB) and load its skill with this style code. A-codes write prompts for a video model (needs a video provider); B-codes render locally with FFmpeg, voice-over, captions and sound effects."
+  },
+  "lemo-opuscar": {
+   "label": "Lemo-Opuscar film styles",
+   "optional": true,
+   "plugin": "lemo-opuscar@lemolab",
+   "skill": "lemo-opuscar:lemo-opuscar",
+   "build": "Enable lemo-opuscar@lemolab and load its skill with this style slug. On first use it clones its library to ~/lemo-opuscar; the style lives in styles/<id>/ there. Needs Node 20+, FFmpeg 7+, Python 3.11+ or uv."
+  }
+ },
+ "styles": [
+  {
+   "n": 1,
+   "source": "house",
+   "id": "cartoon",
+   "name": "Cartoon",
+   "about": "Warm, playful, readable. Animated stories, kids content, friendly explainers.",
+   "ref": "styles/cartoon.md"
+  },
+  {
+   "n": 2,
+   "source": "house",
+   "id": "cinematic",
+   "name": "Cinematic",
+   "about": "Filmic, emotional, premium. Brand films, cinematic ads, trailers.",
+   "ref": "styles/cinematic.md"
+  },
+  {
+   "n": 3,
+   "source": "house",
+   "id": "claymation",
+   "name": "Claymation",
+   "about": "Handmade, tactile, charming. Stop-motion look for brand stories, product explainers and social.",
+   "ref": "styles/claymation.md"
+  },
+  {
+   "n": 4,
+   "source": "house",
+   "id": "documentary",
+   "name": "Documentary",
+   "about": "Credible, calm, archival. Longform explainers, history, true stories, company stories.",
+   "ref": "styles/documentary.md"
+  },
+  {
+   "n": 5,
+   "source": "house",
+   "id": "minimal-tech",
+   "name": "Minimal tech",
+   "about": "Clean, confident, product-first. Apple/Linear/Vercel-style launch films and SaaS demos.",
+   "ref": "styles/minimal-tech.md"
+  },
+  {
+   "n": 6,
+   "source": "house",
+   "id": "motion-graphics",
+   "name": "Motion graphics",
+   "about": "Bold, kinetic, information-dense. Shorts, explainers, data stories, social ads.",
+   "ref": "styles/motion-graphics.md"
+  },
+  {
+   "n": 7,
+   "source": "anidoodle",
+   "id": "balloon",
+   "name": "Crayon",
+   "about": "wax crayon on toothed paper: back-and-forth scribble fills that skip the valleys, a darker crayon on the shade side, a white one burnishing the highlight, a fat contour gone over twice",
+   "ref": "plugins/anidoodle/skills/anidoodle/engine/src/canvas-core/balloon.ts"
+  },
+  {
+   "n": 8,
+   "source": "anidoodle",
+   "id": "blueprint",
+   "name": "Cyanotype blueprint",
+   "about": "ruling pen and spring-bow compass in white ink on Prussian-blue cyanotype stock",
+   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/blueprint.md"
+  },
+  {
+   "n": 9,
+   "source": "anidoodle",
+   "id": "brokenColour",
+   "name": "Broken colour",
+   "about": "opaque oil dabs from a loaded flat hog brush on primed linen, unmixed colours side by side for the eye to mix",
+   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/brokenColour.md"
+  },
+  {
+   "n": 10,
+   "source": "anidoodle",
+   "id": "charcoalErasure",
+   "name": "Charcoal, erased and redrawn",
+   "about": "vine and compressed charcoal on heavy rag paper, stumped, lifted with a kneaded eraser, redrawn over its own residue",
+   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/charcoalErasure.md"
+  },
+  {
+   "n": 11,
+   "source": "anidoodle",
+   "id": "colouredPencil",
+   "name": "Coloured pencil",
+   "about": "wax coloured pencils hatched in one diagonal on toothy cream cartridge paper, hues layered, darks cross-hatched",
+   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/colouredPencil.md"
+  },
+  {
+   "n": 12,
+   "source": "anidoodle",
+   "id": "dreamGlaze",
+   "name": "Dream glaze",
+   "about": "resin-thinned oil glazes laid with a very small soft brush on a smooth white ground: no visible stroke, every form turned pixel by pixel under one low sun, every edge hard",
+   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/dreamGlaze.md"
+  },
+  {
+   "n": 13,
+   "source": "anidoodle",
+   "id": "embroidery",
+   "name": "Hand embroidery",
+   "about": "stranded cotton floss stitched through natural plain-weave linen in a beech hoop",
+   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/embroidery.md"
+  },
+  {
+   "n": 14,
+   "source": "anidoodle",
+   "id": "flatVector",
+   "name": "Flat vector",
+   "about": "pen-tool paths in a vector app, flat fills that land when a path closes, long-shadow shapes with a transparency ramp, a raster grain brush over the shade sides",
+   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/flatVector.md"
+  },
+  {
+   "n": 15,
+   "source": "anidoodle",
+   "id": "folkTale",
+   "name": "Folk-tale storybook",
+   "about": "gouache and watercolour over an HB pencil drawing on cream cartridge: opaque, dry-brushed paint in the foreground thinning to a pale wash and then to bare pencil in the distance",
+   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/folkTale.md"
+  },
+  {
+   "n": 16,
+   "source": "anidoodle",
+   "id": "fox",
+   "name": "Cut-paper collage",
+   "about": "zero drawn lines: torn pieces with a white fibrous edge, scissor pieces crisp, each lifting a soft shadow off the piece below",
+   "ref": "plugins/anidoodle/skills/anidoodle/engine/src/canvas-core/fox.ts"
+  },
+  {
+   "n": 17,
+   "source": "anidoodle",
+   "id": "halftone",
+   "name": "Newsprint halftone",
+   "about": "web-offset newspaper print: black on a 45 degree AM screen plus one orange spot at 15 degrees, oil ink gaining into unbleached groundwood newsprint",
+   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/halftone.md"
+  },
+  {
+   "n": 18,
+   "source": "anidoodle",
+   "id": "isometric",
+   "name": "Isometric cutaway",
+   "about": "flat vector planes on a true 2:1 isometric grid, three tones per material, crisp edges, pen-tool order",
+   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/isometric.md"
+  },
+  {
+   "n": 19,
+   "source": "anidoodle",
+   "id": "koi",
+   "name": "Marker comic",
+   "about": "alcohol-marker cel fills with a hard shadow edge under one heavy contour that thickens away from the light",
+   "ref": "plugins/anidoodle/skills/anidoodle/engine/src/canvas-core/koi.ts"
+  },
+  {
+   "n": 20,
+   "source": "anidoodle",
+   "id": "lighthouse",
+   "name": "Risograph",
+   "about": "soy ink, one layer per drum multiplied through its own registration offset; every other colour an overprint, tone a halftone screen per ink angle, white is bare paper",
+   "ref": "plugins/anidoodle/skills/anidoodle/engine/src/canvas-core/lighthouse.ts"
+  },
+  {
+   "n": 21,
+   "source": "anidoodle",
+   "id": "lowPoly",
+   "name": "Low-poly",
+   "about": "triangle meshes projected by hand through a pinhole camera, each facet flat-shaded by its normal against one low sun, painter-sorted far to near; no 3D engine",
+   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/lowPoly.md"
+  },
+  {
+   "n": 22,
+   "source": "anidoodle",
+   "id": "mellan",
+   "name": "Single-line engraving",
+   "about": "one unbroken engraved line whose width follows a procedural tone field: the whole picture is a single stroke",
+   "ref": "plugins/anidoodle/skills/anidoodle/engine/src/canvas-core/mellan.ts"
+  },
+  {
+   "n": 23,
+   "source": "anidoodle",
+   "id": "midCentury",
+   "name": "Mid-century gouache",
+   "about": "opaque matte designer's gouache on warm illustration board, a dry brush dragged over the flats, a loose brush-and-ink line printed off register",
+   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/midCentury.md"
+  },
+  {
+   "n": 24,
+   "source": "anidoodle",
+   "id": "moonPhases",
+   "name": "Chalkboard",
+   "about": "side-of-the-chalk scumble on a slate board, lit limbs worked twice, every stroke broken by the board's tooth with dust either side, ghosts of old lessons",
+   "ref": "plugins/anidoodle/skills/anidoodle/engine/src/canvas-core/moonPhases.ts"
+  },
+  {
+   "n": 25,
+   "source": "anidoodle",
+   "id": "paintedOil",
+   "name": "Oil on canvas",
+   "about": "opaque oil paint with hog-bristle brushes on a toned linen canvas, lean block-in to fat impasto",
+   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/paintedOil.md"
+  },
+  {
+   "n": 26,
+   "source": "anidoodle",
+   "id": "paperCraft",
+   "name": "Toy-theatre paper collage",
+   "about": "a cardboard toy theatre: patterned and sugar papers cut and torn, gouache-painted cut-outs with a white sticker margin, every piece with a card edge and a gap to the flat behind",
+   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/paperCraft.md"
+  },
+  {
+   "n": 27,
+   "source": "anidoodle",
+   "id": "pixelArt",
+   "name": "Pixel art",
+   "about": "a 120x120 grid of cells, each one of 16 declared palette colours, laid one cell at a time and blown up by a whole number, no smoothing",
+   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/pixelArt.md"
+  },
+  {
+   "n": 28,
+   "source": "anidoodle",
+   "id": "pocketWatch",
+   "name": "Ballpoint sketch",
+   "about": "one blue ballpoint on cream cartridge, near-constant weight; tone only from where the hatching sits, plus the blob where a firm stroke stops",
+   "ref": "plugins/anidoodle/skills/anidoodle/engine/src/canvas-core/pocketWatch.ts"
+  },
+  {
+   "n": 29,
+   "source": "anidoodle",
+   "id": "ranunculus",
+   "name": "Pencil & watercolour",
+   "about": "graphite and pan watercolour on cold-press: washes that never quite fill their outline, form shaded toward one light, graphite over the paint",
+   "ref": "plugins/anidoodle/skills/anidoodle/engine/src/canvas-core/ranunculus.ts"
+  },
+  {
+   "n": 30,
+   "source": "anidoodle",
+   "id": "rubberHose",
+   "name": "Rubber hose",
+   "about": "India ink at one pressure on a clear cel over a blue-pencil rough, flat grey paint on the back, photographed and printed on black-and-white film",
+   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/rubberHose.md"
+  },
+  {
+   "n": 31,
+   "source": "anidoodle",
+   "id": "scrapbook",
+   "name": "Archival scrapbook",
+   "about": "foxed rag-paper album page; torn cards, cellulose tape, a clothespin on twine; copperplate engravings hand-tinted; typewriter, ransom-note cut letters, red pen, rubber stamp",
+   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/scrapbook.md"
+  },
+  {
+   "n": 32,
+   "source": "anidoodle",
+   "id": "scratchboard",
+   "name": "Scratchboard",
+   "about": "white china clay under black India ink; every mark is ink scraped away with a knife or scratch nib",
+   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/scratchboard.md"
+  },
+  {
+   "n": 33,
+   "source": "anidoodle",
+   "id": "stipple",
+   "name": "Pen-and-ink stipple",
+   "about": "one 0.25 mm technical pen dotted straight down onto hot-press bristol; tone is dot density only",
+   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/stipple.md"
+  },
+  {
+   "n": 34,
+   "source": "anidoodle",
+   "id": "storybook",
+   "name": "Storybook pencil + watercolour",
+   "about": "storybook graphite and gentle pan watercolour, drawn for a recurring character",
+   "ref": "plugins/anidoodle/skills/anidoodle/engine/src/canvas-core/storybook.ts"
+  },
+  {
+   "n": 35,
+   "source": "anidoodle",
+   "id": "sumiE",
+   "name": "Sumi-e ink painting",
+   "about": "one loaded soft brush of sumi ink, five dilutions, on unsized absorbent xuan paper, with a cinnabar seal",
+   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/sumiE.md"
+  },
+  {
+   "n": 36,
+   "source": "anidoodle",
+   "id": "toyBrick",
+   "name": "Toy brick",
+   "about": "moulded ABS toy bricks, rendered flat-plastic in orthographic view: face tones by the cube rule, bevel highlights, seam hairlines, real studs, a soft ground shadow",
+   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/toyBrick.md"
+  },
+  {
+   "n": 37,
+   "source": "anidoodle",
+   "id": "woodcut",
+   "name": "Ukiyo-e colour woodblock",
+   "about": "water-based pigment printed by baren from hand-carved cherry blocks onto damp kozo washi: a sumi keyblock, flat colour blocks, bokashi wipes",
+   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/woodcut.md"
+  },
+  {
+   "n": 38,
+   "source": "anidoodle",
+   "id": "wren",
+   "name": "Ink & line-wash",
+   "about": "wet washes first that flood past the line and settle along each shape's bottom edge, backruns, then a flexible nib thick on the press and hair-thin on the lift",
+   "ref": "plugins/anidoodle/skills/anidoodle/engine/src/canvas-core/wren.ts"
+  },
+  {
+   "n": 39,
+   "source": "stickman",
+   "id": "A1",
+   "name": "Classic Black & White",
+   "family": "Model Engine",
+   "about": "prompts written for a video model"
+  },
+  {
+   "n": 40,
+   "source": "stickman",
+   "id": "A2",
+   "name": "Modern Pop",
+   "family": "Model Engine",
+   "about": "prompts written for a video model"
+  },
+  {
+   "n": 41,
+   "source": "stickman",
+   "id": "A3",
+   "name": "Prehistoric Cave",
+   "family": "Model Engine",
+   "about": "prompts written for a video model"
+  },
+  {
+   "n": 42,
+   "source": "stickman",
+   "id": "A4",
+   "name": "Cozy Storytelling",
+   "family": "Model Engine",
+   "about": "prompts written for a video model"
+  },
+  {
+   "n": 43,
+   "source": "stickman",
+   "id": "A5",
+   "name": "Historical Cartoon",
+   "family": "Model Engine",
+   "about": "prompts written for a video model"
+  },
+  {
+   "n": 44,
+   "source": "stickman",
+   "id": "A6",
+   "name": "Amber Noir",
+   "family": "Model Engine",
+   "about": "prompts written for a video model"
+  },
+  {
+   "n": 45,
+   "source": "stickman",
+   "id": "A7",
+   "name": "Rubber Hose",
+   "family": "Model Engine",
+   "about": "prompts written for a video model"
+  },
+  {
+   "n": 46,
+   "source": "stickman",
+   "id": "A8",
+   "name": "Hand-painted Film",
+   "family": "Model Engine",
+   "about": "prompts written for a video model"
+  },
+  {
+   "n": 47,
+   "source": "stickman",
+   "id": "A9",
+   "name": "Voxel Sandbox",
+   "family": "Model Engine",
+   "about": "prompts written for a video model"
+  },
+  {
+   "n": 48,
+   "source": "stickman",
+   "id": "A10",
+   "name": "Paper Stop Motion",
+   "family": "Model Engine",
+   "about": "prompts written for a video model"
+  },
+  {
+   "n": 49,
+   "source": "stickman",
+   "id": "B1",
+   "name": "Minimal Line Art",
+   "family": "Code Engine",
+   "about": "rendered locally with FFmpeg, voiced and captioned"
+  },
+  {
+   "n": 50,
+   "source": "stickman",
+   "id": "B2",
+   "name": "Colorful Hand-Drawn",
+   "family": "Code Engine",
+   "about": "rendered locally with FFmpeg, voiced and captioned"
+  },
+  {
+   "n": 51,
+   "source": "stickman",
+   "id": "B3",
+   "name": "Retro TV",
+   "family": "Code Engine",
+   "about": "rendered locally with FFmpeg, voiced and captioned"
+  },
+  {
+   "n": 52,
+   "source": "stickman",
+   "id": "B4",
+   "name": "Survival Thriller",
+   "family": "Code Engine",
+   "about": "rendered locally with FFmpeg, voiced and captioned"
+  },
+  {
+   "n": 53,
+   "source": "stickman",
+   "id": "B5",
+   "name": "Avatar Explainer",
+   "family": "Code Engine",
+   "about": "rendered locally with FFmpeg, voiced and captioned"
+  },
+  {
+   "n": 54,
+   "source": "stickman",
+   "id": "B6",
+   "name": "Meme Story",
+   "family": "Code Engine",
+   "about": "rendered locally with FFmpeg, voiced and captioned"
+  },
+  {
+   "n": 55,
+   "source": "stickman",
+   "id": "B7",
+   "name": "Pixel Theater",
+   "family": "Code Engine",
+   "about": "rendered locally with FFmpeg, voiced and captioned"
+  },
+  {
+   "n": 56,
+   "source": "stickman",
+   "id": "B8",
+   "name": "Greek Mythology",
+   "family": "Code Engine",
+   "about": "rendered locally with FFmpeg, voiced and captioned"
+  },
+  {
+   "n": 57,
+   "source": "stickman",
+   "id": "B9",
+   "name": "Whiteboard",
+   "family": "Code Engine",
+   "about": "rendered locally with FFmpeg, voiced and captioned"
+  },
+  {
+   "n": 58,
+   "source": "stickman",
+   "id": "B10",
+   "name": "Slice of Life",
+   "family": "Code Engine",
+   "about": "rendered locally with FFmpeg, voiced and captioned"
+  },
+  {
+   "n": 59,
+   "source": "lemo-opuscar",
+   "id": "caption-news",
+   "name": "Caption News",
+   "family": "Edit & Documentary"
+  },
+  {
+   "n": 60,
+   "source": "lemo-opuscar",
+   "id": "newsreel",
+   "name": "1920s Newsreel",
+   "family": "Edit & Documentary"
+  },
+  {
+   "n": 61,
+   "source": "lemo-opuscar",
+   "id": "countdown",
+   "name": "Live Countdown Split-screen",
+   "family": "Edit & Documentary"
+  },
+  {
+   "n": 62,
+   "source": "lemo-opuscar",
+   "id": "city-symphony",
+   "name": "City Symphony",
+   "family": "Edit & Documentary"
+  },
+  {
+   "n": 63,
+   "source": "lemo-opuscar",
+   "id": "visual-investigation",
+   "name": "Visual Investigation",
+   "family": "Edit & Documentary"
+  },
+  {
+   "n": 64,
+   "source": "lemo-opuscar",
+   "id": "kino-montage",
+   "name": "Constructivist Montage",
+   "family": "Edit & Documentary"
+  },
+  {
+   "n": 65,
+   "source": "lemo-opuscar",
+   "id": "telestrator",
+   "name": "Sports Telestrator",
+   "family": "Edit & Documentary"
+  },
+  {
+   "n": 66,
+   "source": "lemo-opuscar",
+   "id": "news-package",
+   "name": "Broadcast News Package",
+   "family": "Edit & Documentary"
+  },
+  {
+   "n": 67,
+   "source": "lemo-opuscar",
+   "id": "crayon-book",
+   "name": "Crayon Picture Book",
+   "family": "Painting & Illustration"
+  },
+  {
+   "n": 68,
+   "source": "lemo-opuscar",
+   "id": "watercolor",
+   "name": "Watercolor Brush",
+   "family": "Painting & Illustration"
+  },
+  {
+   "n": 69,
+   "source": "lemo-opuscar",
+   "id": "impasto",
+   "name": "Impasto Oil Painting",
+   "family": "Painting & Illustration"
+  },
+  {
+   "n": 70,
+   "source": "lemo-opuscar",
+   "id": "urban-sketch",
+   "name": "Urban Sketch · Pen & Wash",
+   "family": "Painting & Illustration"
+  },
+  {
+   "n": 71,
+   "source": "lemo-opuscar",
+   "id": "colored-pencil",
+   "name": "Colored-Pencil Science Illustration",
+   "family": "Painting & Illustration"
+  },
+  {
+   "n": 72,
+   "source": "lemo-opuscar",
+   "id": "one-line",
+   "name": "One-line Drawing",
+   "family": "Sketch & Board"
+  },
+  {
+   "n": 73,
+   "source": "lemo-opuscar",
+   "id": "whiteboard",
+   "name": "Whiteboard Explainer",
+   "family": "Sketch & Board"
+  },
+  {
+   "n": 74,
+   "source": "lemo-opuscar",
+   "id": "chalkboard",
+   "name": "Chalkboard",
+   "family": "Sketch & Board"
+  },
+  {
+   "n": 75,
+   "source": "lemo-opuscar",
+   "id": "sketchnote",
+   "name": "Sketchnote",
+   "family": "Sketch & Board"
+  },
+  {
+   "n": 76,
+   "source": "lemo-opuscar",
+   "id": "stick-explainer",
+   "name": "Stick-figure Explainer",
+   "family": "Sketch & Board"
+  },
+  {
+   "n": 77,
+   "source": "lemo-opuscar",
+   "id": "ipad-sketch",
+   "name": "Tablet Sketch Explainer",
+   "family": "Sketch & Board"
+  },
+  {
+   "n": 78,
+   "source": "lemo-opuscar",
+   "id": "marker-paper",
+   "name": "Marker on Paper",
+   "family": "Sketch & Board"
+  },
+  {
+   "n": 79,
+   "source": "lemo-opuscar",
+   "id": "ink-wash",
+   "name": "Chinese Ink Wash",
+   "family": "Traditional Crafts"
+  },
+  {
+   "n": 80,
+   "source": "lemo-opuscar",
+   "id": "shadow-puppet",
+   "name": "Shadow Puppetry",
+   "family": "Traditional Crafts"
+  },
+  {
+   "n": 81,
+   "source": "lemo-opuscar",
+   "id": "ukiyoe",
+   "name": "Ukiyo-e",
+   "family": "Traditional Crafts"
+  },
+  {
+   "n": 82,
+   "source": "lemo-opuscar",
+   "id": "papercut-red",
+   "name": "Red Paper-cut",
+   "family": "Traditional Crafts"
+  },
+  {
+   "n": 83,
+   "source": "lemo-opuscar",
+   "id": "paper-lantern",
+   "name": "Paper-cut Lightbox",
+   "family": "Traditional Crafts"
+  },
+  {
+   "n": 84,
+   "source": "lemo-opuscar",
+   "id": "stained-glass",
+   "name": "Stained Glass",
+   "family": "Traditional Crafts"
+  },
+  {
+   "n": 85,
+   "source": "lemo-opuscar",
+   "id": "gilded-illumination",
+   "name": "Gilded Illumination",
+   "family": "Traditional Crafts"
+  },
+  {
+   "n": 86,
+   "source": "lemo-opuscar",
+   "id": "risograph",
+   "name": "Risograph Print",
+   "family": "Print & Printmaking"
+  },
+  {
+   "n": 87,
+   "source": "lemo-opuscar",
+   "id": "halftone-dossier",
+   "name": "Halftone Dossier",
+   "family": "Print & Printmaking"
+  },
+  {
+   "n": 88,
+   "source": "lemo-opuscar",
+   "id": "woodcut",
+   "name": "Woodcut Print",
+   "family": "Print & Printmaking"
+  },
+  {
+   "n": 89,
+   "source": "lemo-opuscar",
+   "id": "engraving",
+   "name": "Copperplate Engraving",
+   "family": "Print & Printmaking"
+  },
+  {
+   "n": 90,
+   "source": "lemo-opuscar",
+   "id": "silkscreen-poster",
+   "name": "Silkscreen Travel Poster",
+   "family": "Print & Printmaking"
+  },
+  {
+   "n": 91,
+   "source": "lemo-opuscar",
+   "id": "printed-long-take",
+   "name": "Scratchboard Long Take",
+   "family": "Print & Printmaking"
+  },
+  {
+   "n": 92,
+   "source": "lemo-opuscar",
+   "id": "pop-art",
+   "name": "Pop Art",
+   "family": "Print & Printmaking"
+  },
+  {
+   "n": 93,
+   "source": "lemo-opuscar",
+   "id": "vintage-collage",
+   "name": "Vintage Engraving Collage",
+   "family": "Print & Printmaking"
+  },
+  {
+   "n": 94,
+   "source": "lemo-opuscar",
+   "id": "swiss-motion",
+   "name": "Swiss Motion Graphics",
+   "family": "Graphic & Type"
+  },
+  {
+   "n": 95,
+   "source": "lemo-opuscar",
+   "id": "spy-titles",
+   "name": "60s Spy Title Sequence",
+   "family": "Graphic & Type"
+  },
+  {
+   "n": 96,
+   "source": "lemo-opuscar",
+   "id": "art-deco",
+   "name": "Art Deco",
+   "family": "Graphic & Type"
+  },
+  {
+   "n": 97,
+   "source": "lemo-opuscar",
+   "id": "pictogram-motion",
+   "name": "Pictogram Motion",
+   "family": "Graphic & Type"
+  },
+  {
+   "n": 98,
+   "source": "lemo-opuscar",
+   "id": "bauhaus-shapes",
+   "name": "Bauhaus Shapes",
+   "family": "Graphic & Type"
+  },
+  {
+   "n": 99,
+   "source": "lemo-opuscar",
+   "id": "flat-space-explainer",
+   "name": "Scale Zoom Explainer",
+   "family": "Graphic & Type"
+  },
+  {
+   "n": 100,
+   "source": "lemo-opuscar",
+   "id": "text-flash-cuts",
+   "name": "Text Flash Cuts",
+   "family": "Graphic & Type"
+  },
+  {
+   "n": 101,
+   "source": "lemo-opuscar",
+   "id": "silhouette-rhythm",
+   "name": "Silhouette Rhythm",
+   "family": "Graphic & Type"
+  },
+  {
+   "n": 102,
+   "source": "lemo-opuscar",
+   "id": "blueprint",
+   "name": "Blueprint",
+   "family": "Line Diagrams"
+  },
+  {
+   "n": 103,
+   "source": "lemo-opuscar",
+   "id": "iso-infographic",
+   "name": "Isometric Infographic",
+   "family": "Line Diagrams"
+  },
+  {
+   "n": 104,
+   "source": "lemo-opuscar",
+   "id": "teardown",
+   "name": "Exploded Teardown",
+   "family": "Line Diagrams"
+  },
+  {
+   "n": 105,
+   "source": "lemo-opuscar",
+   "id": "hardcore-info",
+   "name": "Line-Art Cutaway",
+   "family": "Line Diagrams"
+  },
+  {
+   "n": 106,
+   "source": "lemo-opuscar",
+   "id": "precise-mechanism",
+   "name": "Color-Coded Mechanism",
+   "family": "Line Diagrams"
+  },
+  {
+   "n": 107,
+   "source": "lemo-opuscar",
+   "id": "instruction-manual",
+   "name": "Instruction Manual Art",
+   "family": "Line Diagrams"
+  },
+  {
+   "n": 108,
+   "source": "lemo-opuscar",
+   "id": "pen-plotter",
+   "name": "Pen Plotter",
+   "family": "Line Diagrams"
+  },
+  {
+   "n": 109,
+   "source": "lemo-opuscar",
+   "id": "assembly-line-diagram",
+   "name": "Assembly-Line Diagram",
+   "family": "Line Diagrams"
+  },
+  {
+   "n": 110,
+   "source": "lemo-opuscar",
+   "id": "rubber-hose",
+   "name": "1930s Rubber Hose Cartoon",
+   "family": "Cartoons"
+  },
+  {
+   "n": 111,
+   "source": "lemo-opuscar",
+   "id": "cel-anime-80s",
+   "name": "80s Cel Anime",
+   "family": "Cartoons"
+  },
+  {
+   "n": 112,
+   "source": "lemo-opuscar",
+   "id": "scifi-toon",
+   "name": "Sci-Fi Sitcom Toon",
+   "family": "Cartoons"
+  },
+  {
+   "n": 113,
+   "source": "lemo-opuscar",
+   "id": "midcentury-toon",
+   "name": "Mid-century Cartoon",
+   "family": "Cartoons"
+  },
+  {
+   "n": 114,
+   "source": "lemo-opuscar",
+   "id": "comic-history",
+   "name": "Comic History Cartoon",
+   "family": "Cartoons"
+  },
+  {
+   "n": 115,
+   "source": "lemo-opuscar",
+   "id": "manga-panels",
+   "name": "Manga Panels",
+   "family": "Cartoons"
+  },
+  {
+   "n": 116,
+   "source": "lemo-opuscar",
+   "id": "pixel-rpg",
+   "name": "16-bit Pixel RPG",
+   "family": "Games"
+  },
+  {
+   "n": 117,
+   "source": "lemo-opuscar",
+   "id": "hd-2d",
+   "name": "2.5D Pixel Art",
+   "family": "Games"
+  },
+  {
+   "n": 118,
+   "source": "lemo-opuscar",
+   "id": "microgame",
+   "name": "Microgame Frenzy",
+   "family": "Games"
+  },
+  {
+   "n": 119,
+   "source": "lemo-opuscar",
+   "id": "game-show",
+   "name": "Rhythm Game Show",
+   "family": "Games"
+  },
+  {
+   "n": 120,
+   "source": "lemo-opuscar",
+   "id": "ascii-crt",
+   "name": "CRT ASCII Terminal",
+   "family": "Film & Tape"
+  },
+  {
+   "n": 121,
+   "source": "lemo-opuscar",
+   "id": "silent-film",
+   "name": "1920s Silent Film",
+   "family": "Film & Tape"
+  },
+  {
+   "n": 122,
+   "source": "lemo-opuscar",
+   "id": "backrooms",
+   "name": "Liminal Found Footage",
+   "family": "Film & Tape"
+  },
+  {
+   "n": 123,
+   "source": "lemo-opuscar",
+   "id": "scratch-film",
+   "name": "Scratch Film",
+   "family": "Film & Tape"
+  },
+  {
+   "n": 124,
+   "source": "lemo-opuscar",
+   "id": "double-exposure",
+   "name": "Double Exposure",
+   "family": "Film & Tape"
+  },
+  {
+   "n": 125,
+   "source": "lemo-opuscar",
+   "id": "dark-keynote",
+   "name": "Dark Tech Keynote",
+   "family": "Screens & Interfaces"
+  },
+  {
+   "n": 126,
+   "source": "lemo-opuscar",
+   "id": "living-screencast",
+   "name": "Mascot Screencast",
+   "family": "Screens & Interfaces"
+  },
+  {
+   "n": 127,
+   "source": "lemo-opuscar",
+   "id": "hologram-hud",
+   "name": "Sci-fi Hologram HUD",
+   "family": "Screens & Interfaces"
+  },
+  {
+   "n": 128,
+   "source": "lemo-opuscar",
+   "id": "desktop-flythrough",
+   "name": "Tabletop App Flythrough",
+   "family": "Screens & Interfaces"
+  },
+  {
+   "n": 129,
+   "source": "lemo-opuscar",
+   "id": "spreadsheet",
+   "name": "Spreadsheet Film",
+   "family": "Screens & Interfaces"
+  },
+  {
+   "n": 130,
+   "source": "lemo-opuscar",
+   "id": "one-bit-dither",
+   "name": "1-bit Dither",
+   "family": "Screens & Interfaces"
+  },
+  {
+   "n": 131,
+   "source": "lemo-opuscar",
+   "id": "circuit-board",
+   "name": "Circuit Board",
+   "family": "Light & Lines"
+  },
+  {
+   "n": 132,
+   "source": "lemo-opuscar",
+   "id": "firefly-pointillism",
+   "name": "Firefly Pointillism",
+   "family": "Light & Lines"
+  },
+  {
+   "n": 133,
+   "source": "lemo-opuscar",
+   "id": "flow-field",
+   "name": "Flow-field Wind Lines",
+   "family": "Light & Lines"
+  },
+  {
+   "n": 134,
+   "source": "lemo-opuscar",
+   "id": "oscilloscope-math",
+   "name": "Oscilloscope Math",
+   "family": "Light & Lines"
+  },
+  {
+   "n": 135,
+   "source": "lemo-opuscar",
+   "id": "neon-tubes",
+   "name": "Neon Tubes",
+   "family": "Light & Lines"
+  },
+  {
+   "n": 136,
+   "source": "lemo-opuscar",
+   "id": "brick-toy",
+   "name": "Brick Toy",
+   "family": "3D & Miniature"
+  },
+  {
+   "n": 137,
+   "source": "lemo-opuscar",
+   "id": "paper-popup",
+   "name": "Paper Pop-up Book",
+   "family": "3D & Miniature"
+  },
+  {
+   "n": 138,
+   "source": "lemo-opuscar",
+   "id": "tilt-shift",
+   "name": "Tilt-Shift Miniature",
+   "family": "3D & Miniature"
+  },
+  {
+   "n": 139,
+   "source": "lemo-opuscar",
+   "id": "lowpoly-island",
+   "name": "Low-poly Isometric Island",
+   "family": "3D & Miniature"
+  },
+  {
+   "n": 140,
+   "source": "lemo-opuscar",
+   "id": "glass-product",
+   "name": "Glass Product Render",
+   "family": "3D & Miniature"
+  },
+  {
+   "n": 141,
+   "source": "lemo-opuscar",
+   "id": "memphis-diorama",
+   "name": "Memphis Diorama",
+   "family": "3D & Miniature"
+  },
+  {
+   "n": 142,
+   "source": "lemo-opuscar",
+   "id": "isometric-picture-book",
+   "name": "Isometric People Scene",
+   "family": "3D & Miniature"
+  },
+  {
+   "n": 143,
+   "source": "lemo-opuscar",
+   "id": "crayon-world",
+   "name": "Crayon World 3D",
+   "family": "3D & Miniature"
+  },
+  {
+   "n": 144,
+   "source": "lemo-opuscar",
+   "id": "satellite-briefing",
+   "name": "Satellite Briefing",
+   "family": "Instruments & Evidence"
+  },
+  {
+   "n": 145,
+   "source": "lemo-opuscar",
+   "id": "briefing-board",
+   "name": "Engineering Briefing Board",
+   "family": "Instruments & Evidence"
+  },
+  {
+   "n": 146,
+   "source": "lemo-opuscar",
+   "id": "lidar-survey",
+   "name": "LiDAR Survey",
+   "family": "Instruments & Evidence"
+  },
+  {
+   "n": 147,
+   "source": "lemo-opuscar",
+   "id": "microscope",
+   "name": "Under the Microscope",
+   "family": "Instruments & Evidence"
+  },
+  {
+   "n": 148,
+   "source": "lemo-opuscar",
+   "id": "archive-lighttable",
+   "name": "Archive Light Table",
+   "family": "Instruments & Evidence"
+  },
+  {
+   "n": 149,
+   "source": "lemo-opuscar",
+   "id": "security-xray",
+   "name": "Security X-ray",
+   "family": "Instruments & Evidence"
+  },
+  {
+   "n": 150,
+   "source": "lemo-opuscar",
+   "id": "dark-documentary",
+   "name": "Radar Sweep Documentary",
+   "family": "Instruments & Evidence"
+  },
+  {
+   "n": 151,
+   "source": "lemo-opuscar",
+   "id": "thermal-camera",
+   "name": "Thermal Camera",
+   "family": "Instruments & Evidence"
+  },
+  {
+   "n": 152,
+   "source": "lemo-opuscar",
+   "id": "dataviz",
+   "name": "Data Storytelling",
+   "family": "Data & Maps"
+  },
+  {
+   "n": 153,
+   "source": "lemo-opuscar",
+   "id": "white-model",
+   "name": "Projection-Mapped Model",
+   "family": "Data & Maps"
+  },
+  {
+   "n": 154,
+   "source": "lemo-opuscar",
+   "id": "data-physical",
+   "name": "Data Physicalization",
+   "family": "Data & Maps"
+  },
+  {
+   "n": 155,
+   "source": "lemo-opuscar",
+   "id": "transit-map",
+   "name": "Transit Map",
+   "family": "Data & Maps"
+  },
+  {
+   "n": 156,
+   "source": "lemo-opuscar",
+   "id": "map-explainer",
+   "name": "3D Map Explainer",
+   "family": "Data & Maps"
+  },
+  {
+   "n": 157,
+   "source": "lemo-opuscar",
+   "id": "pip-simulation",
+   "name": "Blob Simulation",
+   "family": "Data & Maps"
+  }
+ ]
+}

@@ -26,8 +26,17 @@ Settle before building, ask once for what is truly missing (brand assets, exact 
 | Kind of video | infer from the wording |
 | Platform / format | short = 9:16 1080x1920 30 fps; longform = 16:9 1920x1080 |
 | Length | short 15-45 s · launch 30-60 s · longform 3-10 min |
-| Style | one of `styles/*.md` |
+| Style | a number or name from `styles/CATALOG.md` (see below); default a house look, `styles/*.md` (1-6) |
 | Sound | music + SFX; voice-over when there is a script |
+
+### Style numbers
+
+Every animation style has a permanent number (1-157) in `styles/catalog.json`, listed in `styles/CATALOG.md` and pictured in `docs/images/styles-all.jpg`: 1-6 house looks, 7-38 anidoodle, 39-58 stickman, 59-157 Lemo-Opuscar. When the request names a number ("style 81", "#81", "81 please", "in 12"), or a style by name:
+
+1. Run `node scripts/style.ts <number|name>`. It prints the style's source, id, plugin, skill, the file to read and how to build it. If a name matches several styles, ask which number.
+2. Pass it on when starting the project: `--style <number>` records `style_no` in `project.json` and puts the style in `brief.md` (anidoodle numbers also set the engine).
+3. Build with the skill it names. Stickman (39-58) and Lemo-Opuscar (59-157) are optional plugins: if the skill is not loaded, tell the user to enable it with `/plugin` (or offer the closest bundled style, by number) instead of imitating it.
+4. Say the number and name back in the brief and the hand-over, so the user can ask for the same look again.
 
 ## 2. Route each scene to an engine
 

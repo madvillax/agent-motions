@@ -1,0 +1,590 @@
+{
+ "$comment": "Inputs for docs/gallery/make.py: style previews from two upstream repos, pinned to a commit. Only pictures whose licence allows reuse with a credit are listed; make.py downloads them into docs/gallery/.build/cache/.",
+ "stickman": {
+  "repo": "kaomei/stickman-video-director",
+  "commit": "638c095e301c4836c9d498816b77746dee65510e",
+  "path": "skills/directing-stickman-videos/assets/style-previews/{id}.jpg",
+  "licence": "MIT",
+  "credit": "Stickman Video Director contributors",
+  "groups": [
+   {
+    "name": "A · Model Engine (prompts for a video model)",
+    "styles": [
+     {
+      "id": "a1",
+      "name": "Classic Black & White"
+     },
+     {
+      "id": "a2",
+      "name": "Modern Pop"
+     },
+     {
+      "id": "a3",
+      "name": "Prehistoric Cave"
+     },
+     {
+      "id": "a4",
+      "name": "Cozy Storytelling"
+     },
+     {
+      "id": "a5",
+      "name": "Historical Cartoon"
+     },
+     {
+      "id": "a6",
+      "name": "Amber Noir"
+     },
+     {
+      "id": "a7",
+      "name": "Rubber Hose"
+     },
+     {
+      "id": "a8",
+      "name": "Hand-painted Film"
+     },
+     {
+      "id": "a9",
+      "name": "Voxel Sandbox"
+     },
+     {
+      "id": "a10",
+      "name": "Paper Stop Motion"
+     }
+    ]
+   },
+   {
+    "name": "B · Code Engine (rendered locally with FFmpeg)",
+    "styles": [
+     {
+      "id": "b1",
+      "name": "Minimal Line Art"
+     },
+     {
+      "id": "b2",
+      "name": "Colorful Hand-Drawn"
+     },
+     {
+      "id": "b3",
+      "name": "Retro TV"
+     },
+     {
+      "id": "b4",
+      "name": "Survival Thriller"
+     },
+     {
+      "id": "b5",
+      "name": "Avatar Explainer"
+     },
+     {
+      "id": "b6",
+      "name": "Meme Story"
+     },
+     {
+      "id": "b7",
+      "name": "Pixel Theater"
+     },
+     {
+      "id": "b8",
+      "name": "Greek Mythology"
+     },
+     {
+      "id": "b9",
+      "name": "Whiteboard"
+     },
+     {
+      "id": "b10",
+      "name": "Slice of Life"
+     }
+    ]
+   }
+  ]
+ },
+ "opuscar": {
+  "repo": "lemomo-ai/lemo-opuscar",
+  "commit": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+  "path": "docs/readme/cards/{id}-poster.webp",
+  "licence": "CC BY 4.0 (cards with only public-domain or CC0 material added)",
+  "credit": "Lemo-Opuscar by Lemomo (LemoLab)",
+  "excluded": {
+   "caption-news": "contains third-party material under CC-BY-2.0, CC-BY-3.0 that needs its own credit",
+   "telestrator": "contains third-party material under CC-BY-2.0, CC-BY-3.0 that needs its own credit",
+   "briefing-board": "contains third-party material under CC-BY-2.0 that needs its own credit",
+   "city-symphony": "contains third-party material under CC-BY-2.0, CC-BY-3.0 that needs its own credit",
+   "flow-field": "contains third-party material under LicenseRef-IBTrACS that needs its own credit",
+   "living-screencast": "shows Anthropic's Clawd and third-party interface marks"
+  },
+  "categories": [
+   {
+    "name": "Edit & Documentary",
+    "styles": [
+     {
+      "id": "caption-news",
+      "name": "Caption News"
+     },
+     {
+      "id": "newsreel",
+      "name": "1920s Newsreel"
+     },
+     {
+      "id": "countdown",
+      "name": "Live Countdown Split-screen"
+     },
+     {
+      "id": "city-symphony",
+      "name": "City Symphony"
+     },
+     {
+      "id": "visual-investigation",
+      "name": "Visual Investigation"
+     },
+     {
+      "id": "kino-montage",
+      "name": "Constructivist Montage"
+     },
+     {
+      "id": "telestrator",
+      "name": "Sports Telestrator"
+     },
+     {
+      "id": "news-package",
+      "name": "Broadcast News Package"
+     }
+    ]
+   },
+   {
+    "name": "Painting & Illustration",
+    "styles": [
+     {
+      "id": "crayon-book",
+      "name": "Crayon Picture Book"
+     },
+     {
+      "id": "watercolor",
+      "name": "Watercolor Brush"
+     },
+     {
+      "id": "impasto",
+      "name": "Impasto Oil Painting"
+     },
+     {
+      "id": "urban-sketch",
+      "name": "Urban Sketch · Pen & Wash"
+     },
+     {
+      "id": "colored-pencil",
+      "name": "Colored-Pencil Science Illustration"
+     }
+    ]
+   },
+   {
+    "name": "Sketch & Board",
+    "styles": [
+     {
+      "id": "one-line",
+      "name": "One-line Drawing"
+     },
+     {
+      "id": "whiteboard",
+      "name": "Whiteboard Explainer"
+     },
+     {
+      "id": "chalkboard",
+      "name": "Chalkboard"
+     },
+     {
+      "id": "sketchnote",
+      "name": "Sketchnote"
+     },
+     {
+      "id": "stick-explainer",
+      "name": "Stick-figure Explainer"
+     },
+     {
+      "id": "ipad-sketch",
+      "name": "Tablet Sketch Explainer"
+     },
+     {
+      "id": "marker-paper",
+      "name": "Marker on Paper"
+     }
+    ]
+   },
+   {
+    "name": "Traditional Crafts",
+    "styles": [
+     {
+      "id": "ink-wash",
+      "name": "Chinese Ink Wash"
+     },
+     {
+      "id": "shadow-puppet",
+      "name": "Shadow Puppetry"
+     },
+     {
+      "id": "ukiyoe",
+      "name": "Ukiyo-e"
+     },
+     {
+      "id": "papercut-red",
+      "name": "Red Paper-cut"
+     },
+     {
+      "id": "paper-lantern",
+      "name": "Paper-cut Lightbox"
+     },
+     {
+      "id": "stained-glass",
+      "name": "Stained Glass"
+     },
+     {
+      "id": "gilded-illumination",
+      "name": "Gilded Illumination"
+     }
+    ]
+   },
+   {
+    "name": "Print & Printmaking",
+    "styles": [
+     {
+      "id": "risograph",
+      "name": "Risograph Print"
+     },
+     {
+      "id": "halftone-dossier",
+      "name": "Halftone Dossier"
+     },
+     {
+      "id": "woodcut",
+      "name": "Woodcut Print"
+     },
+     {
+      "id": "engraving",
+      "name": "Copperplate Engraving"
+     },
+     {
+      "id": "silkscreen-poster",
+      "name": "Silkscreen Travel Poster"
+     },
+     {
+      "id": "printed-long-take",
+      "name": "Scratchboard Long Take"
+     },
+     {
+      "id": "pop-art",
+      "name": "Pop Art"
+     },
+     {
+      "id": "vintage-collage",
+      "name": "Vintage Engraving Collage"
+     }
+    ]
+   },
+   {
+    "name": "Graphic & Type",
+    "styles": [
+     {
+      "id": "swiss-motion",
+      "name": "Swiss Motion Graphics"
+     },
+     {
+      "id": "spy-titles",
+      "name": "60s Spy Title Sequence"
+     },
+     {
+      "id": "art-deco",
+      "name": "Art Deco"
+     },
+     {
+      "id": "pictogram-motion",
+      "name": "Pictogram Motion"
+     },
+     {
+      "id": "bauhaus-shapes",
+      "name": "Bauhaus Shapes"
+     },
+     {
+      "id": "flat-space-explainer",
+      "name": "Scale Zoom Explainer"
+     },
+     {
+      "id": "text-flash-cuts",
+      "name": "Text Flash Cuts"
+     },
+     {
+      "id": "silhouette-rhythm",
+      "name": "Silhouette Rhythm"
+     }
+    ]
+   },
+   {
+    "name": "Line Diagrams",
+    "styles": [
+     {
+      "id": "blueprint",
+      "name": "Blueprint"
+     },
+     {
+      "id": "iso-infographic",
+      "name": "Isometric Infographic"
+     },
+     {
+      "id": "teardown",
+      "name": "Exploded Teardown"
+     },
+     {
+      "id": "hardcore-info",
+      "name": "Line-Art Cutaway"
+     },
+     {
+      "id": "precise-mechanism",
+      "name": "Color-Coded Mechanism"
+     },
+     {
+      "id": "instruction-manual",
+      "name": "Instruction Manual Art"
+     },
+     {
+      "id": "pen-plotter",
+      "name": "Pen Plotter"
+     },
+     {
+      "id": "assembly-line-diagram",
+      "name": "Assembly-Line Diagram"
+     }
+    ]
+   },
+   {
+    "name": "Cartoons",
+    "styles": [
+     {
+      "id": "rubber-hose",
+      "name": "1930s Rubber Hose Cartoon"
+     },
+     {
+      "id": "cel-anime-80s",
+      "name": "80s Cel Anime"
+     },
+     {
+      "id": "scifi-toon",
+      "name": "Sci-Fi Sitcom Toon"
+     },
+     {
+      "id": "midcentury-toon",
+      "name": "Mid-century Cartoon"
+     },
+     {
+      "id": "comic-history",
+      "name": "Comic History Cartoon"
+     },
+     {
+      "id": "manga-panels",
+      "name": "Manga Panels"
+     }
+    ]
+   },
+   {
+    "name": "Games",
+    "styles": [
+     {
+      "id": "pixel-rpg",
+      "name": "16-bit Pixel RPG"
+     },
+     {
+      "id": "hd-2d",
+      "name": "2.5D Pixel Art"
+     },
+     {
+      "id": "microgame",
+      "name": "Microgame Frenzy"
+     },
+     {
+      "id": "game-show",
+      "name": "Rhythm Game Show"
+     }
+    ]
+   },
+   {
+    "name": "Film & Tape",
+    "styles": [
+     {
+      "id": "ascii-crt",
+      "name": "CRT ASCII Terminal"
+     },
+     {
+      "id": "silent-film",
+      "name": "1920s Silent Film"
+     },
+     {
+      "id": "backrooms",
+      "name": "Liminal Found Footage"
+     },
+     {
+      "id": "scratch-film",
+      "name": "Scratch Film"
+     },
+     {
+      "id": "double-exposure",
+      "name": "Double Exposure"
+     }
+    ]
+   },
+   {
+    "name": "Screens & Interfaces",
+    "styles": [
+     {
+      "id": "dark-keynote",
+      "name": "Dark Tech Keynote"
+     },
+     {
+      "id": "living-screencast",
+      "name": "Mascot Screencast"
+     },
+     {
+      "id": "hologram-hud",
+      "name": "Sci-fi Hologram HUD"
+     },
+     {
+      "id": "desktop-flythrough",
+      "name": "Tabletop App Flythrough"
+     },
+     {
+      "id": "spreadsheet",
+      "name": "Spreadsheet Film"
+     },
+     {
+      "id": "one-bit-dither",
+      "name": "1-bit Dither"
+     }
+    ]
+   },
+   {
+    "name": "Light & Lines",
+    "styles": [
+     {
+      "id": "circuit-board",
+      "name": "Circuit Board"
+     },
+     {
+      "id": "firefly-pointillism",
+      "name": "Firefly Pointillism"
+     },
+     {
+      "id": "flow-field",
+      "name": "Flow-field Wind Lines"
+     },
+     {
+      "id": "oscilloscope-math",
+      "name": "Oscilloscope Math"
+     },
+     {
+      "id": "neon-tubes",
+      "name": "Neon Tubes"
+     }
+    ]
+   },
+   {
+    "name": "3D & Miniature",
+    "styles": [
+     {
+      "id": "brick-toy",
+      "name": "Brick Toy"
+     },
+     {
+      "id": "paper-popup",
+      "name": "Paper Pop-up Book"
+     },
+     {
+      "id": "tilt-shift",
+      "name": "Tilt-Shift Miniature"
+     },
+     {
+      "id": "lowpoly-island",
+      "name": "Low-poly Isometric Island"
+     },
+     {
+      "id": "glass-product",
+      "name": "Glass Product Render"
+     },
+     {
+      "id": "memphis-diorama",
+      "name": "Memphis Diorama"
+     },
+     {
+      "id": "isometric-picture-book",
+      "name": "Isometric People Scene"
+     },
+     {
+      "id": "crayon-world",
+      "name": "Crayon World 3D"
+     }
+    ]
+   },
+   {
+    "name": "Instruments & Evidence",
+    "styles": [
+     {
+      "id": "satellite-briefing",
+      "name": "Satellite Briefing"
+     },
+     {
+      "id": "briefing-board",
+      "name": "Engineering Briefing Board"
+     },
+     {
+      "id": "lidar-survey",
+      "name": "LiDAR Survey"
+     },
+     {
+      "id": "microscope",
+      "name": "Under the Microscope"
+     },
+     {
+      "id": "archive-lighttable",
+      "name": "Archive Light Table"
+     },
+     {
+      "id": "security-xray",
+      "name": "Security X-ray"
+     },
+     {
+      "id": "dark-documentary",
+      "name": "Radar Sweep Documentary"
+     },
+     {
+      "id": "thermal-camera",
+      "name": "Thermal Camera"
+     }
+    ]
+   },
+   {
+    "name": "Data & Maps",
+    "styles": [
+     {
+      "id": "dataviz",
+      "name": "Data Storytelling"
+     },
+     {
+      "id": "white-model",
+      "name": "Projection-Mapped Model"
+     },
+     {
+      "id": "data-physical",
+      "name": "Data Physicalization"
+     },
+     {
+      "id": "transit-map",
+      "name": "Transit Map"
+     },
+     {
+      "id": "map-explainer",
+      "name": "3D Map Explainer"
+     },
+     {
+      "id": "pip-simulation",
+      "name": "Blob Simulation"
+     }
+    ]
+   }
+  ]
+ }
+}

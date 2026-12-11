@@ -5,20 +5,25 @@
 """Rebuild the README gallery (docs/images/) from this setup's own engines and tools.
 
     uv run docs/gallery/make.py            # everything
-    uv run docs/gallery/make.py captions   # one or more of: threejs manim ui captions music formats hero
+    uv run docs/gallery/make.py captions   # one or more of: threejs manim ui captions music formats
+                                           #   stickman opuscar capabilities hero
 
 Needs Chrome or Chromium (set CHROME=/path if it is not found), FFmpeg, uv. Manim is run through uvx.
 All text in the images is set in Questrial (assets/fonts/questrial, SIL OFL). Questrial has one weight,
 so bold is switched off rather than faked by the browser.
 Nothing here is mocked: the 3D frame is the Three.js starter, the maths frame is the Manim starter,
 the captions are burned by captions/burn.py from real Whisper timings, the beat grid is music/beats.py
-run on a synthesised 120 BPM track.
+run on a synthesised 120 BPM track. The stickman and Lemo-Opuscar style sheets use those projects' own
+preview pictures (pinned in data/styles.json, fetched from jsDelivr), with their licences and credits.
 """
+import html as htmllib
 import json
 import os
 import shutil
 import subprocess
 import sys
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -65,6 +70,24 @@ def to_jpg(src, dst, width=None, q=84):
         im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
     im.save(dst, "JPEG", quality=q, optimize=True, progressive=True)
     print(f"  -> {dst.relative_to(ROOT)} {im.size[0]}x{im.size[1]} {dst.stat().st_size // 1024} KB")
+
+
+def fetch_previews(src, ids):
+    """Download upstream preview pictures (pinned commit) into .build/cache; returns {id: local path}."""
+    cache = BUILD / "cache" / src["repo"].replace("/", "_")
+    cache.mkdir(parents=True, exist_ok=True)
+
+    def one(i):
+        rel = src["path"].format(id=i)
+        dst = cache / Path(rel).name
+        if not dst.exists() or dst.stat().st_size == 0:
+            url = f"https://cdn.jsdelivr.net/gh/{src['repo']}@{src['commit']}/{rel}"
+            with urllib.request.urlopen(url, timeout=60) as r:
+                dst.write_bytes(r.read())
+        return i, dst
+
+    with ThreadPoolExecutor(8) as pool:
+        return dict(pool.map(one, ids))
 
 
 def page(name, html):
@@ -196,31 +219,130 @@ def formats():
 def hero():
     if not (BUILD / "cap-pop.png").exists():
         captions()
+    data = styles_data()
+    stick = fetch_previews(data["stickman"], ["b9"])["b9"]
+    opus = fetch_previews(data["opuscar"], ["ukiyoe"])["ukiyoe"]
     tiles = [(ROOT / "plugins/anidoodle/skills/anidoodle/assets/styles.jpg", "50% 50%"),
              (OUT / "3d-threejs.jpg", "50% 50%"),
-             (ROOT / "plugins/launch-motion/skills/product-launch-motion/legacy/still-1.jpg", "35% 50%"),
+             (stick, "50% 50%"),
              (OUT / "product-ui.jpg", "88% 45%"),
+             (opus, "50% 50%"),
              (OUT / "maths-manim.jpg", "50% 60%"),
+             (ROOT / "plugins/launch-motion/skills/product-launch-motion/legacy/still-1.jpg", "35% 50%"),
              (BUILD / "cap-pop.png", "50% 66%")]
     imgs = "".join(f'<div class="c" style="background-image:url({p.as_uri()});background-position:{pos}"></div>' for p, pos in tiles)
     html = f"""<!doctype html><meta charset="utf-8"><style>
       body{{margin:0;width:1600px;height:560px;background:#0A0A0B;color:#F5F5F4;font-family:Inter,-apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden}}
-      .t{{position:absolute;left:64px;top:70px;width:560px}}
+      .t{{position:absolute;left:64px;top:64px;width:520px}}
       h1{{margin:0;font-size:84px;letter-spacing:-.035em;font-weight:800}} h1 span{{color:#7C8CFF}}
       p{{font-size:26px;line-height:1.4;color:#B5B5BD;margin:20px 0 0}}
       .chips{{margin-top:30px;display:flex;flex-wrap:wrap;gap:10px}} .chips b{{font-weight:600;font-size:17px;padding:8px 14px;border:1px solid #2A2A31;border-radius:999px;color:#D0D0D6}}
-      .g{{position:absolute;left:680px;top:40px;width:880px;height:480px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:14px}}
+      .g{{position:absolute;left:620px;top:40px;width:940px;height:480px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:12px}}
       .c{{border-radius:14px;background-size:cover;border:1px solid #26262C}}</style>
       <div class="t"><h1>agent-<span>motions</span></h1>
       <p>An open-source setup for making AI-generated content with coding agents.</p>
-      <div class="chips"><b>Video</b><b>2D &amp; 3D animation</b><b>Stills</b><b>Voice &amp; music</b><b>Captions</b><b>Shorts &amp; longform</b><b>Launch &amp; marketing</b></div></div>
+      <div class="chips"><b>Video</b><b>2D &amp; 3D animation</b><b>157 styles</b><b>Stills</b><b>Scripts &amp; copy</b><b>Voice &amp; music</b><b>Captions</b><b>Shorts &amp; longform</b><b>Launch &amp; marketing</b></div></div>
       <div class="g">{imgs}</div>"""
     shot(page("hero.html", html), BUILD / "hero.png", 1600, 560)
     to_jpg(BUILD / "hero.png", OUT / "hero.jpg")
 
 
+SHEET_CSS = """
+  body{margin:0;width:1600px;background:#0A0A0B;color:#F5F5F4;overflow:hidden}
+  .wrap{padding:40px 64px 44px}
+  h2{margin:0;font-size:34px} h2 span{color:#8A8A93}
+  .note{margin:10px 0 0;font-size:17px;color:#8A8A93}
+  .grp{margin-top:30px} .grp h3{margin:0 0 12px;font-size:20px;color:#B5B5BD;letter-spacing:.02em}
+  .grp h3 b{color:#7C8CFF}
+  .row{display:grid;gap:12px}
+  figure{margin:0} figure img{width:100%;display:block;border-radius:8px;border:1px solid #26262C;background:#15151A}
+  figcaption{margin-top:7px;font-size:14px;color:#D0D0D6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  figcaption i{font-style:normal;color:#7C8CFF;margin-right:6px}
+"""
+
+
+def tile(path, label, code=""):
+    code = f"<i>{htmllib.escape(code)}</i>" if code else ""
+    label = htmllib.escape(htmllib.unescape(label))  # some upstream names arrive HTML-escaped already
+    return f'<figure><img src="{path.as_uri()}"><figcaption>{code}{label}</figcaption></figure>'
+
+
+def sheet(name, body, out_name, width_out=1600):
+    p = page(f"{name}.html", f'<!doctype html><meta charset="utf-8"><style>{SHEET_CSS}</style><div class="wrap" id="w">{body}</div>')
+    # height follows the content: render tall, then crop below the last row that differs from the empty background
+    shot(p, BUILD / f"{name}.png", 1600, 3000)
+    im = Image.open(BUILD / f"{name}.png").convert("RGB")
+    a = np.array(im).astype(int)
+    rows = np.where(np.abs(a - a[-1, -1]).max(axis=(1, 2)) > 12)[0]
+    im.crop((0, 0, 1600, min(im.height, int(rows.max()) + 44))).save(BUILD / f"{name}.png")
+    to_jpg(BUILD / f"{name}.png", OUT / out_name, width_out)
+
+
+def styles_data():
+    return json.loads((GAL / "data/styles.json").read_text())
+
+
+def stickman():
+    src = styles_data()["stickman"]
+    files = fetch_previews(src, [st["id"] for g in src["groups"] for st in g["styles"]])
+    groups = "".join(
+        f'<div class="grp"><h3>{htmllib.escape(g["name"])}</h3><div class="row" style="grid-template-columns:repeat(5,minmax(0,1fr))">'
+        + "".join(tile(files[st["id"]], st["name"], st["id"].upper()) for st in g["styles"]) + "</div></div>"
+        for g in src["groups"])
+    body = (f'<h2>20 stickman and whiteboard styles <span>· stickman plugin (optional)</span></h2>'
+            f'<p class="note">Preview pictures from stickman-video-director by kaomei, © {htmllib.escape(src["credit"])}, MIT.</p>{groups}')
+    sheet("stickman", body, "styles-stickman.jpg")
+
+
+def opuscar():
+    src = styles_data()["opuscar"]
+    shown = [st for c in src["categories"] for st in c["styles"] if st["id"] not in src["excluded"]]
+    files = fetch_previews(src, [st["id"] for st in shown])
+    cats = []
+    for n, c in enumerate(src["categories"], 1):
+        keep = [st for st in c["styles"] if st["id"] not in src["excluded"]]
+        cats.append(f'<div class="grp"><h3><b>{n:02d}</b> {htmllib.escape(c["name"])}</h3>'
+                    '<div class="row" style="grid-template-columns:repeat(8,minmax(0,1fr))">'
+                    + "".join(tile(files[st["id"]], st["name"]) for st in keep) + "</div></div>")
+    body = (f'<h2>{len(shown)} of the 99 Lemo-Opuscar film styles <span>· lemo-opuscar plugin (optional)</span></h2>'
+            f'<p class="note">Posters from Lemo-Opuscar by Lemomo (LemoLab), CC BY 4.0. Not shown: {len(src["excluded"])} '
+            'whose pictures carry third-party material with its own terms.</p>' + "".join(cats))
+    sheet("opuscar", body, "styles-opuscar.jpg")
+
+
+CAPS = [  # (count, what, where)
+    ("157", "animation styles", "32 hand-drawn · 20 stickman · 99 code-made films · 6 house looks"),
+    ("~450", "motion blocks", "transitions, titles, kinetic type, charts, maps, overlays (HyperFrames)"),
+    ("40", "3D shot recipes", "product, logo, maps, data, x-ray, worlds in Blender, plus Three.js"),
+    ("6", "render engines", "HyperFrames, Remotion, Three.js, Blender, Manim, anidoodle"),
+    ("9 + 7", "script kinds + copy formats", "shorts to documentaries; posts, threads, ads, YouTube"),
+    ("4", "caption styles", "pop, karaoke, clean, boxed; English, Hindi and more"),
+    ("21", "music vocabularies", "scored in code; beat grids, drops, fitting, ducking"),
+    ("6", "delivery formats", "9:16, 4:5, 1:1, 16:9, 4K, 24 fps cinema at -14 LUFS"),
+    ("5", "workflows", "shorts, longform, product launch, animated story, marketing"),
+    ("8", "project templates", "from YouTube Shorts to documentaries and SaaS demos"),
+    ("40", "UGC hooks", "app-short openings that went viral, with templates"),
+    ("42", "bundled skills", "plus Remotion, MiniMax H3, stickman and Lemo-Opuscar from upstream"),
+]
+
+
+def capabilities():
+    cards = "".join(f'<div class="k"><div class="n">{n}</div><div class="w">{htmllib.escape(w)}</div>'
+                    f'<div class="d">{htmllib.escape(d)}</div></div>' for n, w, d in CAPS)
+    html = f"""<!doctype html><meta charset="utf-8"><style>
+      body{{margin:0;width:1600px;height:708px;background:#0A0A0B;color:#F5F5F4;overflow:hidden}}
+      h2{{margin:0;position:absolute;left:64px;top:40px;font-size:34px}} h2 span{{color:#8A8A93}}
+      .g{{position:absolute;left:64px;right:64px;top:118px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}}
+      .k{{border:1px solid #26262C;border-radius:16px;padding:22px 24px;background:#111115;height:170px;box-sizing:border-box}}
+      .n{{font-size:46px;color:#7C8CFF;line-height:1}} .w{{font-size:21px;margin-top:12px}}
+      .d{{font-size:15px;color:#8A8A93;margin-top:8px;line-height:1.4}}</style>
+      <h2>What the setup can make <span>· one repo, any coding agent</span></h2><div class="g">{cards}</div>"""
+    shot(page("capabilities.html", html), BUILD / "capabilities.png", 1600, 708)
+    to_jpg(BUILD / "capabilities.png", OUT / "capabilities.jpg")
+
+
 STEPS = {"threejs": threejs, "manim": manim, "ui": ui, "captions": captions, "music": music,
-         "formats": formats, "hero": hero}
+         "formats": formats, "stickman": stickman, "opuscar": opuscar, "capabilities": capabilities, "hero": hero}
 
 if __name__ == "__main__":
     BUILD.mkdir(parents=True, exist_ok=True)

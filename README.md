@@ -1,172 +1,289 @@
 # agent-motions
 
-![agent-motions: a setup for making AI-generated content with coding agents](docs/images/hero.jpg)
+![agent-motions: an open-source setup for making AI-generated content with coding agents](docs/images/hero.jpg)
 
-**An open-source setup for making AI-generated content with coding agents.**
+**Describe the video you want. Your coding agent makes it.**
 
-agent-motions is not a single app. It is the kit an agent works inside: skills that teach it the craft, engines that render, workflows that take it from a brief to delivery, adapters for AI models, and tools for sound, captions and export. Open it in Claude Code, Codex or any agent that reads skills, describe what you need, and the agent does the work: videos and animation, 3D, stills, voice-overs, music and captions, for shorts, longform, product launches, marketing and explainers.
+agent-motions is a free, open-source workspace for AI coding agents such as Claude Code and Codex. It gives them what they need to make finished content: the skills, render engines, styles, voice, music, captions and export tools. You don't need to know video editing, 3D or animation. Write what you want in plain words, and the agent writes the script, plans the shots, builds the pieces, renders the video and checks it before handing it over.
 
-```
-brief ─▶ script ─▶ storyboard ─▶ assets (AI models + local tools) ─▶ build (engine) ─▶ sound + captions ─▶ render ─▶ QA ─▶ every format
-```
+It makes product launch films, explainers, shorts and reels, YouTube longform, ads, animated stories, 2D and 3D animation, thumbnails and stills, voice-overs, music, captions and the copy that goes with them.
 
-## What's in the setup
-
-| Layer | What it gives the agent | Where |
-|---|---|---|
-| **Skills** | 14 plugins: 42 bundled skills, plus Remotion, MiniMax H3, stickman and Lemo-Opuscar installed from upstream. Covers direction, research, scripts, copy, storyboards, camera, motion, 2D, 3D, characters, marketing, music, captions, QA | `plugins/`, mirrored in `.agents/skills/` |
-| **Engines** | HyperFrames (HTML), Remotion (React), Three.js, Blender over MCP, Manim, anidoodle; starter scenes for Three.js, Blender and Manim | `engines/` |
-| **Workflows** | Shorts, longform, product launch, animated story, marketing: each starts a project and lists its stages | `workflows/` |
-| **Templates and styles** | 8 project templates and 6 visual styles (palette, type, motion, sound, prompt fragments) | `templates/`, `styles/` |
-| **AI providers** | One interface for image, video, voice, music and transcription models; every output logged with its model, prompt and license | `providers/` |
-| **Tools** | Project scaffolding, validation, asset generation, preview, render, export to every platform, machine check | `scripts/`, `tools/` |
-| **Conventions** | How the agent works here: stage order, rights and secrets rules, look-before-you-ship checks | `AGENTS.md`, `CLAUDE.md` |
-
-It works three ways at once: as a Claude Code plugin marketplace, as a `.agents/skills` folder for other agents, and as a small TypeScript toolkit with no build step.
+[Quick start](#quick-start) · [Things to ask for](#things-to-ask-for) · [Styles](#157-animation-styles) · [What you can make](#what-you-can-make) · [How it works](#how-it-works) · [FAQ](#faq) · [Credits](#license-and-credits)
 
 ---
 
-## What you can make with it
+## Who it's for
 
-### At a glance
+- **Founders and product teams** who need a launch film, a demo or a feature reel without hiring a studio.
+- **Creators** making shorts, reels and YouTube videos every week, who want the same look each time.
+- **Marketers** who need ads in every format, with hook variants to test.
+- **Teachers and explainers** who want diagrams, maths and narrated lessons.
+- **Developers** who want a video pipeline they can read, change and run from code.
 
-| | Count | Where |
+Everything runs on your own computer. API keys for AI models are optional: without any, the agent uses local text-to-speech, local Whisper transcription and the code-based engines.
+
+---
+
+## Quick start
+
+**1. Install the basics.** These commands are for macOS with Homebrew; on Linux, install the same tools with your package manager.
+
+```bash
+brew install node ffmpeg
+```
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+```bash
+npx playwright-core install chromium
+```
+
+Node.js 22.18+ runs the scripts directly, FFmpeg 6.1+ renders and exports, uv runs the Python tools, and Chromium renders the HTML engines. Blender and Manim are optional (see [FAQ](#faq)).
+
+**2. Get the repo and check your machine:**
+
+```bash
+git clone https://github.com/madvillax/agent-motions.git
+```
+
+```bash
+cd agent-motions && bash tools/doctor.sh
+```
+
+`doctor.sh` tells you what this machine can render and what is missing.
+
+**3. Open it with your agent and ask for something.**
+
+- **Claude Code:** run `claude` in the folder and accept the trust prompt once. `.claude/settings.json` adds the marketplace and enables the plugins. Then type what you want, or start with the director:
+
+  ```
+  /motion-studio:new-video 45-second launch film for Northwind Notes, 16:9 and 9:16, upbeat
+  ```
+
+- **Codex and other agents:** open the folder. They read `AGENTS.md` and find every skill in `.agents/skills/`.
+
+That's it. The agent creates a project in `projects/`, works through each stage, and puts the finished files in `output/`.
+
+---
+
+## Things to ask for
+
+Copy one of these, change the details, and send it to your agent. (Northwind and Tidewater are made-up brands.)
+
+```
+Make a 30-second vertical reel about why sleep matters, hand-drawn watercolour style, calm music, captions.
+```
+```
+Launch film for Northwind Notes: 45 seconds, cursor and UI motion, logo slam at the end. Export 16:9, 1:1 and 9:16.
+```
+```
+A 90-second explainer on how vaccines train the immune system, flat-vector style, narrated, with sources.
+```
+```
+Stickman whiteboard video, 60 seconds, "how compound interest works", voice-over and captions.
+```
+```
+A 3D product turntable of the Tidewater bottle with a slow camera move and a soft studio light.
+```
+```
+Write three hook variants for a 20-second ad, then the X thread and LinkedIn post that go with it.
+```
+```
+Add Hindi captions to output/my-video.mp4 and burn them in.
+```
+
+---
+
+## What the setup can do
+
+![The setup at a glance: 157 animation styles, ~450 motion blocks, 40 3D shot recipes, 6 engines, 9 script kinds and 7 copy formats, 4 caption styles, 21 music vocabularies, 6 delivery formats, 5 workflows, 8 templates, 40 UGC hooks, 42 bundled skills](docs/images/capabilities.jpg)
+
+| | Count | From |
 |---|---|---|
-| Ready-made HyperFrames blocks and components (transitions, titles, kinetic type, overlays, charts, maps, 3D, camera moves, captions, UI props) | ~450 | `hyperframes` plugin |
-| Cinematic 3D shot recipes for Blender | 40 | `blender-3d` → finn-x-blender-mcp |
-| Viral-format content workflows | 9 | `blender-3d` → finn-x-blender-mcp |
-| Hand-drawn / illustrated 2D drawing styles, each with a drawing-on timelapse | 32 | `anidoodle` |
+| Hand-drawn 2D styles, each drawing itself on screen | 32 | `anidoodle` |
+| Stickman and whiteboard styles, voiced and captioned | 20 | `stickman` (optional) |
+| Film styles made entirely in code, in 15 families | 99 | `lemo-opuscar` (optional) |
+| House looks: palette, type, motion, sound and prompt fragments | 6 | `styles/` |
+| Ready-made motion blocks: transitions, titles, kinetic type, overlays, charts, maps, 3D, captions, UI props | ~450 | `hyperframes` |
+| Cinematic 3D shot recipes for Blender | 40 | `blender-3d` |
+| Viral-format content workflows | 9 | `blender-3d` |
+| App UGC hooks that went viral, with templates | 40 | `blender-3d` |
+| Script kinds (short, launch, ad, demo, explainer, longform, documentary, story, podcast) | 9 | `motion-studio` |
+| Copy formats (X post and thread, LinkedIn, Instagram, newsletter, ad copy, YouTube) | 7 | `motion-studio` |
+| Caption styles (pop, karaoke, clean, boxed), in English, Hindi and more | 4 | `captions` |
 | Music genre vocabularies composed in code | 21 | `anidoodle` |
-| Three.js 3D skills | 12 | `threejs` |
-| Remotion skills (installed from upstream) | 12 | `remotion` |
-| Stickman and whiteboard animation styles, voiced and captioned (installed from upstream, optional) | 20 | `stickman` |
-| Film styles made entirely in code, in 15 families from newsreel to ukiyo-e (installed from upstream, optional) | 99 | `lemo-opuscar` |
-| Craft skills (direction, research, script, copy, storyboard, camera, motion, 2D, 3D, characters, marketing, QA) | 12 | `motion-studio` |
-| Caption styles (pop, karaoke, clean, boxed) | 4 | `captions` |
-| Project templates | 8 | `templates/` |
-| Visual styles | 6 | `styles/` |
+| Three.js and Remotion skills | 12 + 12 | `threejs`, `remotion` |
+| Project templates and workflows | 8 + 5 | `templates/`, `workflows/` |
 | Delivery formats (9:16, 4:5, 1:1, 16:9, 4K, 24 fps cinema) | 6 | `tools/export.sh` |
-| UGC hooks that went viral for apps, with templates | 40 | `blender-3d` → ugc-hooks |
 
-### By kind of content
+---
 
-Every picture below was made by this repo's own engines and tools (two are output of bundled skills, credited). Text in them is set in [Questrial](https://fonts.google.com/specimen/Questrial) (SIL OFL, in `assets/fonts/questrial/`). To rebuild them: `uv run docs/gallery/make.py`.
+## 157 animation styles
 
-**2D animation**
+Name a style in your request ("in the ukiyo-e style", "as a stickman whiteboard video"), or let the director pick one that fits the story.
+
+**32 hand-drawn styles** (anidoodle). Each one draws itself on screen, with a composed score.
 
 ![The 32 anidoodle drawing styles](plugins/anidoodle/skills/anidoodle/assets/styles.jpg)
-<sub>The 32 anidoodle styles; each one draws itself on screen. Image from [anidoodle](https://github.com/alexgreensh/anidoodle) (Apache-2.0).</sub>
+<sub>Image from [anidoodle](https://github.com/alexgreensh/anidoodle) (Apache-2.0).</sub>
 
-- Hand-drawn films in 32 styles: woodcut, sumi-e, watercolour and coloured pencil, charcoal, pixel art, isometric, low poly, mid-century, rubber hose, paper craft, embroidery, toy brick, halftone, stipple, blueprint, scrapbook, folk tale and more, with a composed score (anidoodle)
-- Stickman and whiteboard videos in 20 styles (minimal line art, VideoScribe-style whiteboard, retro TV, pixel theatre, survival thriller, Greek myth, rubber hose, slice of life and more), rendered locally with voice-over, captions and sound effects, or prompted for a video model (stickman, optional)
-- Short films in 99 code-made styles across 15 families (documentary edits, painting, sketch, crafts, print, graphic and type, diagrams, cartoons, games, film and tape, screens, light, 3D and miniature, instruments, data and maps), each with a demo film, and styles you can change and keep as your own (lemo-opuscar, optional)
-- Flat-vector explainers in the style of Kurzgesagt and The Infographics Show, map explainers
+**20 stickman and whiteboard styles** (stickman, optional). Group A writes prompts for a video model; group B renders locally with voice-over, captions and sound effects.
+
+![The 20 stickman styles: A1 Classic Black & White to A10 Paper Stop Motion, and B1 Minimal Line Art to B10 Slice of Life](docs/images/styles-stickman.jpg)
+<sub>Preview pictures from [stickman-video-director](https://github.com/kaomei/stickman-video-director) by kaomei, © Stickman Video Director contributors, MIT. Arranged into one sheet.</sub>
+
+**99 film styles made in code** (Lemo-Opuscar, optional), in 15 families: documentary edits, painting, sketch, traditional crafts, print, graphic and type, diagrams, cartoons, games, film and tape, screens, light, 3D and miniature, instruments, and data and maps. Each style comes with a demo film, and you can change a style and keep it as your own.
+
+![93 of the 99 Lemo-Opuscar film styles, grouped into their 15 families](docs/images/styles-opuscar.jpg)
+<sub>Posters from [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar) by Lemomo (LemoLab), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: resized and arranged into one sheet. Six posters are left out because they include third-party material under its own terms.</sub>
+
+**6 house looks** in `styles/`, usable with any engine: `minimal-tech`, `cinematic`, `cartoon`, `claymation`, `motion-graphics` and `documentary`. Each sets the palette, type, aspect, motion, camera and light, texture and sound, gives an image-prompt fragment, and lists what to avoid.
+
+---
+
+## What you can make
+
+The pictures in this section were made by this repo's own engines and tools, except the launch film, which is credited. Text in them is set in [Questrial](https://fonts.google.com/specimen/Questrial).
+
+### 2D animation
+
+- Hand-drawn films in 32 styles, from woodcut, sumi-e and watercolour to pixel art, rubber hose, embroidery and blueprint (anidoodle)
+- Stickman and whiteboard videos in 20 styles (stickman, optional)
+- Short films in 99 code-made styles (lemo-opuscar, optional)
+- Flat-vector explainers, map explainers, kinetic typography, infographics and icon animation
 - Animated stories with recurring characters and lip-sync to the voice-over
 - Maths, physics and diagram animation with Manim
-- Kinetic typography, infographics and icon animation
 
 ![A Manim frame: an exponential curve drawn on axes under the title "How fast does it grow?"](docs/images/maths-manim.jpg)
 <sub>Last frame of the Manim starter, `engines/manim/starter/scene.py`.</sub>
 
-**3D animation**
+### 3D animation
 
 ![A metallic torus knot lit with a warm key and a cool rim light, among blue particles](docs/images/3d-threejs.jpg)
-<sub>A frame from the Three.js starter, `engines/threejs/starter/index.html`, rendered headless. The Blender recipes below need Blender and its MCP add-on.</sub>
+<sub>A frame from the Three.js starter, `engines/threejs/starter/index.html`, rendered headless.</sub>
 
-- Product: turntable, exploded view, logo reveal, phone screen mockup, kinetic quote, lower-third overlay
-- Data and maps: map route trace, bar chart rise, line graph draw, timeline rail, crowd statistic, versus comparison, globe region highlight
-- Forensics and science: labelled hero objects, see-through x-ray anatomy, DNA helix, neural network
-- Worlds: city at night, miniature room, domino chain, money stacks, terrain flyover, abstract loop backgrounds
-- Story and archive: photo parallax, newspaper headline, retro TV with footage, war-room table, case-file desk, detective HUD, light table, pulp magazines, shattered-glass title, collectible card reveal, puppet-master strings, astronaut adrift
-- UI widgets in 3D: fingerprint scan, map scan, six-digit code
-- 2.5D story shorts (the Ricks Clips studio: 20 characters, downtown, grocery and streetcar sets) and Roblox / Minecraft-style stories
+- **Product:** turntable, exploded view, logo reveal, phone mockup, kinetic quote, lower third
+- **Data and maps:** route trace, bar chart rise, line graph, timeline rail, crowd statistic, versus comparison, globe highlight
+- **Science and forensics:** labelled hero objects, x-ray anatomy, DNA helix, neural network
+- **Worlds:** city at night, miniature room, domino chain, terrain flyover, abstract loops
+- **Story and archive:** photo parallax, newspaper headline, retro TV, war-room table, case-file desk, light table, shattered-glass title, collectible card reveal
+- 2.5D story shorts with a studio of 20 characters and sets, and Roblox and Minecraft-style stories
 - Stylised browser 3D with Three.js: particles, shaders, post-processing, react-three-fiber
 
-**Product, launch and SaaS**
+The Blender recipes need Blender and its MCP add-on. Without them, the agent uses Three.js and tells you.
+
+### Product, launch and SaaS
 
 <table><tr>
 <td width="50%"><img src="plugins/launch-motion/skills/product-launch-motion/legacy/film-preview.webp" alt="An animated launch film: kinetic headline, morphing UI and logo"><br><sub>A launch film made with the <code>product-launch-motion</code> skill (© Abubakr Chan, MIT).</sub></td>
-<td width="50%"><img src="docs/images/product-ui.jpg" alt="A product frame for the made-up Northwind Notes app: headline on the left, a notes window with action items and a summary on the right"><br><sub>A product-UI frame from the example project (Northwind is made up), built in HTML: the HyperFrames route.</sub></td>
+<td width="50%"><img src="docs/images/product-ui.jpg" alt="A product frame for the made-up Northwind Notes app: headline on the left, a notes window with action items and a summary on the right"><br><sub>A product-UI frame from the example project, built in HTML with HyperFrames. Northwind is made up.</sub></td>
 </tr></table>
 
-- Startup launch films: cursor choreography, morphing UI, springs, beat-synced cuts, logo slams
-- One launch rendered to 16:9, 1:1, 4:5 and 9:16 with captions, from one timeline
-- SaaS walkthrough demos, feature reels, Product Hunt gallery loops, 6 s bumpers
+- Launch films with cursor choreography, morphing UI, springs, beat-synced cuts and logo slams
+- One timeline rendered to 16:9, 1:1, 4:5 and 9:16, with captions
+- SaaS walkthroughs, feature reels, Product Hunt gallery loops, 6-second bumpers
 
-**Marketing and social**
-- Social posts and ads as video or stills, cinematic ads, UGC-style app shorts, hook variants for A/B tests, cut-downs for every platform
-- Faceless narrated explainers, documentaries and kids' songs (Higgsfield)
-- Remakes of a reference video, or a new episode in a proven style (Collage, Finance, Science, 3D Brand, True Crime)
+### Marketing and social
 
-**Longform**
-- Chaptered YouTube explainers, tutorials, educational videos and documentaries, with clips cut out for shorts
-- Explainers built from real material: satellite imagery, laser scans, CAD files, archive footage and documents (lemo-opuscar, optional)
+- Ads and social posts as video or stills, UGC-style app shorts, hook variants for A/B tests, cut-downs for every platform
+- Faceless narrated explainers, documentaries and kids' songs
+- A remake of a reference video, or a new episode in a proven style
 
-**Stills and visuals**
-- Thumbnails, posters, key frames and storyboard frames, rendered as single frames from any engine (HTML, Three.js, Blender, Manim)
-- Photoreal 3D product shots and logo renders in Blender
-- Diagrams, charts and infographics for posts and slides
-- AI-generated images through a provider adapter for the image model you use (see [AI providers](#ai-providers))
+### Longform
 
-**Words**
-- Scripts for shorts, launches, ads, demos, explainers, documentaries, stories and podcasts: drafted with three hooks, timed to length, scored against a rubric and rewritten, with worked examples of each
-- Research with sources: every claim in a fact-based script cited to a source that was opened and read
-- Copy that goes with it: X posts and threads, LinkedIn posts, Instagram captions, newsletters, ad copy for Meta, Google and LinkedIn, YouTube titles, descriptions and chapters
-- `check-script.ts` checks all of it: word budget and per-beat timing, hook, call to action, filler and hype words, uncited claims, reading level and each platform's limits
-- Storyboards that the tools validate
-- Captions and subtitles (SRT, VTT, ASS) from local Whisper, with brand names spelled right, in English, Hindi (Devanagari, shaped correctly when burned in) and other languages
+- Chaptered YouTube explainers, tutorials and documentaries, with clips cut out for shorts
+- Explainers built from real material: satellite imagery, laser scans, CAD files, archive footage (lemo-opuscar, optional)
 
-**Sound and delivery**
+### Words
+
+- Scripts for every kind above, drafted with three hooks, timed to length, scored against a rubric and rewritten
+- Research with sources: each claim in a fact-based script is cited to a source that was opened and read
+- The copy that goes with it: X posts and threads, LinkedIn posts, Instagram captions, newsletters, ad copy for Meta, Google and LinkedIn, YouTube titles, descriptions and chapters
+- `check-script.ts` checks all of it: word budget, timing per beat, hook, call to action, filler, hype words, uncited claims, reading level and each platform's limits
+
+### Sound, captions and delivery
 
 ![Four 9:16 frames showing the pop, karaoke, clean and boxed caption styles](docs/images/captions-styles.jpg)
-<sub>The four caption styles, burned in by `captions/burn.py` from local Whisper word timings of the example voice-over.</sub>
+<sub>The four caption styles, burned in by `captions/burn.py` from local Whisper word timings.</sub>
 
 ![A waveform with beat ticks, dashed downbeats and an orange drop marker at 8 seconds](docs/images/music-beats.jpg)
-<sub>`music/beats.py` on a 16 s test track: 120 BPM, downbeats, and the drop at 8 s where the reveal should land.</sub>
+<sub>`music/beats.py` on a 16-second test track: 120 BPM, downbeats, and the drop at 8 s where the reveal should land.</sub>
 
-- Voice-overs from local text-to-speech (including the system Hindi voice for drafts), recorded takes, or a voice model through a provider adapter
-- Music picked or generated with a clear license, scored to the story; sound effects on cue
-- Beat grids (tempo, downbeats, drops) for cutting on the beat; tracks fitted to length so they end on a downbeat
-- Voice-over ducking, SFX on cue, -14 LUFS masters
-- Local Whisper word-level captions with brand names spelled correctly, burned in or as SRT/VTT
-- Platform exports, reframing, silence removal, loudness fixes (FFmpeg)
+- Voice-overs from local text-to-speech (including a Hindi system voice for drafts), your own recordings, or a voice model
+- Music with a clear licence, picked or generated and scored to the story; sound effects on cue
+- Beat grids for cutting on the beat, tracks fitted to end on a downbeat, voice-over ducking, -14 LUFS masters
+- Word-level captions from local Whisper with brand names spelled right, burned in or as SRT, VTT and ASS, in English, Hindi (Devanagari, shaped correctly) and other languages
+- Exports for every platform, reframing, silence removal and loudness fixes
 
 ![The six delivery presets drawn to scale: 9:16 with its safe zones, 4:5, 1:1 and 16:9](docs/images/formats.jpg)
 
 ---
 
-## How it is organised
+## How it works
+
+Every piece goes through the same stages, and the agent checks its work at each one:
+
+```
+brief ─▶ script ─▶ storyboard ─▶ assets ─▶ music ─▶ build ─▶ captions ─▶ test stills ─▶ render ─▶ QA ─▶ every format
+```
+
+1. **Direction.** The `video-director` skill reads your request and picks the workflow, template, style and engine. It loads only the 2 to 4 skills each stage needs.
+2. **Words.** It writes the brief and the script, researches facts when the piece needs them, and checks the script with `check-script.ts`.
+3. **Plan.** It writes a storyboard, which `validate.ts` checks.
+4. **Make.** It generates or gathers the assets (voice, images, clips), scores the music, builds the scenes in the chosen engine and adds captions.
+5. **Look before showing.** It renders test stills, looks at them and fixes what is wrong, then renders the full piece and runs a quality checklist.
+6. **Deliver.** It exports each format and reports the path, duration, resolution, frame rate and loudness, and anything it could not check.
+
+### What's inside
+
+| Layer | What it gives the agent | Where |
+|---|---|---|
+| **Skills** | 14 plugins: 42 bundled skills, plus Remotion, MiniMax H3, stickman and Lemo-Opuscar installed from upstream | `plugins/`, mirrored in `.agents/skills/` |
+| **Engines** | HyperFrames (HTML), Remotion (React), Three.js, Blender over MCP, Manim, anidoodle, with starter scenes | `engines/` |
+| **Workflows** | Shorts, longform, product launch, animated story, marketing | `workflows/` |
+| **Templates and styles** | 8 project templates and 6 house looks | `templates/`, `styles/` |
+| **AI providers** | One interface for image, video, voice, music and transcription models; every output logged with its model, prompt and licence | `providers/` |
+| **Tools** | Scaffolding, validation, script checks, asset generation, preview, render, export, machine check | `scripts/`, `tools/` |
+| **House rules** | Stage order, rights and secrets rules, look-before-you-ship checks | `AGENTS.md`, `CLAUDE.md` |
+
+It works three ways at once: as a Claude Code plugin marketplace, as a `.agents/skills` folder for any agent that reads skills, and as a small TypeScript toolkit with no build step.
+
+<details>
+<summary><b>Folder layout</b></summary>
 
 ```
 agent-motions/
-├── AGENTS.md  CLAUDE.md          how agents work in this setup (start here if you are an agent)
-├── .claude-plugin/marketplace.json   12 installable plugins
-├── .agents/skills/               every skill, for Codex and other agents (symlinks into plugins/)
+├── AGENTS.md  CLAUDE.md          how agents work here (start here if you are an agent)
+├── .claude-plugin/marketplace.json   13 installable plugins (+ lemo-opuscar from its own marketplace)
+├── .agents/skills/               every skill, for Codex and other agents (links into plugins/)
 ├── plugins/                      the skills, packaged per plugin
-│   ├── motion-studio/            director + craft skills, /new-video
-│   ├── hyperframes/  launch-motion/  anidoodle/  threejs/  blender-3d/
-│   ├── captions/  music/  genai-video/  post-production/
-├── engines/                      hyperframes · remotion · threejs · blender · manim (README + starters)
-├── workflows/                    shorts · longform · product-launch · animated-story · marketing (TypeScript)
+├── engines/                      hyperframes · remotion · threejs · blender · manim
+├── workflows/                    shorts · longform · product-launch · animated-story · marketing
 ├── templates/                    youtube-shorts · youtube-longform · animated-stories · product-launch
 │                                 saas-demo · cinematic-ads · educational · documentary
 ├── styles/                       minimal-tech · cinematic · cartoon · claymation · motion-graphics · documentary
 ├── components/                   typography · transitions · backgrounds · particles · captions · charts
 │                                 camera-effects · device-mockups · ui-animations · character-rigs
-├── providers/                    image · video · voice · music generation, transcription (adapters)
-├── assets/                       fonts · music · sound-effects · textures · 3d-models · characters
-│                                 illustrations · brand-kits
+├── providers/                    image · video · voice · music · transcription adapters
+├── assets/                       fonts · music · sound-effects · textures · 3d-models · brand-kits
 ├── scripts/                      create-project · validate · check-script · generate-assets · preview · render
 ├── tools/                        doctor · export · sync-skills · unpack-bundle · gen-notice
 ├── projects/example-video/       a complete example project
 └── output/                       renders (git-ignored)
 ```
 
+</details>
+
+<details>
+<summary><b>The 14 plugins</b></summary>
+
 | Plugin | Skills | What it adds |
 |---|---|---|
 | **motion-studio** | video-director, research, script-writing, content-writing, storyboarding, cinematography, motion-design, 2d-animation, 3d-animation, character-animation, product-marketing, quality-control | Direction and craft for every piece |
-| **hyperframes** | hyperframes, hyperframes-cli, hyperframes-registry, media-use, reverse-any-video, style-sampling, figma, slideshow, remotion-to-hyperframes | HTML-to-video engine, ~450 blocks, voice/music/SFX, remakes |
-| **launch-motion** | product-launch-motion | Product/UI launch films |
+| **hyperframes** | hyperframes, hyperframes-cli, hyperframes-registry, media-use, reverse-any-video, style-sampling, figma, slideshow, remotion-to-hyperframes | HTML-to-video engine, ~450 blocks, voice, music and SFX, remakes |
+| **launch-motion** | product-launch-motion | Product and UI launch films |
 | **anidoodle** | anidoodle | Hand-drawn 2D in 32 styles with scores and narration |
 | **threejs** | 12 threejs-* skills | Browser 3D |
 | **blender-3d** | finn-x-blender-mcp, ricks-clips-studio, blender-mcp | Blender over MCP, 40 shot recipes, 9 workflows, 2.5D studio |
@@ -175,120 +292,115 @@ agent-motions/
 | **genai-video** | higgsfield-faceless-video | Faceless narrated videos |
 | **post-production** | ffmpeg-skill | FFmpeg editing and delivery |
 | **remotion** *(upstream)* | 12 Remotion skills | Installed from remotion-dev/skills |
-| **minimax-h3** *(upstream, optional)* | H3 prompt writing + generators | Installed from MiniMax-AI/MiniMax-H3 |
-| **lemo-opuscar** *(upstream, optional)* | lemo-opuscar | 99 film styles made in code; from the [lemolab](https://github.com/lemomo-ai/lemo-opuscar) marketplace, library cloned to `~/lemo-opuscar` on first use |
-| **stickman** *(upstream, optional)* | directing-stickman-videos | Stickman and whiteboard videos in 20 styles; installed from [kaomei/stickman-video-director](https://github.com/kaomei/stickman-video-director) (MIT), ~950 MB |
+| **minimax-h3** *(upstream, optional)* | H3 prompt writing and generators | Installed from MiniMax-AI/MiniMax-H3, ~90 MB |
+| **stickman** *(upstream, optional)* | directing-stickman-videos | 20 stickman and whiteboard styles; installed from [kaomei/stickman-video-director](https://github.com/kaomei/stickman-video-director), ~950 MB |
+| **lemo-opuscar** *(upstream, optional)* | lemo-opuscar | 99 film styles made in code; from the [lemolab](https://github.com/lemomo-ai/lemo-opuscar) marketplace |
 
----
+</details>
 
-## Get started
+### Optional plugins
 
-### 1. Install the basics
+`minimax-h3`, `stickman` and `lemo-opuscar` are off by default because they are large or come with their own licence terms. In Claude Code, switch them on with `/plugin`.
 
-| Need | Install |
-|---|---|
-| Node.js 22.18+ | `brew install node` (runs the `.ts` scripts directly) |
-| FFmpeg 6.1+ | `brew install ffmpeg` |
-| uv (Python scripts install their own dependencies) | `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
-| Chromium for HTML engines | `npx playwright-core install chromium` |
-| *Optional:* Blender for photoreal 3D | `brew install --cask blender` + the [blender-mcp](https://github.com/ahujasid/blender-mcp) add-on |
-| *Optional:* Manim for maths | `uv tool install manim` |
+- **stickman** brings its sound library and reference renders (~950 MB). Other agents install it with `npx skills add kaomei/stickman-video-director --skill directing-stickman-videos`.
+- **lemo-opuscar** comes from its author's own `lemolab` marketplace, which `.claude/settings.json` registers. On first use it downloads its style library to `~/lemo-opuscar`. It needs Node 20+, FFmpeg 7+ and Python 3.11+ (or uv).
 
-### 2. Clone and check
+### Use it from another project
 
-```bash
-git clone https://github.com/madvillax/agent-motions.git
-cd agent-motions
-bash tools/doctor.sh                 # what this machine can render
-node scripts/validate.ts --repo      # repo is consistent
-```
-
-### 3. Open it with your agent
-
-**Claude Code:** run `claude` in the folder and accept the trust prompt. The marketplace and the plugins are offered and enabled through `.claude/settings.json`. Then:
-
-```
-/motion-studio:new-video 45-second launch film for Northwind Notes, 16:9 and 9:16, upbeat
-```
-
-or just describe what you want in plain words: a launch film, a set of thumbnails, a narrated explainer, captions for a clip.
-
-**Codex and other agents:** open the folder. They read `AGENTS.md` and find every skill under `.agents/skills/`.
-
-**Optional plugins:** `minimax-h3` (~90 MB), `stickman` (~950 MB, with its sound library and reference renders) and `lemo-opuscar` are off by default. In Claude Code, enable them with `/plugin`. `lemo-opuscar` comes from its author's own `lemolab` marketplace, which `.claude/settings.json` registers; it downloads its style library to `~/lemo-opuscar` the first time it runs and needs Node 20+, FFmpeg 7+ and Python 3.11+ (or uv). Other agents install stickman with `npx skills add kaomei/stickman-video-director --skill directing-stickman-videos`.
-
-**Use the setup from another project (Claude Code):**
+In Claude Code, add the marketplace and install what you need:
 
 ```bash
 claude plugin marketplace add madvillax/agent-motions
+```
+
+```bash
 claude plugin install motion-studio@agent-motions
 ```
 
-Then install the engines you want, for example `hyperframes@agent-motions`, `captions@agent-motions` and `music@agent-motions`. For Lemo-Opuscar:
+Add engines the same way, for example `hyperframes@agent-motions`, `captions@agent-motions` and `music@agent-motions`. For Lemo-Opuscar, add the `lemomo-ai/lemo-opuscar` marketplace and install `lemo-opuscar@lemolab`.
+
+---
+
+## Run it by hand
+
+The agent runs these for you, but you can run every step yourself:
 
 ```bash
-claude plugin marketplace add lemomo-ai/lemo-opuscar
-claude plugin install lemo-opuscar@lemolab
-```
-
-### 4. Make something yourself, step by step
-
-```bash
-# 1. start a project from a workflow (creates projects/<date>-<name>/ and prints the stage plan)
+# start a project from a workflow: creates projects/<date>-<name>/ and prints the stage plan
 node workflows/product-launch.ts northwind-launch --title "Northwind launch"
 
-# 2. fill brief.md, script.md, storyboard.json (or ask your agent to), then check them
-node scripts/check-script.ts projects/2026-12-11-northwind-launch
-node scripts/validate.ts projects/2026-12-11-northwind-launch
+# after writing brief.md, script.md and storyboard.json, check them
+node scripts/check-script.ts projects/<date>-northwind-launch
+node scripts/validate.ts projects/<date>-northwind-launch
 
-# 3. generate assets listed in the storyboard (voice, images, clips, transcripts)
-node scripts/generate-assets.ts projects/2026-12-11-northwind-launch
+# generate the voice, images, clips and transcripts the storyboard lists
+node scripts/generate-assets.ts projects/<date>-northwind-launch
 
-# 4. build in the engine and preview
-node scripts/preview.ts projects/2026-12-11-northwind-launch
-
-# 5. render the master, mix audio, burn captions, export every format into output/
-node scripts/render.ts projects/2026-12-11-northwind-launch --quality delivery
+# preview, then render the master, mix the audio, burn captions and export every format to output/
+node scripts/preview.ts projects/<date>-northwind-launch
+node scripts/render.ts projects/<date>-northwind-launch --quality delivery
 ```
 
-Or with pnpm: `pnpm new`, `pnpm check-script`, `pnpm validate`, `pnpm assets`, `pnpm preview`, `pnpm render`, `pnpm wf:launch`, `pnpm check`, `pnpm doctor`.
+With pnpm: `pnpm new`, `pnpm check-script`, `pnpm validate`, `pnpm assets`, `pnpm preview`, `pnpm render`, `pnpm wf:launch`, `pnpm check`, `pnpm doctor`.
 
-### 5. Try the example
+**Try the example project** (works offline):
 
 ```bash
 node scripts/check-script.ts projects/example-video
 node scripts/validate.ts projects/example-video
-node scripts/generate-assets.ts projects/example-video     # offline: scratch voice-over + Whisper word timings
+node scripts/generate-assets.ts projects/example-video     # scratch voice-over + Whisper word timings
 python3 plugins/captions/skills/captions/scripts/captions.py projects/example-video/generated-assets/words.json --preset short
 ```
 
----
-
-## AI providers
-
-Storyboard scenes list `generate` jobs, and `scripts/generate-assets.ts` runs them through adapters in `providers/`. It records each output's provider, model, prompt, seed and license in `generated-assets/manifest.json`.
-
-These run offline and are included: `whisper-local` (transcription), `system-tts` (scratch voice-over) and `manual` (made by hand or by another skill). To add OpenAI, Gemini/Veo, fal.ai, ElevenLabs, Runway or any other service, copy `providers/_template.ts.example`; keys go in `.env` (see `.env.example`). Details are in [providers/README.md](providers/README.md).
-
-## Tools
+### Tools
 
 | Command | What it does |
 |---|---|
-| `node scripts/check-script.ts <project\|file.md\|folder> [--speak] [--json]` | Checks scripts and copy: word budget, per-beat timing, hook, call to action, filler, hype, uncited claims, reading level, platform limits; `--speak` times the VO aloud |
-| `bash tools/doctor.sh` | Checks Node, FFmpeg, Python, uv, Chromium, Blender + MCP add-on, Manim and API keys (prints only set / not set) |
-| `bash tools/export.sh <preset> in.mp4 [out] [--fit\|--crop]` | `short` `feed` `square` `long` `long4k` `cinema`: H.264, -14 LUFS, faststart |
-| `python3 -I tools/sync-skills.py [--only <plugin>]` | Refreshes vendored skills from upstream and pins commits |
-| `python3 -I tools/unpack-bundle.py <bundle.md>` | Splits the single-file Finn × Blender kit into skill folders |
+| `bash tools/doctor.sh` | Checks Node, FFmpeg, Python, uv, Chromium, Blender and its MCP add-on, Manim and API keys (prints only set or not set) |
+| `node scripts/check-script.ts <project\|file.md\|folder> [--speak] [--lang hi] [--json]` | Checks scripts and copy; `--speak` times the voice-over by reading it aloud |
+| `bash tools/export.sh <short\|feed\|square\|long\|long4k\|cinema> in.mp4 [out] [--fit\|--crop]` | H.264, -14 LUFS, fast start |
+| `node scripts/validate.ts --repo` | Checks the repo is consistent after you change plugins, skills or templates |
+| `python3 -I tools/sync-skills.py [--only <plugin>]` | Refreshes vendored skills from upstream and pins their commits |
 | `python3 -I tools/gen-notice.py` | Regenerates NOTICE.md from skills-lock.json |
-| `uv run docs/gallery/make.py` | Re-renders the README images from the engines and tools (needs Chrome) |
+| `uv run docs/gallery/make.py` | Re-renders the README pictures (needs Chrome) |
+
+### AI providers and keys
+
+Storyboard scenes list `generate` jobs, and `scripts/generate-assets.ts` runs them through adapters in `providers/`. Each output's provider, model, prompt, seed and licence go into `generated-assets/manifest.json`.
+
+Three adapters work offline and are included: `whisper-local` (transcription), `system-tts` (scratch voice-over) and `manual` (made by hand or by another skill). To add OpenAI, Gemini and Veo, fal.ai, ElevenLabs, Runway or any other service, copy `providers/_template.ts.example`. Keys go in `.env` only (see `.env.example`), never in project files. Details are in [providers/README.md](providers/README.md).
+
+---
+
+## FAQ
+
+**Do I need to pay for anything?**
+No. The repo is free, and everything in the quick start runs locally. Paid AI models for images, video, voice and music are optional and use your own keys.
+
+**Which agents does it work with?**
+Claude Code gets the plugin marketplace and slash commands. Codex and any other agent that reads `AGENTS.md` and skill folders can use `.agents/skills/`.
+
+**Do I need Blender?**
+Only for photoreal 3D. Install it with `brew install --cask blender` and add the [blender-mcp](https://github.com/ahujasid/blender-mcp) add-on. Without it, the agent makes 3D with Three.js and tells you. For maths animation, install Manim with `uv tool install manim`.
+
+**Does it work in Hindi and other languages?**
+Yes, for voice-over, transcription and burned-in captions. Hindi captions are shaped correctly in Devanagari, and `check-script.ts --speak --lang hi` times a Hindi script by reading it aloud.
+
+**Can I use what I make commercially?**
+Your videos are yours. Music, footage and generated assets keep the licence they came with, and the agent logs each one so you can check. Lemo-Opuscar's guides are CC BY-NC 4.0: the guides themselves can't be resold, but films you make with them can.
+
+**Will it imitate real people or brands?**
+The house rules tell the agent not to: no real person's likeness or voice without consent, and no fake testimonials, logos or claims. The examples use made-up brands.
+
+---
 
 ## Contributing
 
-New skills, provider adapters, templates, styles, components and engines are all welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Please follow the [Code of Conduct](CODE_OF_CONDUCT.md), and report security issues privately ([SECURITY.md](SECURITY.md)).
+New skills, provider adapters, templates, styles, components and engines are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), follow the [Code of Conduct](CODE_OF_CONDUCT.md), and report security issues privately ([SECURITY.md](SECURITY.md)). Run `node scripts/validate.ts --repo` before opening a pull request.
 
 ## License and credits
 
-The setup's code and our own skills are [MIT](LICENSE). The bundled third-party skills keep their own licenses; each folder carries its LICENSE/NOTICE, and [NOTICE.md](NOTICE.md) lists them all:
+The setup's code and our own skills are [MIT](LICENSE). Bundled third-party skills keep their own licences; each folder carries its LICENSE or NOTICE, and [NOTICE.md](NOTICE.md) lists them all:
 
 - anidoodle © Alex Greenshpun (Apache-2.0)
 - HyperFrames skills from heygen-com/hyperframes (Apache-2.0)
@@ -297,11 +409,11 @@ The setup's code and our own skills are [MIT](LICENSE). The bundled third-party 
 - ffmpeg-skill © kajisho5 (MIT)
 - blender-mcp skill © vladmdgolam (MIT)
 - higgsfield-faceless-video © Higgsfield (MIT)
-- the Questrial font by Joe Prince and Laura Meseguer (SIL OFL 1.1), used in the README images
 - the Finn × Blender MCP kit by @finnardley, included with the author's permission and **not** under MIT
+- the Questrial font by Joe Prince and Laura Meseguer (SIL OFL 1.1), used in the README pictures
 
-Remotion, MiniMax H3 and stickman-video-director (© kaomei, MIT) are installed from their own repositories and are not redistributed here.
+Remotion, MiniMax H3 and stickman-video-director (© Stickman Video Director contributors, MIT) are installed from their own repositories and are not redistributed here. The stickman style sheet above uses its preview pictures under that MIT licence.
 
-Lemo-Opuscar by Lemomo (LemoLab) is installed from its own [lemolab marketplace](https://github.com/lemomo-ai/lemo-opuscar) and is not redistributed here either. Its code is MIT, its demo films CC BY 4.0, and its guides and style prompts [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Films you make with it are yours, commercial films included; selling its guides or building them into a commercial product needs a licence from LemoLab (see its [LICENSE](https://github.com/lemomo-ai/lemo-opuscar/blob/main/LICENSE)).
+Lemo-Opuscar by Lemomo (LemoLab) is installed from its own [lemolab marketplace](https://github.com/lemomo-ai/lemo-opuscar) and is not redistributed here. Its code is MIT, its demo films and posters CC BY 4.0, and its guides and style prompts [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Films you make with it are yours, commercial ones included; selling its guides or building them into a commercial product needs a licence from LemoLab (see its [LICENSE](https://github.com/lemomo-ai/lemo-opuscar/blob/main/LICENSE)). The style sheet above uses 93 of its posters under CC BY 4.0, resized and arranged. Memphis Diorama is by EianLu and Crayon World 3D by 2nd1st, both in Lemo-Opuscar.
 
-Repository layout inspired by [anidoodle](https://github.com/alexgreensh/anidoodle).
+Thanks to [anidoodle](https://github.com/alexgreensh/anidoodle), whose layout inspired this repository's.

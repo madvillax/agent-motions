@@ -43,6 +43,7 @@ Settle before building, ask once for what is truly missing (brand assets, exact 
 | 2.5D / 3D story shorts, Roblox / Minecraft looks | Remotion + R3F | `blender-3d:ricks-clips-studio` |
 | React / data-driven batch renders | Remotion | `remotion:remotion-best-practices` |
 | Stickman or whiteboard animation: faceless explainers, stories, Shorts (20 styles, voiced and captioned) | stickman Code Engine (FFmpeg) or a video model | `stickman:directing-stickman-videos` (enable the `stickman` plugin first; ~950 MB) |
+| A short film in a named code-made style (99 styles: oil paint, watercolour, ukiyo-e, newsreel, satellite briefing, exploded teardown, LiDAR survey, neon tubes, ...) or an explainer from real material (satellite imagery, laser scans, CAD, archive footage) | Lemo-Opuscar library (code, headless browser, FFmpeg) | `lemo-opuscar:lemo-opuscar` (enable the `lemo-opuscar@lemolab` plugin first) |
 | Recurring characters | any | `motion-studio:character-animation` |
 | Generated footage, images, voices, music | providers | `providers/README.md`, `motion-studio:cinematography` (prompting) |
 | Faceless narrated explainer / documentary / kids song | Higgsfield | `genai-video:higgsfield-faceless-video` |

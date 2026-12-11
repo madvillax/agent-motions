@@ -5,6 +5,12 @@
         "source": "directory",
         "path": "."
       }
+    },
+    "lemolab": {
+      "source": {
+        "source": "github",
+        "repo": "lemomo-ai/lemo-opuscar"
+      }
     }
   },
   "enabledPlugins": {
@@ -20,6 +26,7 @@
     "music@agent-motions": true,
     "remotion@agent-motions": true,
     "minimax-h3@agent-motions": false,
-    "stickman@agent-motions": false
+    "stickman@agent-motions": false,
+    "lemo-opuscar@lemolab": false
   }
 }

@@ -14,7 +14,7 @@ brief ─▶ script ─▶ storyboard ─▶ assets (AI models + local tools) �
 
 | Layer | What it gives the agent | Where |
 |---|---|---|
-| **Skills** | 13 plugins: 42 bundled skills, plus Remotion, MiniMax H3 and stickman installed from upstream. Covers direction, research, scripts, copy, storyboards, camera, motion, 2D, 3D, characters, marketing, music, captions, QA | `plugins/`, mirrored in `.agents/skills/` |
+| **Skills** | 14 plugins: 42 bundled skills, plus Remotion, MiniMax H3, stickman and Lemo-Opuscar installed from upstream. Covers direction, research, scripts, copy, storyboards, camera, motion, 2D, 3D, characters, marketing, music, captions, QA | `plugins/`, mirrored in `.agents/skills/` |
 | **Engines** | HyperFrames (HTML), Remotion (React), Three.js, Blender over MCP, Manim, anidoodle; starter scenes for Three.js, Blender and Manim | `engines/` |
 | **Workflows** | Shorts, longform, product launch, animated story, marketing: each starts a project and lists its stages | `workflows/` |
 | **Templates and styles** | 8 project templates and 6 visual styles (palette, type, motion, sound, prompt fragments) | `templates/`, `styles/` |
@@ -40,6 +40,7 @@ It works three ways at once: as a Claude Code plugin marketplace, as a `.agents/
 | Three.js 3D skills | 12 | `threejs` |
 | Remotion skills (installed from upstream) | 12 | `remotion` |
 | Stickman and whiteboard animation styles, voiced and captioned (installed from upstream, optional) | 20 | `stickman` |
+| Film styles made entirely in code, in 15 families from newsreel to ukiyo-e (installed from upstream, optional) | 99 | `lemo-opuscar` |
 | Craft skills (direction, research, script, copy, storyboard, camera, motion, 2D, 3D, characters, marketing, QA) | 12 | `motion-studio` |
 | Caption styles (pop, karaoke, clean, boxed) | 4 | `captions` |
 | Project templates | 8 | `templates/` |
@@ -58,6 +59,7 @@ Every picture below was made by this repo's own engines and tools (two are outpu
 
 - Hand-drawn films in 32 styles: woodcut, sumi-e, watercolour and coloured pencil, charcoal, pixel art, isometric, low poly, mid-century, rubber hose, paper craft, embroidery, toy brick, halftone, stipple, blueprint, scrapbook, folk tale and more, with a composed score (anidoodle)
 - Stickman and whiteboard videos in 20 styles (minimal line art, VideoScribe-style whiteboard, retro TV, pixel theatre, survival thriller, Greek myth, rubber hose, slice of life and more), rendered locally with voice-over, captions and sound effects, or prompted for a video model (stickman, optional)
+- Short films in 99 code-made styles across 15 families (documentary edits, painting, sketch, crafts, print, graphic and type, diagrams, cartoons, games, film and tape, screens, light, 3D and miniature, instruments, data and maps), each with a demo film, and styles you can change and keep as your own (lemo-opuscar, optional)
 - Flat-vector explainers in the style of Kurzgesagt and The Infographics Show, map explainers
 - Animated stories with recurring characters and lip-sync to the voice-over
 - Maths, physics and diagram animation with Manim
@@ -98,6 +100,7 @@ Every picture below was made by this repo's own engines and tools (two are outpu
 
 **Longform**
 - Chaptered YouTube explainers, tutorials, educational videos and documentaries, with clips cut out for shorts
+- Explainers built from real material: satellite imagery, laser scans, CAD files, archive footage and documents (lemo-opuscar, optional)
 
 **Stills and visuals**
 - Thumbnails, posters, key frames and storyboard frames, rendered as single frames from any engine (HTML, Three.js, Blender, Manim)
@@ -173,6 +176,7 @@ agent-motions/
 | **post-production** | ffmpeg-skill | FFmpeg editing and delivery |
 | **remotion** *(upstream)* | 12 Remotion skills | Installed from remotion-dev/skills |
 | **minimax-h3** *(upstream, optional)* | H3 prompt writing + generators | Installed from MiniMax-AI/MiniMax-H3 |
+| **lemo-opuscar** *(upstream, optional)* | lemo-opuscar | 99 film styles made in code; from the [lemolab](https://github.com/lemomo-ai/lemo-opuscar) marketplace, library cloned to `~/lemo-opuscar` on first use |
 | **stickman** *(upstream, optional)* | directing-stickman-videos | Stickman and whiteboard videos in 20 styles; installed from [kaomei/stickman-video-director](https://github.com/kaomei/stickman-video-director) (MIT), ~950 MB |
 
 ---
@@ -211,7 +215,7 @@ or just describe what you want in plain words: a launch film, a set of thumbnail
 
 **Codex and other agents:** open the folder. They read `AGENTS.md` and find every skill under `.agents/skills/`.
 
-**Optional plugins:** `minimax-h3` (~90 MB) and `stickman` (~950 MB, with its sound library and reference renders) are off by default. In Claude Code, enable them with `/plugin`. Other agents install stickman with `npx skills add kaomei/stickman-video-director --skill directing-stickman-videos`.
+**Optional plugins:** `minimax-h3` (~90 MB), `stickman` (~950 MB, with its sound library and reference renders) and `lemo-opuscar` are off by default. In Claude Code, enable them with `/plugin`. `lemo-opuscar` comes from its author's own `lemolab` marketplace, which `.claude/settings.json` registers; it downloads its style library to `~/lemo-opuscar` the first time it runs and needs Node 20+, FFmpeg 7+ and Python 3.11+ (or uv). Other agents install stickman with `npx skills add kaomei/stickman-video-director --skill directing-stickman-videos`.
 
 **Use the setup from another project (Claude Code):**
 
@@ -220,7 +224,12 @@ claude plugin marketplace add madvillax/agent-motions
 claude plugin install motion-studio@agent-motions
 ```
 
-Then install the engines you want, for example `hyperframes@agent-motions`, `captions@agent-motions` and `music@agent-motions`.
+Then install the engines you want, for example `hyperframes@agent-motions`, `captions@agent-motions` and `music@agent-motions`. For Lemo-Opuscar:
+
+```bash
+claude plugin marketplace add lemomo-ai/lemo-opuscar
+claude plugin install lemo-opuscar@lemolab
+```
 
 ### 4. Make something yourself, step by step
 
@@ -292,5 +301,7 @@ The setup's code and our own skills are [MIT](LICENSE). The bundled third-party 
 - the Finn × Blender MCP kit by @finnardley, included with the author's permission and **not** under MIT
 
 Remotion, MiniMax H3 and stickman-video-director (© kaomei, MIT) are installed from their own repositories and are not redistributed here.
+
+Lemo-Opuscar by Lemomo (LemoLab) is installed from its own [lemolab marketplace](https://github.com/lemomo-ai/lemo-opuscar) and is not redistributed here either. Its code is MIT, its demo films CC BY 4.0, and its guides and style prompts [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Films you make with it are yours, commercial films included; selling its guides or building them into a commercial product needs a licence from LemoLab (see its [LICENSE](https://github.com/lemomo-ai/lemo-opuscar/blob/main/LICENSE)).
 
 Repository layout inspired by [anidoodle](https://github.com/alexgreensh/anidoodle).

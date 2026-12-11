@@ -62,6 +62,7 @@ These plugins are listed in the marketplace but fetched from their own repositor
 | `remotion` | [remotion-dev/skills](https://github.com/remotion-dev/skills) | no license upstream |
 | `minimax-h3` | [MiniMax-AI/MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3) | no license upstream; 93 MB, so off by default |
 | `stickman` | [kaomei/stickman-video-director](https://github.com/kaomei/stickman-video-director) | MIT, but ~950 MB with its sound library and reference renders, so off by default |
+| `lemo-opuscar` | [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) | docs are CC BY-NC 4.0 (code MIT, demo films CC BY 4.0), so it comes from its own lemolab marketplace and is off by default |
 
 ## Tools used at runtime (not bundled)
 

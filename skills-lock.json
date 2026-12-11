@@ -344,6 +344,13 @@
       "repo": "kaomei/stickman-video-director",
       "skills": "directing-stickman-videos (20 stickman and whiteboard styles)",
       "reason": "MIT, but ~950 MB with its sound library and reference renders, so off by default"
+    },
+    {
+      "plugin": "lemo-opuscar",
+      "repo": "lemomo-ai/lemo-opuscar",
+      "marketplace": "lemolab",
+      "skills": "lemo-opuscar (99 code-made film styles; the library is cloned to ~/lemo-opuscar on first use)",
+      "reason": "docs are CC BY-NC 4.0 (code MIT, demo films CC BY 4.0), so it comes from its own lemolab marketplace and is off by default"
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "$comment": "Upstream source of every skill in this repo. tools/sync-skills.py reads this file. 'path' is the skill folder inside the upstream repo ('.' = repo root); 'include' is an allow-list, 'exclude' paths are left out. source 'local' = authored here. 'upstream_plugins' are installed straight from their own repos by the marketplace because their licenses do not allow redistribution; they are never copied into this repo.",
+  "$comment": "Upstream source of every skill in this repo. tools/sync-skills.py reads this file. 'path' is the skill folder inside the upstream repo ('.' = repo root); 'include' is an allow-list, 'exclude' paths are left out. source 'local' = authored here. 'upstream_plugins' are installed straight from their own repos by the marketplace, because their licenses do not allow redistribution or they are too large to bundle; they are never copied into this repo.",
   "skills": [
     {
       "plugin": "motion-studio",
@@ -338,6 +338,12 @@
       "repo": "MiniMax-AI/MiniMax-H3",
       "skills": "h3-prompt-writing and H3 video generators",
       "reason": "no license upstream; 93 MB, so off by default"
+    },
+    {
+      "plugin": "stickman",
+      "repo": "kaomei/stickman-video-director",
+      "skills": "directing-stickman-videos (20 stickman and whiteboard styles)",
+      "reason": "MIT, but ~950 MB with its sound library and reference renders, so off by default"
     }
   ]
 }

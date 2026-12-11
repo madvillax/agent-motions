@@ -14,7 +14,7 @@ brief ─▶ script ─▶ storyboard ─▶ assets (AI models + local tools) �
 
 | Layer | What it gives the agent | Where |
 |---|---|---|
-| **Skills** | 42 skills across 12 plugins: direction, research, scripts, copy, storyboards, camera, motion, 2D, 3D, characters, marketing, music, captions, QA | `plugins/`, mirrored in `.agents/skills/` |
+| **Skills** | 13 plugins: 42 bundled skills, plus Remotion, MiniMax H3 and stickman installed from upstream. Covers direction, research, scripts, copy, storyboards, camera, motion, 2D, 3D, characters, marketing, music, captions, QA | `plugins/`, mirrored in `.agents/skills/` |
 | **Engines** | HyperFrames (HTML), Remotion (React), Three.js, Blender over MCP, Manim, anidoodle; starter scenes for Three.js, Blender and Manim | `engines/` |
 | **Workflows** | Shorts, longform, product launch, animated story, marketing: each starts a project and lists its stages | `workflows/` |
 | **Templates and styles** | 8 project templates and 6 visual styles (palette, type, motion, sound, prompt fragments) | `templates/`, `styles/` |
@@ -39,6 +39,7 @@ It works three ways at once: as a Claude Code plugin marketplace, as a `.agents/
 | Music genre vocabularies composed in code | 21 | `anidoodle` |
 | Three.js 3D skills | 12 | `threejs` |
 | Remotion skills (installed from upstream) | 12 | `remotion` |
+| Stickman and whiteboard animation styles, voiced and captioned (installed from upstream, optional) | 20 | `stickman` |
 | Craft skills (direction, research, script, copy, storyboard, camera, motion, 2D, 3D, characters, marketing, QA) | 12 | `motion-studio` |
 | Caption styles (pop, karaoke, clean, boxed) | 4 | `captions` |
 | Project templates | 8 | `templates/` |
@@ -48,7 +49,7 @@ It works three ways at once: as a Claude Code plugin marketplace, as a `.agents/
 
 ### By kind of content
 
-Every picture below was made by this repo's own engines and tools (two are output of bundled skills, credited). To rebuild them: `uv run docs/gallery/make.py`.
+Every picture below was made by this repo's own engines and tools (two are output of bundled skills, credited). Text in them is set in [Questrial](https://fonts.google.com/specimen/Questrial) (SIL OFL, in `assets/fonts/questrial/`). To rebuild them: `uv run docs/gallery/make.py`.
 
 **2D animation**
 
@@ -56,7 +57,8 @@ Every picture below was made by this repo's own engines and tools (two are outpu
 <sub>The 32 anidoodle styles; each one draws itself on screen. Image from [anidoodle](https://github.com/alexgreensh/anidoodle) (Apache-2.0).</sub>
 
 - Hand-drawn films in 32 styles: woodcut, sumi-e, watercolour and coloured pencil, charcoal, pixel art, isometric, low poly, mid-century, rubber hose, paper craft, embroidery, toy brick, halftone, stipple, blueprint, scrapbook, folk tale and more, with a composed score (anidoodle)
-- Flat-vector explainers in the style of Kurzgesagt and The Infographics Show, stickman animation, map explainers
+- Stickman and whiteboard videos in 20 styles (minimal line art, VideoScribe-style whiteboard, retro TV, pixel theatre, survival thriller, Greek myth, rubber hose, slice of life and more), rendered locally with voice-over, captions and sound effects, or prompted for a video model (stickman, optional)
+- Flat-vector explainers in the style of Kurzgesagt and The Infographics Show, map explainers
 - Animated stories with recurring characters and lip-sync to the voice-over
 - Maths, physics and diagram animation with Manim
 - Kinetic typography, infographics and icon animation
@@ -171,6 +173,7 @@ agent-motions/
 | **post-production** | ffmpeg-skill | FFmpeg editing and delivery |
 | **remotion** *(upstream)* | 12 Remotion skills | Installed from remotion-dev/skills |
 | **minimax-h3** *(upstream, optional)* | H3 prompt writing + generators | Installed from MiniMax-AI/MiniMax-H3 |
+| **stickman** *(upstream, optional)* | directing-stickman-videos | Stickman and whiteboard videos in 20 styles; installed from [kaomei/stickman-video-director](https://github.com/kaomei/stickman-video-director) (MIT), ~950 MB |
 
 ---
 
@@ -207,6 +210,8 @@ node scripts/validate.ts --repo      # repo is consistent
 or just describe what you want in plain words: a launch film, a set of thumbnails, a narrated explainer, captions for a clip.
 
 **Codex and other agents:** open the folder. They read `AGENTS.md` and find every skill under `.agents/skills/`.
+
+**Optional plugins:** `minimax-h3` (~90 MB) and `stickman` (~950 MB, with its sound library and reference renders) are off by default. In Claude Code, enable them with `/plugin`. Other agents install stickman with `npx skills add kaomei/stickman-video-director --skill directing-stickman-videos`.
 
 **Use the setup from another project (Claude Code):**
 
@@ -283,8 +288,9 @@ The setup's code and our own skills are [MIT](LICENSE). The bundled third-party 
 - ffmpeg-skill © kajisho5 (MIT)
 - blender-mcp skill © vladmdgolam (MIT)
 - higgsfield-faceless-video © Higgsfield (MIT)
+- the Questrial font by Joe Prince and Laura Meseguer (SIL OFL 1.1), used in the README images
 - the Finn × Blender MCP kit by @finnardley, included with the author's permission and **not** under MIT
 
-Remotion and MiniMax H3 skills are installed from their own repositories and are not redistributed here.
+Remotion, MiniMax H3 and stickman-video-director (© kaomei, MIT) are installed from their own repositories and are not redistributed here.
 
 Repository layout inspired by [anidoodle](https://github.com/alexgreensh/anidoodle).

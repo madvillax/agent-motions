@@ -19,6 +19,7 @@
     "captions@agent-motions": true,
     "music@agent-motions": true,
     "remotion@agent-motions": true,
-    "minimax-h3@agent-motions": false
+    "minimax-h3@agent-motions": false,
+    "stickman@agent-motions": false
   }
 }

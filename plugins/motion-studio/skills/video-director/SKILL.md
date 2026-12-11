@@ -36,12 +36,13 @@ Settle before building, ask once for what is truly missing (brand assets, exact 
 | Launch film, UI motion, cursor + morphing UI, logo slam | HyperFrames | `launch-motion:product-launch-motion`, `hyperframes:hyperframes`, `motion-studio:motion-design` |
 | Motion graphics: kinetic type, charts, lower thirds, transitions | HyperFrames | `hyperframes:hyperframes`, `hyperframes:hyperframes-registry` |
 | Hand-drawn / illustrated 2D (32 styles), scored loops, multi-aspect launch | anidoodle | `anidoodle:anidoodle`, `motion-studio:2d-animation` |
-| Flat-vector explainer (Kurzgesagt / Infographics / Stickman / maps) | code | `blender-3d:finn-x-blender-mcp` (W01-W03, W09) |
+| Flat-vector explainer (Kurzgesagt / Infographics / maps) | code | `blender-3d:finn-x-blender-mcp` (W01-W03, W09) |
 | Maths, physics, diagrams | Manim | `engines/manim/README.md`, `motion-studio:2d-animation` |
 | Photoreal 3D product, logo, maps, data, x-ray, UI widgets | Blender MCP | `blender-3d:finn-x-blender-mcp`, `blender-3d:blender-mcp`, `motion-studio:3d-animation` |
 | Stylised 3D, particles, shaders, abstract loops (no Blender) | Three.js | `threejs:threejs-fundamentals` + specific `threejs:*`, `engines/threejs` |
 | 2.5D / 3D story shorts, Roblox / Minecraft looks | Remotion + R3F | `blender-3d:ricks-clips-studio` |
 | React / data-driven batch renders | Remotion | `remotion:remotion-best-practices` |
+| Stickman or whiteboard animation: faceless explainers, stories, Shorts (20 styles, voiced and captioned) | stickman Code Engine (FFmpeg) or a video model | `stickman:directing-stickman-videos` (enable the `stickman` plugin first; ~950 MB) |
 | Recurring characters | any | `motion-studio:character-animation` |
 | Generated footage, images, voices, music | providers | `providers/README.md`, `motion-studio:cinematography` (prompting) |
 | Faceless narrated explainer / documentary / kids song | Higgsfield | `genai-video:higgsfield-faceless-video` |

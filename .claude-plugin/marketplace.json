@@ -186,6 +186,23 @@
       ],
       "category": "design",
       "homepage": "https://github.com/MiniMax-AI/MiniMax-H3"
+    },
+    {
+      "name": "stickman",
+      "source": {
+        "source": "github",
+        "repo": "kaomei/stickman-video-director"
+      },
+      "description": "Stickman and whiteboard animated videos in 20 styles (installed from kaomei/stickman-video-director, MIT): Model Engine prompts for video models, and a Code Engine that renders voiced, captioned, SFX-mixed MP4s locally with FFmpeg. Optional, ~950 MB.",
+      "keywords": [
+        "stickman",
+        "whiteboard",
+        "explainer",
+        "faceless",
+        "2d-animation"
+      ],
+      "category": "design",
+      "homepage": "https://github.com/kaomei/stickman-video-director"
     }
   ]
 }

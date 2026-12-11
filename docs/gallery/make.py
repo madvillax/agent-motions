@@ -8,6 +8,8 @@
     uv run docs/gallery/make.py captions   # one or more of: threejs manim ui captions music formats hero
 
 Needs Chrome or Chromium (set CHROME=/path if it is not found), FFmpeg, uv. Manim is run through uvx.
+All text in the images is set in Questrial (assets/fonts/questrial, SIL OFL). Questrial has one weight,
+so bold is switched off rather than faked by the browser.
 Nothing here is mocked: the 3D frame is the Three.js starter, the maths frame is the Manim starter,
 the captions are burned by captions/burn.py from real Whisper timings, the beat grid is music/beats.py
 run on a synthesised 120 BPM track.
@@ -28,6 +30,11 @@ OUT = ROOT / "docs" / "images"
 BUILD = GAL / ".build"
 CAP = ROOT / "plugins/captions/skills/captions/scripts"
 MUS = ROOT / "plugins/music/skills/music/scripts"
+FONT = ROOT / "assets/fonts/questrial/Questrial-Regular.ttf"
+# Injected into every page: Questrial everywhere, its single weight, no synthetic bold.
+FONT_CSS = ("@font-face{font-family:Questrial;src:url('%s') format('truetype')}"
+            "*{font-family:Questrial,sans-serif!important;font-weight:400!important;font-synthesis:none!important}"
+            % FONT.as_uri())
 
 
 def run(*cmd, **kw):
@@ -46,7 +53,7 @@ def chrome_bin():
 
 def shot(url, out, w, h, wait_ms=6000):
     """Screenshot a page at exactly w x h."""
-    run(chrome_bin(), "--headless=new", "--hide-scrollbars", "--force-device-scale-factor=1",
+    run(chrome_bin(), "--headless=new", "--hide-scrollbars", "--force-device-scale-factor=1", "--allow-file-access-from-files",
         "--use-angle=swiftshader", "--enable-unsafe-swiftshader", f"--window-size={w},{h}",
         f"--virtual-time-budget={wait_ms}", f"--screenshot={out}", url,
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -62,8 +69,13 @@ def to_jpg(src, dst, width=None, q=84):
 
 def page(name, html):
     p = BUILD / name
-    p.write_text(html)
+    p.write_text(html.replace("<style>", "<style>" + FONT_CSS, 1))
     return p.as_uri()
+
+
+def static_page(name):
+    """A page from pages/, copied into the build with the font CSS added."""
+    return page(name, (GAL / "pages" / name).read_text())
 
 
 def threejs():
@@ -75,13 +87,27 @@ def threejs():
 
 def manim():
     media = BUILD / "manim"
+    # Render the unchanged starter scene with Questrial as the default Text font (Pango needs it registered).
+    wrapper = BUILD / "manim_questrial.py"
+    wrapper.write_text(f"""import sys
+import manimpango
+manimpango.register_font({str(FONT)!r})
+sys.path.insert(0, {str(ROOT / "engines/manim/starter")!r})
+from manim import Text
+Text.set_default(font="Questrial")
+from scene import Explainer as Starter
+
+
+class Explainer(Starter):
+    pass
+""")
     run("uvx", "--python", "3.12", "--from", "manim", "manim", "-s", "-qh", "--format", "png", "-o", "explainer",
-        ROOT / "engines/manim/starter/scene.py", "Explainer", "--media_dir", media, stdout=subprocess.DEVNULL)
+        wrapper, "Explainer", "--media_dir", media, stdout=subprocess.DEVNULL)
     to_jpg(next(media.rglob("explainer*.png")), OUT / "maths-manim.jpg", 1600)
 
 
 def ui():
-    shot((GAL / "pages/launch-ui.html").as_uri(), BUILD / "ui.png", 1600, 900)
+    shot(static_page("launch-ui.html"), BUILD / "ui.png", 1600, 900)
     to_jpg(BUILD / "ui.png", OUT / "product-ui.jpg")
 
 
@@ -101,7 +127,7 @@ def captions():
         prefix = BUILD / f"words-{preset}"
         run(sys.executable, CAP / "captions.py", words, "--preset", preset, "--out", prefix, "--formats", "pages")
         vid = BUILD / f"cap-{style}.mp4"
-        run("uv", "run", "-q", CAP / "burn.py", bg, f"{prefix}.pages.json", "--style", style, "-o", vid)
+        run("uv", "run", "-q", CAP / "burn.py", bg, f"{prefix}.pages.json", "--style", style, "--font", FONT, "-o", vid)
         png = BUILD / f"cap-{style}.png"
         run("ffmpeg", "-v", "error", "-y", "-ss", str(t), "-i", vid, "-frames:v", "1", png)
         tiles.append((style, png))
@@ -163,7 +189,7 @@ def music():
 
 
 def formats():
-    shot((GAL / "pages/formats.html").as_uri(), BUILD / "formats.png", 1600, 720)
+    shot(static_page("formats.html"), BUILD / "formats.png", 1600, 720)
     to_jpg(BUILD / "formats.png", OUT / "formats.jpg")
 
 

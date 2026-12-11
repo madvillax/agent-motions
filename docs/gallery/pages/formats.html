@@ -1,0 +1,41 @@
+<!doctype html>
+<!-- The six delivery presets of tools/export.sh, drawn to scale (4K shares the 16:9 frame), with the
+     9:16 safe zones from video-director/references/formats.md. -->
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  html, body { margin:0; width:1600px; height:720px; background:#0A0A0B; color:#F5F5F4;
+    font-family: Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; overflow:hidden; }
+  h2 { position:absolute; left:64px; top:40px; margin:0; font-size:34px; font-weight:750; letter-spacing:-.01em; }
+  h2 span { color:#8A8A93; font-weight:500; }
+  .row { position:absolute; left:120px; right:120px; bottom:56px; display:flex; align-items:flex-end; justify-content:space-between; }
+  .f { display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .r { position:relative; border:2px solid #7C8CFF; border-radius:10px; background:rgba(124,140,255,.07); overflow:hidden; }
+  .safe-t, .safe-b { position:absolute; left:0; right:0; background:repeating-linear-gradient(135deg, rgba(255,120,120,.20) 0 6px, transparent 6px 12px); }
+  .n { font-size:24px; font-weight:750; }
+  .d { font-size:17px; color:#8A8A93; text-align:center; line-height:1.35; }
+  .ratio { position:absolute; inset:0; display:grid; place-items:center; font-size:26px; font-weight:800; color:#7C8CFF; }
+</style>
+</head>
+<body>
+  <h2>One master, six deliveries <span>· tools/export.sh &lt;preset&gt; in.mp4</span></h2>
+  <div class="row">
+    <!-- scale: 0.21 px per video px -->
+    <div class="f"><div class="r" style="width:227px;height:403px">
+      <div class="safe-t" style="top:0;height:46px"></div><div class="safe-b" style="bottom:0;height:88px"></div>
+      <div class="ratio">9:16</div></div>
+      <div class="n">short</div><div class="d">1080×1920 · 30 fps<br>Shorts, Reels, TikTok</div></div>
+    <div class="f"><div class="r" style="width:227px;height:284px"><div class="ratio">4:5</div></div>
+      <div class="n">feed</div><div class="d">1080×1350 · 30 fps<br>Instagram, LinkedIn feed</div></div>
+    <div class="f"><div class="r" style="width:227px;height:227px"><div class="ratio">1:1</div></div>
+      <div class="n">square</div><div class="d">1080×1080 · 30 fps<br>X, ads, carousels</div></div>
+    <div class="f"><div class="r" style="width:403px;height:227px"><div class="ratio">16:9</div></div>
+      <div class="n">long · long4k · cinema</div><div class="d">1920×1080 · 3840×2160 · 24 fps cinema<br>YouTube, websites, launch films</div></div>
+  </div>
+  <div style="position:absolute;left:64px;top:96px;font-size:18px;color:#8A8A93">
+    <span style="display:inline-block;width:22px;height:14px;vertical-align:-2px;background:repeating-linear-gradient(135deg, rgba(255,120,120,.45) 0 4px, transparent 4px 8px);margin-right:8px"></span>
+    platform UI covers these zones on 9:16 (top 220 px, bottom 420 px): keep text out
+  </div>
+</body>
+</html>

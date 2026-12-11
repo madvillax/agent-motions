@@ -1,5 +1,7 @@
 # agent-motions
 
+![agent-motions: 2D, 3D, product and launch, marketing and explainer videos, shorts and longform](docs/images/hero.jpg)
+
 **An open-source AI video studio for coding agents.** Give Claude Code, Codex or any skill-reading agent a brief, and it plans, builds, scores, captions and renders the video: 2D animation, 3D, product and launch films, marketing ads, explainers and documentaries, as shorts (9:16) or longform (16:9).
 
 It packages **12 plugins, 40 skills, 5 render engines, 5 workflows, 8 templates and 6 styles** into one repo, and works as a Claude Code plugin marketplace, a `.agents/skills` folder for other agents, and a small TypeScript toolkit with no build step.
@@ -32,14 +34,27 @@ brief ─▶ script ─▶ storyboard ─▶ assets (AI providers) ─▶ build 
 
 ### By kind of video
 
+Every picture below was made by this repo's own engines and tools (two are output of bundled skills, credited). To rebuild them: `uv run docs/gallery/make.py`.
+
 **2D animation**
+
+![The 32 anidoodle drawing styles](plugins/anidoodle/skills/anidoodle/assets/styles.jpg)
+<sub>The 32 anidoodle styles; each one draws itself on screen. Image from [anidoodle](https://github.com/alexgreensh/anidoodle) (Apache-2.0).</sub>
+
 - Hand-drawn films in 32 styles: woodcut, sumi-e, watercolour and coloured pencil, charcoal, pixel art, isometric, low poly, mid-century, rubber hose, paper craft, embroidery, toy brick, halftone, stipple, blueprint, scrapbook, folk tale and more, with a composed score (anidoodle)
 - Flat-vector explainers in the style of Kurzgesagt and The Infographics Show, stickman animation, map explainers
 - Animated stories with recurring characters and lip-sync to the voice-over
 - Maths, physics and diagram animation with Manim
 - Kinetic typography, infographics and icon animation
 
+![A Manim frame: an exponential curve drawn on axes under the title "How fast does it grow?"](docs/images/maths-manim.jpg)
+<sub>Last frame of the Manim starter, `engines/manim/starter/scene.py`.</sub>
+
 **3D animation**
+
+![A metallic torus knot lit with a warm key and a cool rim light, among blue particles](docs/images/3d-threejs.jpg)
+<sub>A frame from the Three.js starter, `engines/threejs/starter/index.html`, rendered headless. The Blender recipes below need Blender and its MCP add-on.</sub>
+
 - Product: turntable, exploded view, logo reveal, phone screen mockup, kinetic quote, lower-third overlay
 - Data and maps: map route trace, bar chart rise, line graph draw, timeline rail, crowd statistic, versus comparison, globe region highlight
 - Forensics and science: labelled hero objects, see-through x-ray anatomy, DNA helix, neural network
@@ -50,6 +65,12 @@ brief ─▶ script ─▶ storyboard ─▶ assets (AI providers) ─▶ build 
 - Stylised browser 3D with Three.js: particles, shaders, post-processing, react-three-fiber
 
 **Product, launch and SaaS**
+
+<table><tr>
+<td width="50%"><img src="plugins/launch-motion/skills/product-launch-motion/legacy/film-preview.webp" alt="An animated launch film: kinetic headline, morphing UI and logo"><br><sub>A launch film made with the <code>product-launch-motion</code> skill (© Abubakr Chan, MIT).</sub></td>
+<td width="50%"><img src="docs/images/product-ui.jpg" alt="A product frame for the made-up Northwind Notes app: headline on the left, a notes window with action items and a summary on the right"><br><sub>A product-UI frame from the example project (Northwind is made up), built in HTML: the HyperFrames route.</sub></td>
+</tr></table>
+
 - Startup launch films: cursor choreography, morphing UI, springs, beat-synced cuts, logo slams
 - One launch rendered to 16:9, 1:1, 4:5 and 9:16 with captions, from one timeline
 - SaaS walkthrough demos, feature reels, Product Hunt gallery loops, 6 s bumpers
@@ -63,10 +84,19 @@ brief ─▶ script ─▶ storyboard ─▶ assets (AI providers) ─▶ build 
 - Chaptered YouTube explainers, tutorials, educational videos and documentaries, with clips cut out for shorts
 
 **Sound and finishing**
+
+![Four 9:16 frames showing the pop, karaoke, clean and boxed caption styles](docs/images/captions-styles.jpg)
+<sub>The four caption styles, burned in by `captions/burn.py` from local Whisper word timings of the example voice-over.</sub>
+
+![A waveform with beat ticks, dashed downbeats and an orange drop marker at 8 seconds](docs/images/music-beats.jpg)
+<sub>`music/beats.py` on a 16 s test track: 120 BPM, downbeats, and the drop at 8 s where the reveal should land.</sub>
+
 - Beat grids (tempo, downbeats, drops) for cutting on the beat; tracks fitted to length so they end on a downbeat
 - Voice-over ducking, SFX on cue, -14 LUFS masters
 - Local Whisper word-level captions with brand names spelled correctly, burned in or as SRT/VTT
 - Platform exports, reframing, silence removal, loudness fixes (FFmpeg)
+
+![The six delivery presets drawn to scale: 9:16 with its safe zones, 4:5, 1:1 and 16:9](docs/images/formats.jpg)
 
 ---
 
@@ -203,6 +233,7 @@ These run offline and are included: `whisper-local` (transcription), `system-tts
 | `python3 -I tools/sync-skills.py [--only <plugin>]` | Refreshes vendored skills from upstream and pins commits |
 | `python3 -I tools/unpack-bundle.py <bundle.md>` | Splits the single-file Finn × Blender kit into skill folders |
 | `python3 -I tools/gen-notice.py` | Regenerates NOTICE.md from skills-lock.json |
+| `uv run docs/gallery/make.py` | Re-renders the README images from the engines and tools (needs Chrome) |
 
 ## Contributing
 

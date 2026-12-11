@@ -11,7 +11,7 @@
 Output JSON: {bpm, duration, beats[], downbeats[], bars[{start,end,energy}], drops[], cuts[]}
 Times are in seconds. Method: spectral-flux onsets -> tempo by autocorrelation ->
 dynamic-programming beat tracking -> 4/4 downbeat phase by low-end energy ->
-drops where bar energy jumps. Good on music with a clear pulse; check by ear.
+drops where bar energy jumps against the bars before it. Good on music with a clear pulse; check by ear.
 """
 import argparse
 import json
@@ -21,6 +21,7 @@ import subprocess
 import numpy as np
 
 SR, HOP, NFFT = 22050, 512, 2048
+LATENCY = 0.03  # s; onsets register as a hit enters the analysis window, ~30 ms before it lands (measured)
 
 
 def load(path):
@@ -36,10 +37,16 @@ def spectrogram(y):
     return np.abs(np.fft.rfft(pad[idx] * np.hanning(NFFT), axis=1))  # frames x bins
 
 
+def log_bands(S, n=40):
+    """Average the spectrum into n bands spaced evenly in pitch, so a kick's few low bins
+    weigh as much as a hi-hat's hundreds of high ones."""
+    edges = np.unique(np.geomspace(2, S.shape[1] - 1, n + 1).astype(int))
+    return np.stack([S[:, a:b].mean(axis=1) for a, b in zip(edges[:-1], edges[1:])], axis=1)
+
+
 def onset_envelope(S):
-    logS = np.log1p(100 * S)
-    flux = np.maximum(0, np.diff(logS, axis=0)).sum(axis=1)
-    flux = np.concatenate([[0], flux])
+    logS = np.log1p(100 * log_bands(S))
+    flux = np.maximum(0, np.diff(logS, axis=0, prepend=0)).sum(axis=1)  # sound at 0 s counts as an onset
     flux -= np.convolve(flux, np.ones(16) / 16, mode="same")  # remove slow trend
     flux = np.maximum(flux, 0)
     return flux / (flux.max() + 1e-9)
@@ -61,6 +68,8 @@ def estimate_bpm(env, lo=70, hi=180):
     dbl = np.zeros_like(score)
     dbl[: len(ac) // 2] = ac[np.arange(len(ac) // 2) * 2]
     score = score + 0.5 * np.where(ok, dbl, 0)
+    if score.max() <= 0:
+        return None  # no steady pulse between lo and hi BPM
     lag = int(np.argmax(score))
     # parabolic refinement
     if 1 <= lag < len(score) - 1:
@@ -98,7 +107,7 @@ def track_beats(env, bpm, tightness=100):
     strength = local[beats]
     keep = strength > 0.2 * np.median(strength)
     first, last = np.argmax(keep), len(keep) - np.argmax(keep[::-1])
-    return beats[first:last] / fps
+    return np.clip(beats[first:last] / fps + LATENCY, 0, None)
 
 
 def downbeat_phase(beat_times, S):
@@ -124,6 +133,8 @@ def main():
     S = spectrogram(y)
     env = onset_envelope(S)
     bpm = a.bpm or estimate_bpm(env)
+    if not bpm:
+        raise SystemExit(f"{a.audio}: no steady beat found (silence, speech or free time?); pass --bpm if you know it")
     beats = track_beats(env, bpm)
     if len(beats) > 8:  # refine tempo from the tracked grid
         bpm = 60 / np.polyfit(np.arange(len(beats)), beats, 1)[0]  # slope of the grid, not frame-rounded gaps
@@ -140,11 +151,16 @@ def main():
     drops = []
     bar_len = 240 / bpm
     full = [b for b in bars if b["end"] - b["start"] > 0.75 * bar_len]  # ignore a clipped last bar
-    for i in range(4, len(full)):
-        before = np.mean([b["energy"] for b in full[i - 4:i]])
-        if full[i]["energy"] > 1.35 * before and full[i]["energy"] > np.median([b["energy"] for b in full]):
+    last_drop = 0
+    for i in range(1, len(full)):  # compare with up to 4 bars before, none from before the last drop
+        lo = max(0, i - 4, last_drop)
+        if lo >= i:
+            continue
+        before = np.mean([b["energy"] for b in full[lo:i]])
+        if full[i]["energy"] > 1.35 * before and full[i]["energy"] >= np.median([b["energy"] for b in full]):
             if not drops or full[i]["start"] - drops[-1] > 2 * bar_len:
                 drops.append(full[i]["start"])
+                last_drop = i
 
     doc = {
         "bpm": round(float(bpm), 2), "duration": round(duration, 3),

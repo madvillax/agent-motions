@@ -1,7 +1,7 @@
 """Manim starter: a titled function graph that draws itself, then a highlighted point.
     manim -pql scene.py      (preview)
 """
-from manim import (BLUE_C, DOWN, UP, YELLOW, Axes, Create, Dot, FadeIn, MathTex, Scene, Text, Write, config)
+from manim import (BLUE_C, DOWN, UP, YELLOW, Axes, Create, Dot, FadeIn, Scene, Text, Write, config)
 
 config.background_color = "#0A0A0B"
 
@@ -13,7 +13,8 @@ class Explainer(Scene):
 
         axes = Axes(x_range=[0, 5, 1], y_range=[0, 32, 8], x_length=8, y_length=4.5, tips=False).shift(DOWN * 0.5)
         graph = axes.plot(lambda x: 2 ** x, x_range=[0, 5], color=BLUE_C)
-        label = MathTex("y = 2^x", color=BLUE_C).next_to(axes.c2p(4, 16), UP)
+        # MathTex("y = 2^x") typesets better but needs a LaTeX install
+        label = Text("y = 2ˣ", font_size=36, color=BLUE_C).move_to(axes.c2p(2.2, 22))
 
         self.play(Create(axes), run_time=1.0)
         self.play(Create(graph), FadeIn(label), run_time=2.0)

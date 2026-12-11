@@ -1,8 +1,8 @@
 # agent-motions: instructions for agents
 
-This repo is an AI video studio. You make videos here: 2D, 3D, product and launch films, marketing, explainers and documentaries, as shorts (9:16) and longform (16:9).
+This repo is a setup for making AI-generated content. You make it here: videos and animation (2D, 3D, product and launch films, marketing, explainers, documentaries, as shorts 9:16 and longform 16:9), and the stills, voice-overs, music and captions that go with them or stand alone.
 
-## Start every video here
+## Start every project here
 
 1. Read the **video-director** skill: `.agents/skills/video-director/SKILL.md`. It picks the workflow, template, style and engine, and names the 2-4 skills each stage needs. Do not load every skill.
 2. Start the project with a workflow: `node workflows/<shorts|longform|product-launch|animated-story|marketing>.ts <name>`. It creates `projects/<date>-<name>/` and prints the stage plan.

@@ -1,18 +1,32 @@
 # agent-motions
 
-![agent-motions: 2D, 3D, product and launch, marketing and explainer videos, shorts and longform](docs/images/hero.jpg)
+![agent-motions: a setup for making AI-generated content with coding agents](docs/images/hero.jpg)
 
-**An open-source AI video studio for coding agents.** Give Claude Code, Codex or any skill-reading agent a brief, and it plans, builds, scores, captions and renders the video: 2D animation, 3D, product and launch films, marketing ads, explainers and documentaries, as shorts (9:16) or longform (16:9).
+**An open-source setup for making AI-generated content with coding agents.**
 
-It packages **12 plugins, 40 skills, 5 render engines, 5 workflows, 8 templates and 6 styles** into one repo, and works as a Claude Code plugin marketplace, a `.agents/skills` folder for other agents, and a small TypeScript toolkit with no build step.
+agent-motions is not a single app. It is the kit an agent works inside: skills that teach it the craft, engines that render, workflows that take it from a brief to delivery, adapters for AI models, and tools for sound, captions and export. Open it in Claude Code, Codex or any agent that reads skills, describe what you need, and the agent does the work: videos and animation, 3D, stills, voice-overs, music and captions, for shorts, longform, product launches, marketing and explainers.
 
 ```
-brief ─▶ script ─▶ storyboard ─▶ assets (AI providers) ─▶ build (engine) ─▶ music + captions ─▶ render ─▶ QA ─▶ every format
+brief ─▶ script ─▶ storyboard ─▶ assets (AI models + local tools) ─▶ build (engine) ─▶ sound + captions ─▶ render ─▶ QA ─▶ every format
 ```
+
+## What's in the setup
+
+| Layer | What it gives the agent | Where |
+|---|---|---|
+| **Skills** | 40 skills across 12 plugins: direction, scripts, storyboards, camera, motion, 2D, 3D, characters, marketing, music, captions, QA | `plugins/`, mirrored in `.agents/skills/` |
+| **Engines** | HyperFrames (HTML), Remotion (React), Three.js, Blender over MCP, Manim, anidoodle; starter scenes for Three.js, Blender and Manim | `engines/` |
+| **Workflows** | Shorts, longform, product launch, animated story, marketing: each starts a project and lists its stages | `workflows/` |
+| **Templates and styles** | 8 project templates and 6 visual styles (palette, type, motion, sound, prompt fragments) | `templates/`, `styles/` |
+| **AI providers** | One interface for image, video, voice, music and transcription models; every output logged with its model, prompt and license | `providers/` |
+| **Tools** | Project scaffolding, validation, asset generation, preview, render, export to every platform, machine check | `scripts/`, `tools/` |
+| **Conventions** | How the agent works here: stage order, rights and secrets rules, look-before-you-ship checks | `AGENTS.md`, `CLAUDE.md` |
+
+It works three ways at once: as a Claude Code plugin marketplace, as a `.agents/skills` folder for other agents, and as a small TypeScript toolkit with no build step.
 
 ---
 
-## What it can make
+## What you can make with it
 
 ### At a glance
 
@@ -20,19 +34,19 @@ brief ─▶ script ─▶ storyboard ─▶ assets (AI providers) ─▶ build 
 |---|---|---|
 | Ready-made HyperFrames blocks and components (transitions, titles, kinetic type, overlays, charts, maps, 3D, camera moves, captions, UI props) | ~450 | `hyperframes` plugin |
 | Cinematic 3D shot recipes for Blender | 40 | `blender-3d` → finn-x-blender-mcp |
-| Viral-format video workflows | 9 | `blender-3d` → finn-x-blender-mcp |
+| Viral-format content workflows | 9 | `blender-3d` → finn-x-blender-mcp |
 | Hand-drawn / illustrated 2D drawing styles, each with a drawing-on timelapse | 32 | `anidoodle` |
 | Music genre vocabularies composed in code | 21 | `anidoodle` |
 | Three.js 3D skills | 12 | `threejs` |
 | Remotion skills (installed from upstream) | 12 | `remotion` |
-| Studio craft skills (direction, script, storyboard, camera, motion, 2D, 3D, characters, marketing, QA) | 10 | `motion-studio` |
+| Craft skills (direction, script, storyboard, camera, motion, 2D, 3D, characters, marketing, QA) | 10 | `motion-studio` |
 | Caption styles (pop, karaoke, clean, boxed) | 4 | `captions` |
 | Project templates | 8 | `templates/` |
 | Visual styles | 6 | `styles/` |
 | Delivery formats (9:16, 4:5, 1:1, 16:9, 4K, 24 fps cinema) | 6 | `tools/export.sh` |
 | UGC hooks that went viral for apps, with templates | 40 | `blender-3d` → ugc-hooks |
 
-### By kind of video
+### By kind of content
 
 Every picture below was made by this repo's own engines and tools (two are output of bundled skills, credited). To rebuild them: `uv run docs/gallery/make.py`.
 
@@ -76,14 +90,24 @@ Every picture below was made by this repo's own engines and tools (two are outpu
 - SaaS walkthrough demos, feature reels, Product Hunt gallery loops, 6 s bumpers
 
 **Marketing and social**
-- Cinematic ads, UGC-style app shorts, hook variants for A/B tests, cut-downs for every platform
+- Social posts and ads as video or stills, cinematic ads, UGC-style app shorts, hook variants for A/B tests, cut-downs for every platform
 - Faceless narrated explainers, documentaries and kids' songs (Higgsfield)
 - Remakes of a reference video, or a new episode in a proven style (Collage, Finance, Science, 3D Brand, True Crime)
 
 **Longform**
 - Chaptered YouTube explainers, tutorials, educational videos and documentaries, with clips cut out for shorts
 
-**Sound and finishing**
+**Stills and visuals**
+- Thumbnails, posters, key frames and storyboard frames, rendered as single frames from any engine (HTML, Three.js, Blender, Manim)
+- Photoreal 3D product shots and logo renders in Blender
+- Diagrams, charts and infographics for posts and slides
+- AI-generated images through a provider adapter for the image model you use (see [AI providers](#ai-providers))
+
+**Words**
+- Scripts with timing, hooks and calls to action; storyboards that the tools validate
+- Captions and subtitles (SRT, VTT, ASS) from local Whisper, with brand names spelled right
+
+**Sound and delivery**
 
 ![Four 9:16 frames showing the pop, karaoke, clean and boxed caption styles](docs/images/captions-styles.jpg)
 <sub>The four caption styles, burned in by `captions/burn.py` from local Whisper word timings of the example voice-over.</sub>
@@ -91,6 +115,8 @@ Every picture below was made by this repo's own engines and tools (two are outpu
 ![A waveform with beat ticks, dashed downbeats and an orange drop marker at 8 seconds](docs/images/music-beats.jpg)
 <sub>`music/beats.py` on a 16 s test track: 120 BPM, downbeats, and the drop at 8 s where the reveal should land.</sub>
 
+- Voice-overs from local text-to-speech, recorded takes, or a voice model through a provider adapter
+- Music picked or generated with a clear license, scored to the story; sound effects on cue
 - Beat grids (tempo, downbeats, drops) for cutting on the beat; tracks fitted to length so they end on a downbeat
 - Voice-over ducking, SFX on cue, -14 LUFS masters
 - Local Whisper word-level captions with brand names spelled correctly, burned in or as SRT/VTT
@@ -104,7 +130,7 @@ Every picture below was made by this repo's own engines and tools (two are outpu
 
 ```
 agent-motions/
-├── AGENTS.md  CLAUDE.md          how agents use the studio (start here if you are an agent)
+├── AGENTS.md  CLAUDE.md          how agents work in this setup (start here if you are an agent)
 ├── .claude-plugin/marketplace.json   12 installable plugins
 ├── .agents/skills/               every skill, for Codex and other agents (symlinks into plugins/)
 ├── plugins/                      the skills, packaged per plugin
@@ -129,7 +155,7 @@ agent-motions/
 
 | Plugin | Skills | What it adds |
 |---|---|---|
-| **motion-studio** | video-director, script-writing, storyboarding, cinematography, motion-design, 2d-animation, 3d-animation, character-animation, product-marketing, quality-control | Direction and craft for every video |
+| **motion-studio** | video-director, script-writing, storyboarding, cinematography, motion-design, 2d-animation, 3d-animation, character-animation, product-marketing, quality-control | Direction and craft for every piece |
 | **hyperframes** | hyperframes, hyperframes-cli, hyperframes-registry, media-use, reverse-any-video, style-sampling, figma, slideshow, remotion-to-hyperframes | HTML-to-video engine, ~450 blocks, voice/music/SFX, remakes |
 | **launch-motion** | product-launch-motion | Product/UI launch films |
 | **anidoodle** | anidoodle | Hand-drawn 2D in 32 styles with scores and narration |
@@ -174,11 +200,11 @@ node scripts/validate.ts --repo      # repo is consistent
 /motion-studio:new-video 45-second launch film for Northwind Notes, 16:9 and 9:16, upbeat
 ```
 
-or just describe the video in plain words.
+or just describe what you want in plain words: a launch film, a set of thumbnails, a narrated explainer, captions for a clip.
 
 **Codex and other agents:** open the folder. They read `AGENTS.md` and find every skill under `.agents/skills/`.
 
-**Use the studio from another project (Claude Code):**
+**Use the setup from another project (Claude Code):**
 
 ```bash
 claude plugin marketplace add madvillax/agent-motions
@@ -187,7 +213,7 @@ claude plugin install motion-studio@agent-motions
 
 Then install the engines you want, for example `hyperframes@agent-motions`, `captions@agent-motions` and `music@agent-motions`.
 
-### 4. Make a video yourself, step by step
+### 4. Make something yourself, step by step
 
 ```bash
 # 1. start a project from a workflow (creates projects/<date>-<name>/ and prints the stage plan)
@@ -241,7 +267,7 @@ New skills, provider adapters, templates, styles, components and engines are all
 
 ## License and credits
 
-The studio code and our own skills are [MIT](LICENSE). The bundled third-party skills keep their own licenses; each folder carries its LICENSE/NOTICE, and [NOTICE.md](NOTICE.md) lists them all:
+The setup's code and our own skills are [MIT](LICENSE). The bundled third-party skills keep their own licenses; each folder carries its LICENSE/NOTICE, and [NOTICE.md](NOTICE.md) lists them all:
 
 - anidoodle © Alex Greenshpun (Apache-2.0)
 - HyperFrames skills from heygen-com/hyperframes (Apache-2.0)

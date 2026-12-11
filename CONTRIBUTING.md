@@ -1,6 +1,6 @@
 # Contributing to agent-motions
 
-Thanks for helping build an open AI video studio for agents. Contributions of every size are welcome: a fixed typo, a new style guide, a provider adapter, a template, a component, or a whole engine.
+Thanks for helping build an open setup for making AI-generated content with agents. Contributions of every size are welcome: a fixed typo, a new style guide, a provider adapter, a template, a component, or a whole engine.
 
 ## Set up
 

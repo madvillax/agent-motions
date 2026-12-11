@@ -5,7 +5,7 @@
     "name": "madvillax"
   },
   "metadata": {
-    "description": "Open-source AI video studio for coding agents: 2D, 3D, product, launch and marketing videos, shorts and longform",
+    "description": "Open-source setup for making AI-generated content with coding agents: video and animation (2D, 3D, product, launch, marketing, shorts and longform), stills, voice, music and captions",
     "version": "0.1.0",
     "pluginRoot": "./plugins"
   },
@@ -13,7 +13,7 @@
     {
       "name": "motion-studio",
       "source": "motion-studio",
-      "description": "Studio director and craft skills: routes every brief to a workflow and engine, plus script writing, storyboarding, cinematography, motion design, 2D/3D/character animation, product marketing and quality control. /new-video",
+      "description": "Director and craft skills: routes every brief to a workflow and engine, plus script writing, storyboarding, cinematography, motion design, 2D/3D/character animation, product marketing and quality control. /new-video",
       "version": "0.1.0",
       "keywords": [
         "director",

@@ -11,7 +11,7 @@ export interface Stage {
   skills: string[]; // plugin:skill names (also readable at .agents/skills/<skill>)
   do: string[];
   produces: string[];
-  command?: string; // studio command for this stage, with <project> placeholder
+  command?: string; // repo command for this stage, with <project> placeholder
 }
 
 export interface Workflow {

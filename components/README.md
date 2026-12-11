@@ -1,6 +1,6 @@
 # Components
 
-Reusable motion pieces, grouped by what they do. The HyperFrames registry (~450 blocks and components) is the first stop; this folder holds the studio's own components and the map from each category to registry items, Remotion/Three.js alternatives and the Finn × Blender shot recipes.
+Reusable motion pieces, grouped by what they do. The HyperFrames registry (~450 blocks and components) is the first stop; this folder holds this setup's own components and the map from each category to registry items, Remotion/Three.js alternatives and the Finn × Blender shot recipes.
 
 | Category | What |
 |---|---|

@@ -6,4 +6,4 @@
 - `/motion-studio:new-video <brief>` starts a video through the director.
 - `remotion` and `minimax-h3` are installed from their upstream repositories (not bundled). `minimax-h3` is off by default because it is about 90 MB; enable it with `/plugin` if you need H3.
 - The `blender-3d` plugin starts the `blender` MCP server (`uvx blender-mcp`). Its tools work only while Blender is open with the BlenderMCP add-on connected on port 9876.
-- To use the studio from another project: `claude plugin marketplace add madvillax/agent-motions`, then `claude plugin install <plugin>@agent-motions`.
+- To use the setup from another project: `claude plugin marketplace add madvillax/agent-motions`, then `claude plugin install <plugin>@agent-motions`.

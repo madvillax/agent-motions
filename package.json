@@ -1,7 +1,7 @@
 {
   "name": "agent-motions",
   "version": "0.1.0",
-  "description": "Open-source AI video studio for coding agents: 2D, 3D, product, launch and marketing videos, shorts and longform.",
+  "description": "Open-source setup for making AI-generated content with coding agents: video and animation (2D, 3D, product, launch, marketing, shorts and longform), stills, voice, music and captions.",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -22,5 +22,5 @@
     "wf:marketing": "node workflows/marketing.ts"
   },
   "repository": { "type": "git", "url": "https://github.com/madvillax/agent-motions.git" },
-  "keywords": ["ai-video", "agent-skills", "claude-code", "codex", "hyperframes", "remotion", "threejs", "blender", "manim", "motion-graphics"]
+  "keywords": ["ai-generated-content", "ai-video", "content-creation", "agent-skills", "claude-code", "codex", "hyperframes", "remotion", "threejs", "blender", "manim", "motion-graphics"]
 }

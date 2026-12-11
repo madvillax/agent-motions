@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["pillow>=10", "numpy>=1.24"]
 # ///
-"""Rebuild the README gallery (docs/images/) from the studio's own engines and tools.
+"""Rebuild the README gallery (docs/images/) from this setup's own engines and tools.
 
     uv run docs/gallery/make.py            # everything
     uv run docs/gallery/make.py captions   # one or more of: threejs manim ui captions music formats hero
@@ -186,8 +186,8 @@ def hero():
       .g{{position:absolute;left:680px;top:40px;width:880px;height:480px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:14px}}
       .c{{border-radius:14px;background-size:cover;border:1px solid #26262C}}</style>
       <div class="t"><h1>agent-<span>motions</span></h1>
-      <p>An open-source AI video studio for coding agents. Brief in, finished video out.</p>
-      <div class="chips"><b>2D</b><b>3D</b><b>Product &amp; launch</b><b>Marketing</b><b>Explainers</b><b>Shorts 9:16</b><b>Longform 16:9</b></div></div>
+      <p>An open-source setup for making AI-generated content with coding agents.</p>
+      <div class="chips"><b>Video</b><b>2D &amp; 3D animation</b><b>Stills</b><b>Voice &amp; music</b><b>Captions</b><b>Shorts &amp; longform</b><b>Launch &amp; marketing</b></div></div>
       <div class="g">{imgs}</div>"""
     shot(page("hero.html", html), BUILD / "hero.png", 1600, 560)
     to_jpg(BUILD / "hero.png", OUT / "hero.jpg")

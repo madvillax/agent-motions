@@ -1,4 +1,4 @@
-// Shared project model for the studio scripts. Runs on Node >= 22.18 with native
+// Shared project model for the project scripts. Runs on Node >= 22.18 with native
 // TypeScript type stripping: erasable syntax only (no enums, no namespaces).
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";

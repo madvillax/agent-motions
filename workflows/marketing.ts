@@ -1,5 +1,5 @@
 // Marketing / ad creative: one concept, many cut-downs and hook variants for testing.
-import { ASSETS, BOARD, BRIEF, CAPTIONS, RENDER, SCRIPT, SOUND, build, main } from "./lib.ts";
+import { ASSETS, BOARD, BRIEF, CAPTIONS, COPY, RENDER, SCRIPT, SOUND, build, main } from "./lib.ts";
 import type { Workflow } from "./lib.ts";
 
 export const workflow: Workflow = {
@@ -16,6 +16,7 @@ export const workflow: Workflow = {
     build(["hyperframes:hyperframes", "motion-studio:cinematography", "genai-video:higgsfield-faceless-video"], ["Body built once; hooks as swappable first scenes"]),
     CAPTIONS,
     { ...RENDER, do: ["Render each hook variant", "Export 9:16, 4:5, 1:1, 16:9", "Name files <slug>.<hook>.<format>.mp4"] },
+    { ...COPY, do: ["Ad copy per platform: three angles, not three wordings", "Captions for organic posts"] },
   ],
 };
 

@@ -12,7 +12,7 @@ This repo is a setup for making AI-generated content. You make it here: videos a
 
 | Need | Look in |
 |---|---|
-| Skills (all 40) | `.agents/skills/<name>/SKILL.md` (links into `plugins/<plugin>/skills/`) |
+| Skills (all 42) | `.agents/skills/<name>/SKILL.md` (links into `plugins/<plugin>/skills/`) |
 | Engine setup, preview and render | `engines/<name>/README.md`, `scripts/lib/engines.ts` |
 | Project defaults per video type | `templates/<name>/` |
 | A look (palette, type, motion, sound, prompt fragment) | `styles/<name>.md` |
@@ -27,6 +27,7 @@ This repo is a setup for making AI-generated content. You make it here: videos a
 bash tools/doctor.sh                               # what this machine can render; run before 3D work
 node scripts/create-project.ts <name> --template <t> [--style s] [--engine e] [--duration n]
 node scripts/validate.ts <project>                 # after every storyboard change
+node scripts/check-script.ts <project|file.md>     # script and copy: length, hook, CTA, claims, platform limits
 node scripts/generate-assets.ts <project>          # run storyboard generate jobs
 node scripts/preview.ts <project>
 node scripts/render.ts <project> [--quality draft|looks|delivery]

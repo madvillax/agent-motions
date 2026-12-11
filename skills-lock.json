@@ -15,6 +15,18 @@
     },
     {
       "plugin": "motion-studio",
+      "skill": "research",
+      "source": "local",
+      "license": "MIT"
+    },
+    {
+      "plugin": "motion-studio",
+      "skill": "content-writing",
+      "source": "local",
+      "license": "MIT"
+    },
+    {
+      "plugin": "motion-studio",
       "skill": "storyboarding",
       "source": "local",
       "license": "MIT"

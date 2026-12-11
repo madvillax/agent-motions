@@ -49,6 +49,8 @@ Settle before building, ask once for what is truly missing (brand assets, exact 
 | Remake a reference video or style | HyperFrames | `hyperframes:reverse-any-video`, `hyperframes:style-sampling` |
 | Design in Figma | HyperFrames | `hyperframes:figma` |
 | Edit existing footage | FFmpeg | `post-production:ffmpeg-skill` |
+| Words only: a script, podcast or VO with no video yet | none | `motion-studio:script-writing` (+ `motion-studio:research` for facts) |
+| Words only: posts, threads, newsletters, ad copy, YouTube titles | none | `motion-studio:content-writing` |
 
 Mix engines freely: render Blender/Three.js/Manim scenes to clips in `scenes/`, then compose titles, captions and music in HyperFrames. If Blender MCP is not connected (`tools/doctor.sh`), take the Three.js route and say so.
 
@@ -57,13 +59,15 @@ Mix engines freely: render Blender/Three.js/Manim scenes to clips in `scenes/`, 
 | Stage | Skill | Output | Command |
 |---|---|---|---|
 | Brief | this one + `motion-studio:product-marketing` when it sells | `brief.md` | |
-| Script | `motion-studio:script-writing` | `script.md` | |
+| Research (facts, longform, documentary) | `motion-studio:research` | `research.md` | |
+| Script | `motion-studio:script-writing` | `script.md` | `node scripts/check-script.ts <p>` |
 | Storyboard | `motion-studio:storyboarding`, `motion-studio:cinematography` | `storyboard.json`, key frames | `node scripts/validate.ts <p>` |
 | Assets | providers, `hyperframes:media-use` | `generated-assets/`, `manifest.json` | `node scripts/generate-assets.ts <p>` |
 | Music & sound | `music:music` | track, beat grid, SFX, licenses | `beats.py`, `fit.py` |
 | Build | the engine skills above, `motion-studio:motion-design` | `src/` | `node scripts/preview.ts <p>` |
 | Captions | `captions:captions` | `words.json`, `words.pages.json` | `transcribe.py`, `captions.py` |
 | Render & deliver | `motion-studio:quality-control` | `output/<slug>/*.mp4` | `node scripts/render.ts <p>` |
+| Copy (posts, ads, YouTube packaging) | `motion-studio:content-writing` | `copy/*.md` | `node scripts/check-script.ts <p>` |
 
 Always: show a reference frame before building, and render and look at test stills before the full render.
 

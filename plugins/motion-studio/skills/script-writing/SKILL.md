@@ -1,11 +1,23 @@
 ---
 name: script-writing
-description: Write the script for a video - hooks, structure, voice-over and on-screen copy - for shorts, longform explainers, product launches, ads and animated stories. Use after the brief and before storyboarding, or when a script needs tightening, a stronger hook, or timing to a target length.
+description: Write high-quality scripts for video and audio - hooks, structure, voice-over and on-screen copy, timed to length - for shorts, longform explainers, documentaries, product launches, ads, demos, animated stories and podcasts. Drafts three hooks, checks the script with check-script.ts, scores it against a rubric and rewrites before showing it. Use after the brief (and research), before storyboarding, or when a script needs tightening, a stronger hook, or timing.
 ---
 
 # Script writing
 
 A video script has two tracks: **what is heard** (voice-over, dialogue) and **what is read** (on-screen text). Write both, side by side, with timings. Save as `projects/<p>/script.md`.
+
+## How a script gets made here
+
+1. **Message first.** One sentence: who it's for and what they should think or do. Selling something: `product-marketing`. States facts: `research` first, and cite claims as `[S1]`.
+2. **Pick the structure** for the kind (below) and the word budget for the length.
+3. **Draft with three hooks.** Same body, three different openings; keep the spares under `## Hook options`.
+4. **Check it:** `node scripts/check-script.ts <project>` (length, per-beat fit, hook, call to action, filler, hype, claims, reading level). Fix every ✗.
+5. **Score it** against `references/rubric.md`, in writing, quoting the script. Rewrite the two weakest criteria.
+6. **Hear it:** `node scripts/check-script.ts <project> --speak` times it with the system voice.
+7. **Show it** with its score card and the two unused hooks. Only then storyboard.
+
+Full worked scripts for each kind are in `examples/` (all pass the checker; each ends with notes on why it works). Read the one closest to your brief before drafting.
 
 ## Length first
 
@@ -20,6 +32,8 @@ Speaking rate is about **2.5 words per second** (150 wpm) for energetic VO, 2.2 
 | 10 min longform | 1,300-1,500 |
 
 Leave 10-15% silence for music moments and reveals. Cut words before you speed up the read.
+
+`check-script.ts` budgets with these rates: short, launch, ad, podcast 2.5 words/s; demo, explainer, longform 2.4; story, documentary 2.2. Budget = 80-100% of length × rate.
 
 ## Structures
 
@@ -65,4 +79,18 @@ Avoid: "Hey guys", "In this video", logo intros, any line that could open any vi
 | 0:00-0:03 | Close-up: cursor drags brief into app | "Your launch video. Done in one prompt." | ONE PROMPT → LAUNCH VIDEO | hit on frame 1 |
 ```
 
-Hand off to `storyboarding` next. For VO generation and timing to voice, see `providers/voice-generation` and the `captions` skill (`--script` keeps spellings exact).
+## Standalone scripts
+
+Outside a project, put the kind and length in frontmatter so the checker can read the file on its own:
+
+```markdown
+---
+kind: short        # short, launch, ad, demo, explainer, longform, documentary, story, podcast
+duration: 30
+research: my-script.research.md   # optional; also found as <name>.research.md
+---
+```
+
+A podcast or audio script uses the same table; leave the Visual and On screen cells empty or drop those columns.
+
+Hand off to `storyboarding` next. Posts, threads, newsletters, ad copy and YouTube titles: `content-writing`. For VO generation and timing to voice, see `providers/voice-generation` and the `captions` skill (`--script` keeps spellings exact).

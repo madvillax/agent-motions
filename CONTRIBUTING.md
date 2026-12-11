@@ -37,6 +37,8 @@ Requirements: Node 22.18+ (runs the `.ts` scripts directly, no build step), Pyth
 
 ```bash
 node scripts/validate.ts --repo          # marketplace, plugins, skills, mirrors, templates, projects
+node scripts/check-script.ts plugins/motion-studio/skills/script-writing/examples   # if you touched the checker or the examples
+node scripts/check-script.ts plugins/motion-studio/skills/content-writing/examples
 bash -n tools/*.sh
 python3 -m py_compile plugins/*/skills/*/scripts/*.py tools/*.py
 ```

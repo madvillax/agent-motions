@@ -18,6 +18,11 @@ jobs:
         run: node scripts/validate.ts --repo
       - name: Shell syntax
         run: for f in tools/*.sh; do bash -n "$f"; done
+      - name: Script and copy checker
+        run: |
+          node scripts/check-script.ts plugins/motion-studio/skills/script-writing/examples
+          node scripts/check-script.ts plugins/motion-studio/skills/content-writing/examples
+          node scripts/check-script.ts projects/example-video
       - name: Python syntax
         run: python -m py_compile plugins/*/skills/*/scripts/*.py tools/*.py engines/*/starter/*.py
       - name: Captions smoke test

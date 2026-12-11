@@ -1,5 +1,5 @@
 // 30-60 s startup / product launch film with UI motion, 3D hero and beat-synced cuts.
-import { ASSETS, BOARD, BRIEF, CAPTIONS, RENDER, SCRIPT, SOUND, build, main } from "./lib.ts";
+import { ASSETS, BOARD, BRIEF, CAPTIONS, COPY, RENDER, SCRIPT, SOUND, build, main } from "./lib.ts";
 import type { Workflow } from "./lib.ts";
 
 export const workflow: Workflow = {
@@ -16,6 +16,7 @@ export const workflow: Workflow = {
     build(["launch-motion:product-launch-motion", "hyperframes:hyperframes", "motion-studio:motion-design", "motion-studio:3d-animation"], ["Rebuild real UI in HTML; cursor + morphs + springs", "Optional 3D hero via Blender or Three.js, rendered to a clip"]),
     { ...CAPTIONS, do: ["Burn captions only on the vertical cut"] },
     { ...RENDER, do: ["4K master, then 16:9 / 9:16 / 1:1 cut-downs", "6 s bumper and a silent GIF loop for the launch page"] },
+    { ...COPY, do: ["Launch kit: X thread, LinkedIn post, Instagram caption, YouTube packaging, ad copy, newsletter"] },
   ],
 };
 

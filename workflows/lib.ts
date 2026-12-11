@@ -28,11 +28,25 @@ export const BRIEF: Stage = {
   do: ["Settle audience, goal, length, platforms, brand inputs", "Fill brief.md; ask once for anything truly missing"],
   produces: ["brief.md"],
 };
+export const RESEARCH: Stage = {
+  name: "Research",
+  skills: ["motion-studio:research"],
+  do: ["List the questions the script must answer", "Open and read every source; 2 independent sources per number", "Mark each claim verified / unverified / disputed / cut"],
+  produces: ["research.md"],
+};
 export const SCRIPT: Stage = {
   name: "Script",
   skills: ["motion-studio:script-writing"],
-  do: ["Write VO + on-screen copy with timings", "Read aloud; cut to length"],
+  do: ["Write VO + on-screen copy with timings; three hook options", "Check, score against the rubric, rewrite; hear it with --speak"],
   produces: ["script.md"],
+  command: "node scripts/check-script.ts <project>",
+};
+export const COPY: Stage = {
+  name: "Copy",
+  skills: ["motion-studio:content-writing"],
+  do: ["Posts, captions, ad copy and YouTube packaging from the approved script", "One file per piece in copy/, each within its platform's limits"],
+  produces: ["copy/*.md"],
+  command: "node scripts/check-script.ts <project>",
 };
 export const BOARD: Stage = {
   name: "Storyboard",

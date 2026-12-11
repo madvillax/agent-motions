@@ -14,7 +14,7 @@ brief ─▶ script ─▶ storyboard ─▶ assets (AI models + local tools) �
 
 | Layer | What it gives the agent | Where |
 |---|---|---|
-| **Skills** | 40 skills across 12 plugins: direction, scripts, storyboards, camera, motion, 2D, 3D, characters, marketing, music, captions, QA | `plugins/`, mirrored in `.agents/skills/` |
+| **Skills** | 42 skills across 12 plugins: direction, research, scripts, copy, storyboards, camera, motion, 2D, 3D, characters, marketing, music, captions, QA | `plugins/`, mirrored in `.agents/skills/` |
 | **Engines** | HyperFrames (HTML), Remotion (React), Three.js, Blender over MCP, Manim, anidoodle; starter scenes for Three.js, Blender and Manim | `engines/` |
 | **Workflows** | Shorts, longform, product launch, animated story, marketing: each starts a project and lists its stages | `workflows/` |
 | **Templates and styles** | 8 project templates and 6 visual styles (palette, type, motion, sound, prompt fragments) | `templates/`, `styles/` |
@@ -39,7 +39,7 @@ It works three ways at once: as a Claude Code plugin marketplace, as a `.agents/
 | Music genre vocabularies composed in code | 21 | `anidoodle` |
 | Three.js 3D skills | 12 | `threejs` |
 | Remotion skills (installed from upstream) | 12 | `remotion` |
-| Craft skills (direction, script, storyboard, camera, motion, 2D, 3D, characters, marketing, QA) | 10 | `motion-studio` |
+| Craft skills (direction, research, script, copy, storyboard, camera, motion, 2D, 3D, characters, marketing, QA) | 12 | `motion-studio` |
 | Caption styles (pop, karaoke, clean, boxed) | 4 | `captions` |
 | Project templates | 8 | `templates/` |
 | Visual styles | 6 | `styles/` |
@@ -104,7 +104,11 @@ Every picture below was made by this repo's own engines and tools (two are outpu
 - AI-generated images through a provider adapter for the image model you use (see [AI providers](#ai-providers))
 
 **Words**
-- Scripts with timing, hooks and calls to action; storyboards that the tools validate
+- Scripts for shorts, launches, ads, demos, explainers, documentaries, stories and podcasts: drafted with three hooks, timed to length, scored against a rubric and rewritten, with worked examples of each
+- Research with sources: every claim in a fact-based script cited to a source that was opened and read
+- Copy that goes with it: X posts and threads, LinkedIn posts, Instagram captions, newsletters, ad copy for Meta, Google and LinkedIn, YouTube titles, descriptions and chapters
+- `check-script.ts` checks all of it: word budget and per-beat timing, hook, call to action, filler and hype words, uncited claims, reading level and each platform's limits
+- Storyboards that the tools validate
 - Captions and subtitles (SRT, VTT, ASS) from local Whisper, with brand names spelled right
 
 **Sound and delivery**
@@ -147,7 +151,7 @@ agent-motions/
 ├── providers/                    image · video · voice · music generation, transcription (adapters)
 ├── assets/                       fonts · music · sound-effects · textures · 3d-models · characters
 │                                 illustrations · brand-kits
-├── scripts/                      create-project · validate · generate-assets · preview · render
+├── scripts/                      create-project · validate · check-script · generate-assets · preview · render
 ├── tools/                        doctor · export · sync-skills · unpack-bundle · gen-notice
 ├── projects/example-video/       a complete example project
 └── output/                       renders (git-ignored)
@@ -155,7 +159,7 @@ agent-motions/
 
 | Plugin | Skills | What it adds |
 |---|---|---|
-| **motion-studio** | video-director, script-writing, storyboarding, cinematography, motion-design, 2d-animation, 3d-animation, character-animation, product-marketing, quality-control | Direction and craft for every piece |
+| **motion-studio** | video-director, research, script-writing, content-writing, storyboarding, cinematography, motion-design, 2d-animation, 3d-animation, character-animation, product-marketing, quality-control | Direction and craft for every piece |
 | **hyperframes** | hyperframes, hyperframes-cli, hyperframes-registry, media-use, reverse-any-video, style-sampling, figma, slideshow, remotion-to-hyperframes | HTML-to-video engine, ~450 blocks, voice/music/SFX, remakes |
 | **launch-motion** | product-launch-motion | Product/UI launch films |
 | **anidoodle** | anidoodle | Hand-drawn 2D in 32 styles with scores and narration |
@@ -219,7 +223,8 @@ Then install the engines you want, for example `hyperframes@agent-motions`, `cap
 # 1. start a project from a workflow (creates projects/<date>-<name>/ and prints the stage plan)
 node workflows/product-launch.ts northwind-launch --title "Northwind launch"
 
-# 2. fill brief.md, script.md, storyboard.json (or ask your agent to), then check it
+# 2. fill brief.md, script.md, storyboard.json (or ask your agent to), then check them
+node scripts/check-script.ts projects/2026-12-11-northwind-launch
 node scripts/validate.ts projects/2026-12-11-northwind-launch
 
 # 3. generate assets listed in the storyboard (voice, images, clips, transcripts)
@@ -232,11 +237,12 @@ node scripts/preview.ts projects/2026-12-11-northwind-launch
 node scripts/render.ts projects/2026-12-11-northwind-launch --quality delivery
 ```
 
-Or with pnpm: `pnpm new`, `pnpm validate`, `pnpm assets`, `pnpm preview`, `pnpm render`, `pnpm wf:launch`, `pnpm check`, `pnpm doctor`.
+Or with pnpm: `pnpm new`, `pnpm check-script`, `pnpm validate`, `pnpm assets`, `pnpm preview`, `pnpm render`, `pnpm wf:launch`, `pnpm check`, `pnpm doctor`.
 
 ### 5. Try the example
 
 ```bash
+node scripts/check-script.ts projects/example-video
 node scripts/validate.ts projects/example-video
 node scripts/generate-assets.ts projects/example-video     # offline: scratch voice-over + Whisper word timings
 python3 plugins/captions/skills/captions/scripts/captions.py projects/example-video/generated-assets/words.json --preset short
@@ -254,6 +260,7 @@ These run offline and are included: `whisper-local` (transcription), `system-tts
 
 | Command | What it does |
 |---|---|
+| `node scripts/check-script.ts <project\|file.md\|folder> [--speak] [--json]` | Checks scripts and copy: word budget, per-beat timing, hook, call to action, filler, hype, uncited claims, reading level, platform limits; `--speak` times the VO aloud |
 | `bash tools/doctor.sh` | Checks Node, FFmpeg, Python, uv, Chromium, Blender + MCP add-on, Manim and API keys (prints only set / not set) |
 | `bash tools/export.sh <preset> in.mp4 [out] [--fit\|--crop]` | `short` `feed` `square` `long` `long4k` `cinema`: H.264, -14 LUFS, faststart |
 | `python3 -I tools/sync-skills.py [--only <plugin>]` | Refreshes vendored skills from upstream and pins commits |

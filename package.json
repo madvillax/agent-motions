@@ -9,6 +9,7 @@
   "scripts": {
     "new": "node scripts/create-project.ts",
     "validate": "node scripts/validate.ts",
+    "check-script": "node scripts/check-script.ts",
     "check": "node scripts/validate.ts --repo",
     "assets": "node scripts/generate-assets.ts",
     "preview": "node scripts/preview.ts",

@@ -8,6 +8,8 @@ agent-motions is MIT licensed (see `LICENSE`). It bundles skills written by othe
 |---|---|---|
 | `motion-studio/video-director` | this repo | MIT |
 | `motion-studio/script-writing` | this repo | MIT |
+| `motion-studio/research` | this repo | MIT |
+| `motion-studio/content-writing` | this repo | MIT |
 | `motion-studio/storyboarding` | this repo | MIT |
 | `motion-studio/cinematography` | this repo | MIT |
 | `motion-studio/motion-design` | this repo | MIT |

@@ -14,7 +14,7 @@ export const workflow: Workflow = {
     BOARD,
     ASSETS,
     SOUND,
-    build(["anidoodle:anidoodle", "motion-studio:2d-animation", "blender-3d:ricks-clips-studio", "motion-studio:3d-animation"], ["anidoodle for hand-drawn 2D; Ricks Clips studio for 2.5D; Blender for 3D"]),
+    build(["anidoodle:anidoodle", "motion-studio:2d-animation", "blender-3d:ricks-clips-studio", "motion-studio:3d-animation"], ["anidoodle for hand-drawn 2D; Ricks Clips studio for 2.5D; Baku or Blender for 3D"]),
     { ...CAPTIONS, do: ["Word timings also drive lip-sync"] },
     RENDER,
   ],

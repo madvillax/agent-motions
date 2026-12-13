@@ -47,7 +47,7 @@ Every animation style has a permanent number (1-157) in `styles/catalog.json`, l
 | Hand-drawn / illustrated 2D (32 styles), scored loops, multi-aspect launch | anidoodle | `anidoodle:anidoodle`, `motion-studio:2d-animation` |
 | Flat-vector explainer (Kurzgesagt / Infographics / maps) | code | `blender-3d:finn-x-blender-mcp` (W01-W03, W09) |
 | Maths, physics, diagrams | Manim | `engines/manim/README.md`, `motion-studio:2d-animation` |
-| Photoreal 3D product, logo, maps, data, x-ray, UI widgets | Blender MCP | `blender-3d:finn-x-blender-mcp`, `blender-3d:blender-mcp`, `motion-studio:3d-animation` |
+| Photoreal 3D product, logo, maps, data, x-ray, UI widgets | Baku (headless Blender) or Blender MCP | `baku` + `engines/baku` (if `ba` is installed), else `blender-3d:blender-mcp`; `blender-3d:finn-x-blender-mcp` for shot recipes; `motion-studio:3d-animation` |
 | Stylised 3D, particles, shaders, abstract loops (no Blender) | Three.js | `threejs:threejs-fundamentals` + specific `threejs:*`, `engines/threejs` |
 | 2.5D / 3D story shorts, Roblox / Minecraft looks | Remotion + R3F | `blender-3d:ricks-clips-studio` |
 | React / data-driven batch renders | Remotion | `remotion:remotion-best-practices` |
@@ -63,7 +63,7 @@ Every animation style has a permanent number (1-157) in `styles/catalog.json`, l
 | Words only: a script, podcast or VO with no video yet | none | `motion-studio:script-writing` (+ `motion-studio:research` for facts) |
 | Words only: posts, threads, newsletters, ad copy, YouTube titles | none | `motion-studio:content-writing` |
 
-Mix engines freely: render Blender/Three.js/Manim scenes to clips in `scenes/`, then compose titles, captions and music in HyperFrames. If Blender MCP is not connected (`tools/doctor.sh`), take the Three.js route and say so.
+Mix engines freely: render Baku/Blender/Three.js/Manim scenes to clips in `scenes/`, then compose titles, captions and music in HyperFrames. For 3D, check `tools/doctor.sh`: use Baku if `ba` is installed; else Blender MCP if the add-on is connected; else take the Three.js route and say so.
 
 ## 3. Stages
 

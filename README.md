@@ -189,7 +189,7 @@ The pictures in this section were made by this repo's own engines and tools, exc
 - 2.5D story shorts with a studio of 20 characters and sets, and Roblox and Minecraft-style stories
 - Stylised browser 3D with Three.js: particles, shaders, post-processing, react-three-fiber
 
-The Blender recipes need Blender and its MCP add-on. Without them, the agent uses Three.js and tells you.
+The Blender recipes need either [Baku](https://github.com/anomalyco/baku) (headless Blender, no app open) or Blender with its MCP add-on. Without either, the agent uses Three.js and tells you.
 
 ### Product, launch and SaaS
 
@@ -258,7 +258,7 @@ brief ─▶ script ─▶ storyboard ─▶ assets ─▶ music ─▶ build �
 | Layer | What it gives the agent | Where |
 |---|---|---|
 | **Skills** | 14 plugins: 42 bundled skills, plus Remotion, MiniMax H3, stickman and Lemo-Opuscar installed from upstream | `plugins/`, mirrored in `.agents/skills/` |
-| **Engines** | HyperFrames (HTML), Remotion (React), Three.js, Blender over MCP, Manim, anidoodle, with starter scenes | `engines/` |
+| **Engines** | HyperFrames (HTML), Remotion (React), Three.js, Baku (headless Blender), Blender over MCP, Manim, anidoodle, with starter scenes | `engines/` |
 | **Workflows** | Shorts, longform, product launch, animated story, marketing | `workflows/` |
 | **Templates and styles** | 8 project templates and 6 house looks | `templates/`, `styles/` |
 | **AI providers** | One interface for image, video, voice, music and transcription models; every output logged with its model, prompt and licence | `providers/` |
@@ -276,7 +276,7 @@ agent-motions/
 ├── .claude-plugin/marketplace.json   13 installable plugins (+ lemo-opuscar from its own marketplace)
 ├── .agents/skills/               every skill, for Codex and other agents (links into plugins/)
 ├── plugins/                      the skills, packaged per plugin
-├── engines/                      hyperframes · remotion · threejs · blender · manim
+├── engines/                      hyperframes · remotion · threejs · baku · blender · manim
 ├── workflows/                    shorts · longform · product-launch · animated-story · marketing
 ├── templates/                    youtube-shorts · youtube-longform · animated-stories · product-launch
 │                                 saas-demo · cinematic-ads · educational · documentary
@@ -373,7 +373,7 @@ python3 plugins/captions/skills/captions/scripts/captions.py projects/example-vi
 
 | Command | What it does |
 |---|---|
-| `bash tools/doctor.sh` | Checks Node, FFmpeg, Python, uv, Chromium, Blender and its MCP add-on, Manim and API keys (prints only set or not set) |
+| `bash tools/doctor.sh` | Checks Node, FFmpeg, Python, uv, Chromium, Baku, Blender and its MCP add-on, Manim and API keys (prints only set or not set) |
 | `node scripts/check-script.ts <project\|file.md\|folder> [--speak] [--lang hi] [--json]` | Checks scripts and copy; `--speak` times the voice-over by reading it aloud |
 | `bash tools/export.sh <short\|feed\|square\|long\|long4k\|cinema> in.mp4 [out] [--fit\|--crop]` | H.264, -14 LUFS, fast start |
 | `node scripts/style.ts <number\|name> [--list]` | What a numbered style is, which skill builds it and what to read |
@@ -399,7 +399,7 @@ No. The repo is free, and everything in the quick start runs locally. Paid AI mo
 Claude Code gets the plugin marketplace and slash commands. Codex and any other agent that reads `AGENTS.md` and skill folders can use `.agents/skills/`.
 
 **Do I need Blender?**
-Only for photoreal 3D. Install it with `brew install --cask blender` and add the [blender-mcp](https://github.com/ahujasid/blender-mcp) add-on. Without it, the agent makes 3D with Three.js and tells you. For maths animation, install Manim with `uv tool install manim`.
+Only for photoreal 3D, and there are two ways. [Baku](https://github.com/anomalyco/baku) runs Blender without a window, so the agent builds and renders alone: `curl -fsSL https://anoma.ly/release/baku/cli/stable/install | sh`, then see `engines/baku/README.md`. Or install Blender (`brew install --cask blender`) with the [blender-mcp](https://github.com/ahujasid/blender-mcp) add-on, to work in the app alongside the agent. Without either, the agent makes 3D with Three.js and tells you. For maths animation, install Manim with `uv tool install manim`.
 
 **Does it work in Hindi and other languages?**
 Yes, for voice-over, transcription and burned-in captions. Hindi captions are shaped correctly in Devanagari, and `check-script.ts --speak --lang hi` times a Hindi script by reading it aloud.

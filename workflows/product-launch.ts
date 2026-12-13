@@ -13,7 +13,7 @@ export const workflow: Workflow = {
     BOARD,
     { ...SOUND, do: ["Choose the track first (100-124 BPM)", "Reveal on the first drop: fit.py --hit", "SFX: whooshes, UI clicks, logo impact"] },
     ASSETS,
-    build(["launch-motion:product-launch-motion", "hyperframes:hyperframes", "motion-studio:motion-design", "motion-studio:3d-animation"], ["Rebuild real UI in HTML; cursor + morphs + springs", "Optional 3D hero via Blender or Three.js, rendered to a clip"]),
+    build(["launch-motion:product-launch-motion", "hyperframes:hyperframes", "motion-studio:motion-design", "motion-studio:3d-animation"], ["Rebuild real UI in HTML; cursor + morphs + springs", "Optional 3D hero via Baku, Blender or Three.js, rendered to a clip"]),
     { ...CAPTIONS, do: ["Burn captions only on the vertical cut"] },
     { ...RENDER, do: ["4K master, then 16:9 / 9:16 / 1:1 cut-downs", "6 s bumper and a silent GIF loop for the launch page"] },
     { ...COPY, do: ["Launch kit: X thread, LinkedIn post, Instagram caption, YouTube packaging, ad copy, newsletter"] },

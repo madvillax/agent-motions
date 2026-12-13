@@ -14,6 +14,7 @@ This repo is a setup for making AI-generated content. You make it here: videos a
 |---|---|
 | Skills (all 42) | `.agents/skills/<name>/SKILL.md` (links into `plugins/<plugin>/skills/`) |
 | Engine setup, preview and render | `engines/<name>/README.md`, `scripts/lib/engines.ts` |
+| Headless Blender (Baku) | `engines/baku/README.md`; `ba guide`; the `baku` skill ships with ba, not in this repo |
 | Project defaults per video type | `templates/<name>/` |
 | A look (palette, type, motion, sound, prompt fragment) | `styles/<name>.md` |
 | A style by number ("style 81"): all 157 animation styles | `node scripts/style.ts <n>`, `styles/CATALOG.md`, `docs/images/styles-all.jpg` |
@@ -43,7 +44,7 @@ node scripts/validate.ts --repo                    # after changing plugins, ski
 - **Don't edit vendored skills** (any skill with a `repo` in `skills-lock.json`); sync overwrites them. House rules go in `motion-studio` skills or here.
 - **Look before showing.** Render stills, open them, fix, then render the full piece. Run the quality-control checklist before handing over.
 - **Deterministic renders.** Every frame is a function of time; seeded randomness only.
-- **Check 3D capability first.** If Blender or its MCP add-on is missing (`tools/doctor.sh`), use Three.js and say so.
+- **Check 3D capability first** (`tools/doctor.sh`). Photoreal 3D: Baku (`ba`, headless Blender, engine `baku`) if installed; else Blender MCP if the app and add-on are connected; else Three.js. Say which route you took.
 - **Rights.** Log every asset's source and license (`assets/LICENSES.md`, `generated-assets/manifest.json`). No real people's likeness or voice without consent; no fake testimonials, logos or claims.
 - **Secrets.** API keys live in `.env` only. Never print them, commit them, or put them in project files.
 - Report every delivery with its path, duration, resolution, fps and loudness, and what you could not check.

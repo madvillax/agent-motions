@@ -25,6 +25,13 @@ if ls "$pw" 2>/dev/null | grep -q chromium; then pass chromium "playwright cache
 else miss chromium "npx playwright-core install chromium"; fi
 have bun && pass bun "$(bun -v)" || miss bun "optional (brew install oven-sh/bun/bun)"
 
+echo "3D / Baku (headless Blender, preferred for agents)"
+if have ba; then
+  pass ba "$(ba --version 2>/dev/null | head -1)"
+  if [ -f "$HOME/.claude/skills/baku/SKILL.md" ] || [ -f "$HOME/.agents/skills/baku/SKILL.md" ]; then pass "baku skill" "installed"
+  else miss "baku skill" "cp -R ~/.local/share/baku/current/skills/baku ~/.claude/skills/"; fi
+else miss ba "curl -fsSL https://anoma.ly/release/baku/cli/stable/install | sh (else Blender MCP or Three.js)"; fi
+
 echo "3D / Blender MCP"
 blender_bin=""
 have blender && blender_bin=$(command -v blender)

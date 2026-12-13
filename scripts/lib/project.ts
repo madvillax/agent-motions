@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
-export const ENGINES = ["hyperframes", "remotion", "threejs", "blender", "manim", "anidoodle", "generated", "footage"] as const;
+export const ENGINES = ["hyperframes", "remotion", "threejs", "blender", "baku", "manim", "anidoodle", "generated", "footage"] as const;
 export type Engine = (typeof ENGINES)[number];
 
 export const FORMATS = {

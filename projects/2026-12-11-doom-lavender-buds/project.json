@@ -1,0 +1,22 @@
+{
+  "engine": "hyperframes",
+  "master": "short",
+  "deliverables": [
+    "short"
+  ],
+  "duration": 52.461,
+  "workflow": "shorts",
+  "captions": {
+    "style": "none",
+    "burn": false
+  },
+  "template": "youtube-shorts",
+  "src": "src",
+  "audio": {
+    "music": "assets/audio/lavender-buds.mp3",
+    "vo": "generated-assets/voice-line.wav",
+    "lufs": -14
+  },
+  "title": "Doom: Lavender Buds (fan edit)",
+  "slug": "doom-lavender-buds"
+}

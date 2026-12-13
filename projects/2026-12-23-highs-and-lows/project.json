@@ -1,0 +1,23 @@
+{
+  "engine": "baku",
+  "master": "long4k",
+  "deliverables": [
+    "long4k"
+  ],
+  "duration": 25,
+  "workflow": "music-film",
+  "captions": {
+    "burn": false
+  },
+  "template": "cinematic-ads",
+  "src": "src",
+  "audio": {
+    "music": "assets/audio/highs-and-lows-25s.wav",
+    "vo": null,
+    "lufs": null
+  },
+  "title": "Highs and Lows",
+  "slug": "highs-and-lows",
+  "style": "cinematic",
+  "style_no": 2
+}

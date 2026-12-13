@@ -1,0 +1,66 @@
+// Stage 3c: hair. Layered, ridged clumps laid between the skull and the stock cap's surface; the cap itself is pulled in
+// toward the skull and kept as a thin dark under-layer, so gaps between clumps read as depth, not scalp.
+import { ss, lerp, clamp, rad, rng, add, sub, mul, dot, cross, nrm, len, meshObj, writeCo } from './ch_util.js';
+import { paint } from './c3d.js';
+await ba.session.open({path: params.src});
+const arm = D.objects.get('Armature'), HM = JSON.parse(fs.read('ck/hair_maps.json')), ch = HM.ch, NE = HM.Rs.length;
+function smp(M, az, el) { const a = (((az - HM.az0) % 360) + 360) % 360 / HM.step, e = clamp((el - HM.el0) / HM.step, 0, NE - 1.0001), a0 = Math.floor(a), e0 = Math.floor(e), fa = a - a0, fe = e - e0; let s = 0, w = 0;
+  for (const [ie, ia, q] of [[e0, a0, (1 - fa) * (1 - fe)], [e0, a0 + 1, fa * (1 - fe)], [e0 + 1, a0, (1 - fa) * fe], [e0 + 1, a0 + 1, fa * fe]]) { const v = M[ie][ia]; if (v != null && q > 0) { s += v * q; w += q; } }
+  return w > 1e-6 ? s / w : null; }
+const azel = d => [Math.atan2(d[0], -d[1]) * 180 / Math.PI, Math.asin(clamp(d[2], -1, 1)) * 180 / Math.PI];
+const dirOf = (az, el) => { const a = rad(az), e = rad(el); return [Math.sin(a) * Math.cos(e), -Math.cos(a) * Math.cos(e), Math.sin(e)]; };
+const thick = el => lerp(params.sideThick ?? 0.5, 1, ss(12, 45, el));
+function radii(d) { const [az, el] = azel(d); let rs = smp(HM.Rs, az, el), rc = smp(HM.Rc, az, el); if (rs == null) rs = (rc ?? 0.088) - 0.008; if (rc == null || rc < rs + 0.002) rc = rs + 0.004; return [rs, rc, el]; }
+const surf = (d, k) => { const [rs, rc, el] = radii(d); return add(ch, mul(d, rs + k * Math.max(0.004, thick(el) * (rc - rs)))); };
+const slerp = (a, b, t) => { const th = Math.acos(clamp(dot(a, b), -1, 1)); if (th < 1e-4) return a; const s = Math.sin(th); return nrm(add(mul(a, Math.sin((1 - t) * th) / s), mul(b, Math.sin(t * th) / s))); };
+const hl = az => HM.hairline[Math.round((((az - HM.az0) % 360) + 360) % 360 / HM.step)] ?? 30;
+
+// ---- under-layer: the cap, pulled most of the way in to the skull
+{ const cap = D.objects.get('HairCap'), me = cap.data, nv = me.vertices.length, co = new Float32Array(nv * 3); me.vertices.foreach_get('co', co); const U = params.under ?? 0.4;
+  for (let i = 0; i < nv; i++) { const p = [co[i * 3], co[i * 3 + 1], co[i * 3 + 2]], v = sub(p, ch), r = len(v), d = mul(v, 1 / r), [az, el] = azel(d), rs = smp(HM.Rs, az, el); if (rs == null) continue;
+    const r1 = rs + 0.0015 + U * thick(el) * Math.max(0, r - rs); co[i * 3] = ch[0] + d[0] * r1; co[i * 3 + 1] = ch[1] + d[1] * r1; co[i * 3 + 2] = ch[2] + d[2] * r1; }
+  writeCo(cap, co); }
+
+// ---- one flow for all the hair: up and to the left off the forehead, back along the sides, down at the back;
+// it splits at the part on the character's right. d is a unit direction from the head centre.
+const PART = params.part ?? -0.40;
+function flow(d) { const t = ss(0.35, 0.75, d[2]), b = clamp(d[1]), f = clamp(-d[1]), left = d[0] > PART;
+  const g = [(left ? 0.6 : -0.25) * (1 - 0.9 * b) - 0.6 * d[0] * b * (1 - t), 1, -(0.15 + 0.2 * (1 - t) + 1.2 * b + (left ? 0 : 0.15)) + 1.2 * f * (1 - t)];
+  return nrm(sub(g, mul(d, dot(g, d)))); }
+function trace(d0, L, n) { const out = [d0], st = L / n / 0.1; let d = d0; for (let j = 0; j < n; j++) { d = nrm(add(d, mul(flow(d), st))); out.push(d); } return out; }
+const hlf = az => { if (Math.abs(az) <= 96) { const a = Math.floor((az + 96) / 6) * 6 - 96, b = Math.min(96, a + 6), va = HM.fine[a], vb = HM.fine[b]; if (va != null && vb != null) return lerp(va, vb, (az - a) / 6); } return hl(az); };
+const inside = d => { const [az, el] = azel(d); return el >= hlf(az) + 3 && smp(HM.Rc, az, el) != null; };
+
+// ---- clumps: two flat strips meeting at an off-centre ridge, tapering to a point
+const V = [], F = [], T = [], R = rng(params.seed ?? 5), jit = a => (R() - 0.5) * 2 * a; let count = 0;
+function clump(dirs, o) { const n = dirs.length - 1, W = o.W, side = o.ridge ?? (R() < 0.5 ? 0.4 : -0.4), h = o.h ?? 0.005, tuck = o.tuck ?? 0.003, k = typeof o.k === 'function' ? o.k : () => o.k ?? 1;
+  const P = dirs.map((d, j) => ({p: surf(d, k(j / n)), n: d})), b0 = V.length; count++;
+  for (let j = 0; j <= n; j++) { const s = j / n, Tn = nrm(sub(P[Math.min(n, j + 1)].p, P[Math.max(0, j - 1)].p)), B = nrm(cross(Tn, P[j].n)), N = nrm(cross(B, Tn));
+    const w = W * Math.min(1, 0.6 + 2 * s) * Math.pow(Math.max(0, 1 - Math.pow(s, 2.2)), 0.8), hh = h * (1 - 0.5 * s) * Math.min(1, w / (0.5 * W)), tk = tuck * w / W, p = P[j].p;
+    const Lp = add(add(p, mul(B, -w)), mul(N, -tk)), Rp = add(add(p, mul(B, w)), mul(N, -tk)), Gp = add(add(p, mul(B, side * w)), mul(N, hh)), ur = 0.5 + side * 0.5;
+    V.push(Lp, Gp, Gp, Rp); T.push([0, s], [ur, s], [ur, s], [1, s]); }
+  for (let j = 0; j < n; j++) { const a = b0 + j * 4, b = a + 4; F.push([a, a + 1, b + 1, b], [a + 2, a + 3, b + 3, b + 2]); } }
+const Q = params.quiff ?? 1.2;
+function grow(d0, o = {}) { const t = ss(0.35, 0.75, d0[2]), b = clamp(d0[1]), [az, el] = azel(d0), low = b > 0.55 && el < 25;
+  const L = o.L ?? ((low ? 0.05 + 0.032 * (1 - Math.min(1, Math.abs(d0[0]) / 0.55)) : lerp(0.06, 0.105, t)) * (0.9 + 0.2 * R()));
+  const W = (o.W ?? lerp(0.012, 0.017, t)) * (0.85 + 0.3 * R()), h = lerp(0.004, 0.0065, t), k0 = o.k0 ?? 0.8 + 0.3 * R(), k = o.k ?? (s => lerp(0.5, k0, ss(0, 0.3, s)));
+  clump(trace(d0, L, 10), {W, h, k});
+  if (R() < (params.strands ?? 0.4)) { const B = nrm(cross(flow(d0), d0)), sd = R() < 0.5 ? 1 : -1;                        // a thin strand beside it
+    clump(trace(nrm(add(d0, mul(B, sd * 0.7 * W / 0.1))), L * (0.8 + 0.35 * R()), 10), {W: W * 0.36, h: h * 0.8, k: s => k(s) + 0.12}); } }
+// the body of the hair: seeds spread evenly over the scalp (a Fibonacci lattice), each grown along the flow
+{ const N = params.seeds ?? 170, ga = Math.PI * (3 - Math.sqrt(5)), zmin = -0.64;
+  for (let i = 0; i < N; i++) { const z = 1 - (i + 0.5) / N * (1 - zmin), r = Math.sqrt(Math.max(0, 1 - z * z)), ph = i * ga, d = [Math.cos(ph) * r, Math.sin(ph) * r, z]; if (inside(d)) grow(d); } }
+// the temples and the front hairline last, so they lie on top: lifted off the forehead and swept up, back and to the left
+for (const sg of [1, -1]) { grow(dirOf(sg * 48, hlf(sg * 48) + 2), {L: 0.06, W: 0.011}); grow(dirOf(sg * 55, 4), {L: 0.055, W: 0.01});
+  clump([0, 1, 2, 3, 4, 5, 6].map(j => dirOf(sg * (62 + j * 0.2), 2 - j * 4)), {W: 0.008, h: 0.003, k: 0.8}); clump([0, 1, 2, 3, 4, 5].map(j => dirOf(sg * (69 + j * 0.2), 8 - j * 3.4)), {W: 0.007, h: 0.003, k: 0.8}); }
+for (let az0 = -44; az0 <= 40; az0 += 7) { const kq = Q - 0.006 * Math.abs(az0 - 6);
+  grow(dirOf(az0 + jit(2), hlf(az0) + 1.5), {L: 0.115 + jit(0.012), W: 0.016, k: s => lerp(0.45, kq, ss(0, 0.22, s)) * (1 - 0.2 * ss(0.5, 1, s))}); }
+const hairM = paint('P_Hair', {cols: ['#100909', '#24120f', '#3d1f19', '#6a3520', '#a15f30'], stops: params.hairStops ?? [0.08, 0.42, 0.85, 1.35], brush: 0.12, stroke: 0.22, hatch: 0.1, brushScale: 8, soft: 0.2, coord: 'UV', uvScale: [6, 1.2, 1],
+  pre: (nt, {tc, L, mth}) => { const u = nt.nodes.new('ShaderNodeSeparateXYZ'); L(tc.outputs.get('UV'), u.inputs[0]);
+    const root = mth(nt, 'MULTIPLY_ADD', u.outputs[1], 0.7, 0.5);                                              // dark roots, lighter ends
+    const st = mth(nt, 'ADD', mth(nt, 'LESS_THAN', mth(nt, 'ABSOLUTE', mth(nt, 'SUBTRACT', u.outputs[0], 0.3)), 0.05), mth(nt, 'LESS_THAN', mth(nt, 'ABSOLUTE', mth(nt, 'SUBTRACT', u.outputs[0], 0.74)), 0.03));
+    return mth(nt, 'MULTIPLY', root, mth(nt, 'MULTIPLY_ADD', st, 0.45, 1)); }});                             // lighter strands along each clump
+const uvs = []; for (const f of F) for (const v of f) uvs.push(T[v]);
+await meshObj('Hair', V, F, {mat: hairM, uv: uvs, arm, rigid: 'Head'});
+await ba.session.save({path: params.save});
+return {clumps: count, verts: V.length};

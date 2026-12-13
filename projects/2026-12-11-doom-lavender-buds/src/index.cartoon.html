@@ -1,0 +1,680 @@
+<!doctype html>
+<!-- Doom: Lavender Buds (fan edit). Every frame is seek(t): a pure function of time, seeded randomness only.
+     Timings follow the track: four sung lines 0-19.9 s, instrumental from 19.9 s, bars at 127.3 BPM. -->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#000;width:1080px;height:1920px;overflow:hidden}
+  #stage,#grain{position:absolute;left:0;top:0;width:1080px;height:1920px}
+  #stage{filter:sepia(.05) saturate(1.06) contrast(1.05)}
+  #grain{pointer-events:none;mix-blend-mode:multiply}
+  text{font-family:"Avenir Next Condensed","Avenir Next",sans-serif;font-weight:700}
+  .sfx{font-family:Impact,"Haettenschweiler","Arial Black",sans-serif;font-weight:400}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<svg id="grain" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+  <filter id="paperNoise" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="n"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0.55  0 0 0 0 0.47  0 0 0 0 0.36  0 0 0 0.55 0"/>
+  </filter>
+  <radialGradient id="vig" cx="50%" cy="48%" r="75%"><stop offset="60%" stop-color="#fff" stop-opacity="0"/><stop offset="100%" stop-color="#5a4630" stop-opacity=".55"/></radialGradient>
+  <filter id="mottle" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="3" seed="3"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0.62  0 0 0 0 0.5  0 0 0 0 0.34  0 0 0 0.6 -0.12"/>
+  </filter>
+  <rect width="1080" height="1920" filter="url(#paperNoise)" opacity=".4"/>
+  <rect width="1080" height="1920" filter="url(#mottle)" opacity=".28"/>
+  <g id="specks"></g>
+  <rect width="1080" height="1920" fill="url(#vig)"/>
+</svg>
+<script>
+const W = 1080, H = 1920;
+const C = {
+  ink: "#0E0C0B", paper: "#EFE6CC", cream: "#FFF6D0", night: "#1F3A5F", nightD: "#10203A", teal: "#2E9AA0",
+  orange: "#F08A2C", burnt: "#C8452A", mustard: "#F4C430", yellow: "#FFE94F", green: "#1F9D4B", greenD: "#157538",
+  greenDD: "#0C4A22", steel: "#B8C4CC", steelD: "#73828C", steelL: "#E6EEF2", magenta: "#C4217C", purple: "#6A3FA0",
+  purpleD: "#2A1648", sue: "#2F6FD0", sueD: "#1D4A94", blonde: "#FFD84A", blondeD: "#D9A521", red: "#E0362A",
+  lav: "#A78BEA", lavD: "#7459C4", hair: "#241a15", skin: "#F2B58A",
+};
+
+// ---- timeline (seconds on the track) ----
+const DOWN = [14.728, 16.609, 18.49, 20.347, 22.228, 24.132, 26.036, 27.917, 29.798, 31.702, 33.606, 35.464,
+  37.344, 39.249, 41.106, 43.01, 44.914, 46.795, 48.699, 50.557, 52.461, 54.365, 56.246, 58.126, 60.03, 61.911];
+// montage cards E: army, Power Cosmic (supplied panel, two slots long), cities, Beyonder, Battleworld, heart.
+// G: the one dialogue moment, on the supplied "Doom has arrived" panel. F: the supplied Stark / Doom artwork.
+const T = { A2: 2.85, B: 5.28, autumn: 9.45, D: 14.728, slam: 16.2, ignite: 17.34, burn: 19.42,
+  E: [20.347, 24.132, 31.702, 35.464, 39.249, 43.01], G: 46.795, F: 54.365, END: 61.911 };
+
+// ---- maths ----
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const eo = (x) => 1 - Math.pow(1 - x, 3);
+const ei = (x) => x * x * x;
+const eio = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const back = (x) => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const mix = (h1, h2, k) => {
+  const a = parseInt(h1.slice(1), 16), b = parseInt(h2.slice(1), 16);
+  const ch = (s) => Math.round(lerp((a >> s) & 255, (b >> s) & 255, k));
+  return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
+};
+function rng(seed) {
+  return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+/** beats inside the bar that starts at the last downbeat before t: phase 0..1 within the current beat */
+function beat(t) {
+  let i = 0; while (i < DOWN.length - 1 && DOWN[i + 1] <= t) i++;
+  const bar = (DOWN[i + 1] ?? DOWN[i] + 1.885) - DOWN[i], b = bar / 4;
+  const x = (t - DOWN[i]) / b; return { n: Math.floor(x), phase: x - Math.floor(x), len: b };
+}
+let uid = 0; const id = (p) => `${p}${++uid}`;
+
+// ---- drawing kit ----
+const ink = (w = 10) => `stroke="${C.ink}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+function burst(cx, cy, r1, r2, n, seed, fill, rot = 0, sw = 10) {
+  const r = rng(seed); let pts = [];
+  for (let i = 0; i < n * 2; i++) {
+    const a = rot + (i / (n * 2)) * Math.PI * 2, rr = i % 2 ? r1 * (0.8 + 0.3 * r()) : r2 * (0.75 + 0.45 * r());
+    pts.push(`${(cx + Math.cos(a) * rr).toFixed(1)},${(cy + Math.sin(a) * rr).toFixed(1)}`);
+  }
+  return `<polygon points="${pts.join(" ")}" fill="${fill}" ${ink(sw)}/>`;
+}
+function rays(cx, cy, r, n, rot, fill, op = 1, w = 0.06) {
+  n = Math.round(n * 2.2); w = w * 0.42;
+  let s = "";
+  for (let i = 0; i < n; i++) {
+    const a = rot + (i / n) * Math.PI * 2;
+    s += `<polygon points="${cx},${cy} ${cx + Math.cos(a - w) * r},${cy + Math.sin(a - w) * r} ${cx + Math.cos(a + w) * r},${cy + Math.sin(a + w) * r}" fill="${fill}" opacity="${op}"/>`;
+  }
+  return s;
+}
+function box(x, y, text, t0, t, o = {}) {
+  if (t < t0) return "";
+  const k = back(prog(t, t0, t0 + 0.32)), out = o.until ? 1 - prog(t, o.until, o.until + 0.2) : 1;
+  if (out <= 0) return "";
+  const lines = text.split("\n"), fs = o.fs ?? 50, lh = fs * 1.12;
+  const w = Math.max(...lines.map((l) => l.length)) * fs * 0.5 + 56, h = lines.length * lh + 40;
+  const tx = o.align === "right" ? x - w : x;
+  return `<g transform="translate(${tx + w / 2},${y + h / 2}) rotate(${o.rot ?? -1.5}) scale(${k * out}) translate(${-w / 2},${-h / 2})">
+    <rect x="9" y="11" width="${w}" height="${h}" fill="${C.ink}"/>
+    <rect width="${w}" height="${h}" fill="${o.bg ?? C.yellow}" ${ink(6)}/>
+    ${lines.map((l, i) => `<text x="28" y="${30 + fs * 0.82 + i * lh}" font-size="${fs}" fill="${C.ink}" letter-spacing="1">${l}</text>`).join("")}
+  </g>`;
+}
+function sfx(text, x, y, size, rot, t0, t, fill = C.yellow, dur = 1.6) {
+  if (t < t0 || t > t0 + dur) return "";
+  const k = back(prog(t, t0, t0 + 0.18)), j = (1 - prog(t, t0, t0 + 0.5)) * 10;
+  const r = rng(Math.floor(t * 30)); const dx = (r() - 0.5) * j, dy = (r() - 0.5) * j;
+  return `<g transform="translate(${x + dx},${y + dy}) rotate(${rot}) scale(${k})" class="sfx">
+    <text text-anchor="middle" font-size="${size}" class="sfx" fill="${C.ink}" x="10" y="12" stroke="${C.ink}" stroke-width="${size * 0.16}" stroke-linejoin="round">${text}</text>
+    <text text-anchor="middle" font-size="${size}" class="sfx" fill="${fill}" stroke="${C.ink}" stroke-width="${size * 0.11}" stroke-linejoin="round" paint-order="stroke">${text}</text></g>`;
+}
+function balloon(v, t, tx, ty, y = 300) {
+  if (t < v.t - 0.08 || t > v.t + v.dur + 0.55) return "";
+  const k = back(prog(t, v.t - 0.08, v.t + 0.14)), out = 1 - prog(t, v.t + v.dur + 0.35, v.t + v.dur + 0.55);
+  const lines = v.text.split("\n"), fs = 66, lh = fs * 1.08;
+  const w = Math.max(...lines.map((l) => l.length)) * fs * 0.6 + 130, h = lines.length * lh + 70, x = 540 - w / 2;
+  return `<g opacity="${out}" transform="translate(540,${y + h / 2}) scale(${k}) translate(-540,${-(y + h / 2)})">
+    <path d="M${540 - 40},${y + h - 8} L${tx},${ty} L${540 + 50},${y + h - 8}Z" fill="#FFFDF5" ${ink(8)}/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="#FFFDF5" ${ink(8)}/>
+    <path d="M${540 - 34},${y + h - 12} L${540 + 44},${y + h - 12}" stroke="#FFFDF5" stroke-width="12"/>
+    ${lines.map((l, i) => `<text x="540" y="${y + 35 + fs * 0.85 + i * lh}" text-anchor="middle" font-size="${fs}" fill="${C.ink}" letter-spacing="2">${l}</text>`).join("")}
+  </g>`;
+}
+function stars(seed, n, y1, op = 1) {
+  const r = rng(seed); let s = "";
+  for (let i = 0; i < n; i++) { const x = r() * W, y = r() * y1, rr = 1.5 + r() * 3.5; s += `<circle cx="${x}" cy="${y}" r="${rr}" fill="${C.cream}" opacity="${op * (0.5 + r() * 0.5)}"/>`; }
+  return s;
+}
+function krackle(cx, cy, rad, seed, n = 70) {
+  const r = rng(seed); let s = "";
+  for (let i = 0; i < n; i++) {
+    const a = r() * Math.PI * 2, d = rad * Math.sqrt(r()), x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d, rr = 4 + r() * 18;
+    s += r() < 0.75 ? `<circle cx="${x}" cy="${y}" r="${rr}" fill="${C.ink}"/>` : `<circle cx="${x}" cy="${y}" r="${rr}" fill="none" ${ink(4)}/>`;
+  }
+  return s;
+}
+function flames(base, h, t, seed, cols = [C.red, C.orange, C.mustard]) {
+  let out = "";
+  cols.forEach((col, layer) => {
+    const r = rng(seed + layer * 13), hh = h * [1, 0.72, 0.45][layer];
+    let d = "";
+    for (let x = -80 + layer * 50; x < W + 160; x += 130 + r() * 60) {
+      const w = 230 + r() * 110, ph = r() * 10, fl = hh * (0.55 + 0.45 * Math.abs(Math.sin(t * (4 + layer) + ph))) * (0.7 + r() * 0.5);
+      const lean = Math.sin(t * 3 + ph) * w * 0.25;
+      d += `M${x - w / 2},${base} C${x - w / 2},${base - fl * 0.5} ${x - w * 0.1 + lean},${base - fl * 0.72} ${x + lean * 1.4},${base - fl} C${x + w * 0.12 + lean},${base - fl * 0.68} ${x + w / 2},${base - fl * 0.45} ${x + w / 2},${base}Z `;
+    }
+    out += `<path d="${d}" fill="${col}" ${layer === 0 ? ink(8) : ""}/>`;
+  });
+  return out + `<rect y="${base - 4}" width="${W}" height="${H}" fill="${cols[0]}"/>`;
+}
+
+// ---- ink detail helpers ----
+const pl = (d, w = 4, c = C.ink) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const rivet = (x, y, r = 6.5, lit = true) => lit
+  ? `<circle cx="${x}" cy="${y}" r="${r}" fill="${C.steelL}" ${ink(3.5)}/><circle cx="${x - r * 0.3}" cy="${y - r * 0.3}" r="${r * 0.32}" fill="#fff" opacity=".85"/>`
+  : `<circle cx="${x}" cy="${y}" r="${r * 0.8}" fill="${C.steelD}" opacity=".7"/>`;
+// hatching: short parallel pen strokes along an edge, pointing along dir
+function hatchEdge(pts, dir = [-1, 0.4], step = 14, len = 22, w = 2.6, c = C.ink) {
+  let d = "";
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x1, y1] = pts[i], [x2, y2] = pts[i + 1], n = Math.max(1, Math.floor(Math.hypot(x2 - x1, y2 - y1) / step));
+    for (let k = 0; k < n; k++) {
+      const u = k / n, x = x1 + (x2 - x1) * u, y = y1 + (y2 - y1) * u, l = len * (0.55 + 0.45 * Math.abs(Math.sin(i * 7.3 + k * 2.9)));
+      d += `M${(x + dir[0] * 3).toFixed(1)},${y.toFixed(1)} l${(dir[0] * l).toFixed(1)},${(dir[1] * l).toFixed(1)} `;
+    }
+  }
+  return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+}
+
+// Doom's head: hood + iron mask. Local coords, about 440 x 600, centred on the mask.
+const MASK = "M-118,-158 L118,-158 Q134,-158 134,-140 L132,40 Q124,150 64,196 L-64,196 Q-124,150 -132,40 L-134,-140 Q-134,-158 -118,-158Z";
+function doomHead(glow = 0, hood = true) {
+  const eyeFill = glow > 0 ? mix("#141110", "#F2A23A", glow) : C.ink;
+  const sr = rng(5); let scratches = "";
+  for (let i = 0; i < 16; i++) { const x = -114 + sr() * 130, y = -146 + sr() * 330, l = 7 + sr() * 15, a = -0.6 + sr() * 1.2;
+    scratches += `M${x.toFixed(1)},${y.toFixed(1)} l${(Math.cos(a) * l).toFixed(1)},${(Math.sin(a) * l).toFixed(1)} `; }
+  const hoodSvg = hood ? `<path d="M-210,285 C-252,40 -205,-252 0,-272 C205,-252 252,40 210,285 Q0,335 -210,285Z" fill="${C.green}" ${ink(12)}/>
+    <path d="M60,-264 C185,-232 244,-40 224,282 Q204,296 184,300 C204,120 192,-60 126,-196 C110,-226 88,-248 60,-264Z" fill="${C.ink}"/>
+    ${pl("M-150,-205 C-200,-120 -216,40 -200,252", 6, C.greenD)}
+    ${pl("M-104,-240 C-168,-176 -186,-40 -180,130", 5, C.greenD)}
+    ${pl("M-50,-266 C-112,-236 -146,-180 -158,-110", 4, C.greenD)}
+    ${pl("M20,-270 C70,-256 100,-236 120,-206", 4, C.greenD)}
+    ${hatchEdge([[-206, -90], [-222, 40], [-218, 170], [-210, 260]], [1, 0.42], 15, 22, 3, C.greenDD)}
+    ${pl("M-206,256 Q-178,236 -150,272 M-120,286 Q-100,266 -76,292", 4, C.greenDD)}
+    <path d="M-160,255 C-188,40 -152,-188 0,-203 C152,-188 188,40 160,255Z" fill="${C.greenDD}" ${ink(8)}/>
+    <path d="M-150,250 C-176,40 -142,-176 0,-192 C-96,-158 -130,-40 -122,250Z" fill="#14200f"/>` : "";
+  const lit = [[-112, -138], [-40, -146], [0, -146], [-127, -50], [-121, 12], [-110, 90], [-86, 168]];
+  const dark = [[112, -138], [127, -50], [121, 12], [110, 90], [86, 168]];
+  return `${hoodSvg}
+    <path d="${MASK}" fill="${C.steel}" ${ink(10)}/>
+    <path d="${MASK}" transform="translate(0,6) scale(.91)" fill="none" stroke="${C.steelD}" stroke-width="3"/>
+    <path d="${scratches}" stroke="${C.steelD}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    ${pl("M0,-158 L0,-104", 4)}${pl("M-62,-158 Q-54,-130 -66,-100", 3.5)}${pl("M62,-158 Q54,-130 66,-100", 3.5)}
+    <path d="M-116,-74 L-20,-62 L-26,-10 L-110,-18Z" fill="${glow > 0.2 ? mix(C.steelD, "#C8693F", glow * 0.8) : C.steelD}" ${ink(4)}/>
+    <path d="M116,-74 L20,-62 L26,-10 L110,-18Z" fill="${glow > 0.2 ? mix(C.steelD, "#C8693F", glow * 0.8) : C.steelD}" ${ink(4)}/>
+    <path d="M-132,-104 L-14,-92 L0,-74 L14,-92 L132,-104 L133,-82 L16,-68 L0,-50 L-16,-68 L-133,-82Z" fill="${C.steelL}" ${ink(5)}/>
+    <path d="M-14,-46 L14,-46 L24,58 L-24,58Z" fill="${C.steelD}" ${ink(6)}/>
+    ${pl("M-3,-40 L-11,50", 4, C.steelL)}${pl("M-18,48 L-8,48 M8,48 L18,48", 4)}
+    ${pl("M-124,-4 Q-84,10 -40,4 M124,-4 Q84,10 40,4", 4)}
+    ${pl("M-132,30 Q-92,62 -64,98 M132,30 Q92,62 64,98", 6)}
+    ${pl("M-104,30 Q-80,48 -66,70", 3, C.steelD)}
+    <rect x="-78" y="94" width="156" height="50" rx="12" fill="${C.steelD}" ${ink(5)}/>
+    <rect x="-66" y="104" width="132" height="30" rx="8" fill="${C.ink}"/>
+    ${[-48, -32, -16, 0, 16, 32, 48].map((x) => `<line x1="${x}" y1="106" x2="${x}" y2="132" stroke="${C.steelD}" stroke-width="6"/>`).join("")}
+    ${pl("M-68,150 L68,150", 3, C.steelL)}
+    <path d="M-64,196 L-50,160 L50,160 L64,196" fill="none" ${ink(5)}/>${pl("M0,160 L0,196", 3.5)}
+    <path d="M56,-158 L118,-158 Q134,-158 134,-140 L132,40 Q124,150 64,196 L26,196 L44,128 L18,70 L46,6 L24,-70Z" fill="${C.ink}" opacity=".88"/>
+    ${hatchEdge([[56, -150], [24, -70], [46, 6], [18, 70], [44, 128], [26, 190]], [-1, 0.42], 13, 20, 2.6)}
+    ${pl("M126,-136 L124,40 Q116,138 62,188", 3, C.steelD)}
+    <path d="M-104,-62 L-30,-52 L-36,-22 L-100,-30Z" fill="${eyeFill}" ${ink(5)}/>
+    <path d="M104,-62 L30,-52 L36,-22 L100,-30Z" fill="${eyeFill}" ${ink(5)}/>
+    ${glow > 0.6 ? pl("M-112,-46 L-136,-50 M-108,-30 L-130,-22 M112,-46 L136,-50 M108,-30 L130,-22", 4, "#F2A23A") : ""}
+    <path d="M-112,-146 L-84,-146 L-94,24 L-120,24Z" fill="${C.steelL}" opacity=".75"/>
+    <path d="M-106,-140 L-98,-140 L-106,-34 L-112,-34Z" fill="#fff" opacity=".85"/>
+    ${lit.map(([x, y]) => rivet(x, y)).join("")}${dark.map(([x, y]) => rivet(x, y, 6.5, false)).join("")}`;
+}
+// Doom standing, front view. Feet near y=570, head at y=-330.
+function doomFigure(glow = 0, up = 0) {
+  const arm = (sx) => {
+    const x0 = sx * 118, y0 = -205, mx = sx * lerp(190, 250, up), my = lerp(-40, -260, up), hx = sx * lerp(175, 310, up), hy = lerp(150, -520, up);
+    const d = `M${x0},${y0} Q${mx},${my} ${hx},${hy}`;
+    const P = (u) => [(1 - u) ** 2 * x0 + 2 * (1 - u) * u * mx + u * u * hx, (1 - u) ** 2 * y0 + 2 * (1 - u) * u * my + u * u * hy];
+    const N = (u) => { const tx = 2 * (1 - u) * (mx - x0) + 2 * u * (hx - mx), ty = 2 * (1 - u) * (my - y0) + 2 * u * (hy - my), l = Math.hypot(tx, ty) || 1; return [-ty / l, tx / l]; };
+    const band = (u, half = 35) => { const [x, y] = P(u), [nx, ny] = N(u); return `M${(x - nx * half).toFixed(1)},${(y - ny * half).toFixed(1)} L${(x + nx * half).toFixed(1)},${(y + ny * half).toFixed(1)} `; };
+    const [ex, ey] = P(0.5), [cx, cy] = P(0.8), [nx, ny] = N(0.8);
+    const cuff = `M${cx - nx * 52},${cy - ny * 52} L${cx + nx * 52},${cy + ny * 52} L${hx + nx * 40},${hy + ny * 40} L${hx - nx * 40},${hy - ny * 40}Z`;
+    return `<path d="${d}" fill="none" stroke="${C.ink}" stroke-width="92"/>
+      <path d="${d}" fill="none" stroke="${C.steel}" stroke-width="72"/>
+      <path d="${d}" fill="none" stroke="${C.steelL}" stroke-width="12" transform="translate(${-sx * 18},0)"/>
+      <path d="${[0.2, 0.28, 0.36, 0.62, 0.7].map((u) => band(u)).join("")}" stroke="${C.ink}" stroke-width="5" fill="none"/>
+      <circle cx="${ex}" cy="${ey}" r="34" fill="${C.steelD}" ${ink(7)}/>${rivet(ex, ey, 9)}
+      <path d="${cuff}" fill="${C.steelD}" ${ink(8)}/>${pl(`M${cx - nx * 40},${cy - ny * 40} L${cx + nx * 40},${cy + ny * 40}`, 4, C.steelL)}
+      <circle cx="${hx}" cy="${hy}" r="46" fill="${C.steel}" ${ink(9)}/>
+      ${pl(`M${hx - 28},${hy - 12} Q${hx},${hy - 22} ${hx + 28},${hy - 12} M${hx - 14},${hy - 16} L${hx - 14},${hy + 26} M${hx + 2},${hy - 18} L${hx + 2},${hy + 28} M${hx + 18},${hy - 15} L${hx + 18},${hy + 24}`, 4)}
+      <ellipse cx="${hx - sx * 36}" cy="${hy + 4}" rx="14" ry="22" fill="${C.steel}" ${ink(5)}/>`;
+  };
+  const legs = [-1, 1].map((s) => `<path d="M${s * 60},300 L${s * 70},560" stroke="${C.ink}" stroke-width="96" fill="none"/>
+      <path d="M${s * 60},300 L${s * 70},560" stroke="${C.steelD}" stroke-width="76" fill="none"/>
+      <path d="M${s * 60 - 16},316 L${s * 68 - 16},500" stroke="${C.steel}" stroke-width="16" fill="none"/>
+      <ellipse cx="${s * 65}" cy="420" rx="40" ry="30" fill="${C.steel}" ${ink(6)}/>${rivet(s * 65, 420, 7)}
+      ${pl(`M${s * 66 - 36},468 L${s * 66 + 36},470 M${s * 67 - 36},496 L${s * 67 + 36},498`, 4)}
+      <path d="M${s * 70 - 52},524 L${s * 70 + 52},524 L${s * 70 + 62},574 L${s * 70 - 60},574Z" fill="${C.greenDD}" ${ink(7)}/>
+      ${pl(`M${s * 70 - 48},540 L${s * 70 + 50},540`, 3, C.greenD)}`).join("");
+  return `<path d="M-170,-240 L170,-240 L390,560 Q0,620 -390,560Z" fill="${C.greenDD}" ${ink(12)}/>
+    <path d="M-170,-240 L-390,560 L-334,574 L-150,-222Z" fill="#101a0c"/>
+    <path d="M170,-240 L390,560 Q330,580 270,588 L186,-150Z" fill="${C.ink}" opacity=".75"/>
+    ${pl("M-120,-200 L-300,540 M120,-200 L300,540 M-60,-214 L-190,566 M60,-214 L190,566", 8, "#0f2a14")}
+    ${legs}
+    <path d="M-125,-235 L125,-235 L150,320 L-150,320Z" fill="${C.green}" ${ink(12)}/>
+    <path d="M-114,-200 L114,-200 L126,104 L-126,104Z" fill="url(#quilt)"/>
+    ${pl("M0,166 L0,320", 6)}${pl("M-60,172 L-74,316 M60,172 L74,316 M-110,180 L-134,312", 5, C.greenD)}
+    <path d="M40,-235 L125,-235 L150,320 L70,320 L90,120 L50,-40Z" fill="${C.ink}" opacity=".85"/>
+    ${hatchEdge([[40, -230], [50, -40], [90, 120], [70, 316]], [-1, 0.4], 15, 20, 3)}
+    <rect x="-150" y="110" width="300" height="56" fill="${C.mustard}" ${ink(9)}/>
+    ${pl("M-112,112 L-112,164 M-74,112 L-74,164 M74,112 L74,164 M112,112 L112,164", 4)}
+    <rect x="-132" y="166" width="32" height="46" rx="6" fill="${C.blondeD}" ${ink(5)}/><rect x="100" y="166" width="32" height="46" rx="6" fill="${C.blondeD}" ${ink(5)}/>
+    <circle cx="0" cy="138" r="40" fill="${C.mustard}" ${ink(8)}/><circle cx="0" cy="138" r="27" fill="none" stroke="${C.blondeD}" stroke-width="6"/>
+    <rect x="-13" y="126" width="26" height="24" fill="none" ${ink(4)}/><circle cx="-12" cy="124" r="5" fill="#FFF3C4"/>
+    ${arm(-1)}${arm(1)}
+    ${[-1, 1].map((s) => `<circle cx="${s * 128}" cy="-212" r="52" fill="${C.steel}" ${ink(10)}/>
+      <circle cx="${s * 128}" cy="-212" r="38" fill="none" stroke="${C.steelD}" stroke-width="5"/>
+      ${pl(`M${s * 128 - 36},-228 Q${s * 128 - 22},-254 ${s * 128 + 4},-258`, 6, C.steelL)}${rivet(s * 128, -212, 7)}`).join("")}
+    <path d="M-150,-250 Q0,-200 150,-250" stroke="${C.ink}" stroke-width="42" fill="none"/>
+    <path d="M-150,-250 Q0,-200 150,-250" stroke="${C.greenD}" stroke-width="30" fill="none"/>
+    <g transform="translate(0,-360) scale(.58)">${doomHead(glow)}</g>
+    <path d="M-50,-162 Q0,-130 50,-162" fill="none" stroke="${C.ink}" stroke-width="12" stroke-dasharray="12 7"/>
+    <path d="M-50,-162 Q0,-130 50,-162" fill="none" stroke="${C.mustard}" stroke-width="6" stroke-dasharray="12 7"/>
+    ${[-1, 1].map((s) => `<circle cx="${s * 70}" cy="-164" r="24" fill="${C.mustard}" ${ink(6)}/><circle cx="${s * 70}" cy="-164" r="13" fill="none" stroke="${C.blondeD}" stroke-width="5"/>${pl(`M${s * 70 - 7},-164 L${s * 70 + 7},-164 M${s * 70},-171 L${s * 70},-157`, 3)}`).join("")}`;
+}
+// Back views: a cloaked figure (hood up for Doom, hood down for young Victor) and Sue.
+function cloakBack(hoodUp = true, col = C.green) {
+  const dk = mix(col, C.ink, 0.45);
+  return `<path d="M-85,-205 C-150,-165 -172,-120 -182,-60 L-232,420 L232,420 L182,-60 C172,-120 150,-165 85,-205Z" fill="${col}" ${ink(10)}/>
+    ${pl("M-60,-120 C-80,60 -100,240 -112,412 M0,-140 C-4,80 -6,260 -8,416 M70,-120 C90,60 110,260 122,412 M-120,-80 C-150,100 -170,280 -184,416 M-30,-60 C-40,140 -50,300 -56,414", 6, dk)}
+    <path d="M60,-190 L182,-60 L232,420 L110,420 L130,180 L80,0Z" fill="${C.ink}" opacity=".88"/>
+    ${hatchEdge([[60, -186], [80, 0], [130, 180], [110, 416]], [-1, 0.35], 16, 22, 3)}
+    <path d="M-232,420 L-200,404 L-170,424 L-130,402 L-90,426 L-50,404 L-10,426 L30,404 L70,426 L110,404" fill="none" ${ink(6)}/>
+    ${hoodUp ? `<path d="M-92,-170 C-110,-315 110,-315 92,-170 Q0,-140 -92,-170Z" fill="${col}" ${ink(10)}/>
+        <path d="M30,-298 C80,-290 104,-240 92,-170 Q70,-160 50,-156 C70,-210 60,-260 30,-298Z" fill="${C.ink}" opacity=".88"/>
+        ${pl("M-6,-296 C10,-240 14,-196 8,-152", 6, dk)}${pl("M-60,-262 C-70,-222 -74,-192 -70,-166", 5, dk)}
+        <path d="M-100,-176 Q0,-136 100,-176" fill="none" ${ink(7)}/>`
+      : `<rect x="-30" y="-256" width="60" height="44" fill="${C.skin}" ${ink(5)}/>
+        <ellipse cx="0" cy="-200" rx="104" ry="36" fill="${col}" ${ink(9)}/>${pl("M-90,-196 Q0,-176 90,-196", 5, dk)}
+        <ellipse cx="-74" cy="-266" rx="11" ry="17" fill="${C.skin}" ${ink(4)}/><ellipse cx="74" cy="-266" rx="11" ry="17" fill="${C.skin}" ${ink(4)}/>
+        <path d="M-70,-245 C-82,-335 82,-335 70,-245 C58,-226 -58,-226 -70,-245Z" fill="${C.hair}" ${ink(8)}/>
+        ${pl("M-50,-300 C-44,-272 -40,-252 -46,-236 M-18,-318 C-12,-282 -10,-256 -16,-232 M16,-318 C22,-284 20,-256 14,-232 M48,-300 C54,-274 52,-254 46,-238", 3.5, "#4a372c")}`}`;
+}
+function sueBack() {
+  return `${[-1, 1].map((s) => `<path d="M${s * 40},300 L${s * 48},410" stroke="${C.ink}" stroke-width="30"/><path d="M${s * 40},300 L${s * 48},410" stroke="${C.skin}" stroke-width="18"/>
+      <ellipse cx="${s * 52}" cy="420" rx="24" ry="13" fill="${C.sueD}" ${ink(5)}/>`).join("")}
+    <path d="M-58,-150 L58,-150 L112,305 Q0,326 -112,305Z" fill="${C.sue}" ${ink(10)}/>
+    ${pl("M-30,60 C-50,160 -66,240 -78,304 M10,60 C8,160 6,240 4,318 M40,60 C56,160 66,240 76,308", 5, C.sueD)}
+    <path d="M24,-150 L58,-150 L112,305 L62,312 L70,120Z" fill="${C.ink}" opacity=".85"/>
+    ${hatchEdge([[24, -146], [70, 120], [62, 308]], [-1, 0.35], 15, 18, 2.6)}
+    <path d="M-74,30 L74,30 L76,52 L-76,52Z" fill="${C.sueD}" ${ink(6)}/>
+    <path d="M0,40 C-40,10 -60,30 -48,56 C-34,70 -12,56 0,40Z M0,40 C40,10 60,30 48,56 C34,70 12,56 0,40Z" fill="${C.sueD}" ${ink(5)}/>
+    <path d="M-6,46 L-22,104 L-6,98 M6,46 L22,104 L6,98" fill="none" ${ink(5)}/><circle cx="0" cy="42" r="9" fill="${C.sue}" ${ink(4)}/>
+    <path d="M-58,-150 C-86,-150 -98,-120 -94,-88 L-62,-96Z" fill="${C.sue}" ${ink(6)}/>
+    <path d="M58,-150 C86,-150 98,-120 94,-88 L62,-96Z" fill="${C.sue}" ${ink(6)}/>
+    <path d="M86,-94 Q98,-10 88,70" stroke="${C.ink}" stroke-width="28" fill="none"/><path d="M86,-94 Q98,-10 88,70" stroke="${C.skin}" stroke-width="16" fill="none"/>
+    <circle cx="88" cy="78" r="13" fill="${C.skin}" ${ink(4)}/>
+    <path d="M-76,-262 C-88,-350 88,-350 76,-262 C98,-170 84,-118 62,-104 Q40,-92 20,-100 Q0,-88 -20,-100 Q-40,-92 -62,-104 C-84,-118 -98,-170 -76,-262Z" fill="${C.blonde}" ${ink(9)}/>
+    <path d="M30,-330 C70,-320 92,-260 82,-180 C80,-140 70,-116 60,-106 C66,-160 64,-240 30,-330Z" fill="${C.blondeD}"/>
+    ${pl("M-40,-300 C-50,-230 -46,-160 -30,-110 M5,-318 C0,-240 6,-170 10,-104 M44,-298 C56,-230 52,-170 38,-108 M-62,-280 C-72,-220 -70,-160 -56,-112 M-20,-312 C-26,-250 -22,-180 -12,-104 M24,-314 C30,-250 30,-180 24,-106", 4, C.blondeD)}
+    <path d="M-80,-286 Q0,-318 80,-286" fill="none" stroke="${C.ink}" stroke-width="20"/><path d="M-80,-286 Q0,-318 80,-286" fill="none" stroke="${C.sue}" stroke-width="11"/>
+    ${pl("M-50,-118 q-6,14 4,22 M-4,-112 q-6,14 4,22 M40,-116 q-6,14 4,22", 3.5, C.blondeD)}`;
+}
+
+// ---- static defs ----
+const DEFS = `<defs>
+  <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="3.4" fill="${C.ink}"/></pattern>
+  <pattern id="dotsS" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2" fill="${C.ink}"/></pattern>
+  <pattern id="quilt" width="26" height="22" patternUnits="userSpaceOnUse"><rect x="2" y="2" width="22" height="18" rx="2" fill="none" stroke="${C.greenD}" stroke-width="3"/><circle cx="13" cy="11" r="2.4" fill="${C.greenDD}"/></pattern>
+  <pattern id="dotsR" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="4" fill="${C.red}"/></pattern>
+  <filter id="rough" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="SEED" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="blur18" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+  <filter id="blur40" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40"/></filter>
+  <radialGradient id="sphere"><stop offset="0" stop-color="#FFFDF2"/><stop offset=".55" stop-color="#FCE7A0"/><stop offset="1" stop-color="${C.mustard}"/></radialGradient>
+  <radialGradient id="cosmic" cx="50%" cy="42%" r="70%"><stop offset="0" stop-color="#6E5AA8"/><stop offset=".6" stop-color="${C.purpleD}"/><stop offset="1" stop-color="#140c22"/></radialGradient>
+</defs>`;
+
+// ---- scene A: Latveria at night (0 - 5.28) ----
+function cloud(cx, cy, s, seed) {
+  const r = rng(seed), puffs = [];
+  for (let i = 0; i < 11; i++) { const a = (i / 11) * Math.PI * 2; puffs.push([cx + Math.cos(a) * 150 * s * (0.9 + r() * 0.2), cy + Math.sin(a) * 95 * s, (62 + r() * 28) * s]); }
+  puffs.push([cx, cy, 120 * s]);
+  return puffs.map(([x, y, rr]) => `<circle cx="${x}" cy="${y}" r="${rr}" fill="${C.cream}" ${ink(10)}/>`).join("")
+    + puffs.map(([x, y, rr]) => `<circle cx="${x}" cy="${y}" r="${rr - 5}" fill="${C.cream}"/>`).join("");
+}
+function sceneA(t) {
+  if (t < T.A2) {
+    // hook: the mask in moonlight, pushing in
+    const k = lerp(2.35, 2.75, eio(prog(t, 0, T.A2)));
+    return `<rect width="${W}" height="${H}" fill="${C.nightD}"/>
+      ${rays(540, 900, 1400, 22, t * 0.05, "#1d3346", 1, 0.07)}
+      <g transform="translate(540,960) scale(${k})">${doomHead(0.12 + 0.1 * Math.sin(t * 3))}</g>
+      <rect width="${W}" height="${H}" fill="${C.night}" opacity=".28" style="mix-blend-mode:multiply"/>
+      ${box(70, 270, "LATVERIA.\nLONG AFTER MIDNIGHT.", 0.15, t)}`;
+  }
+  const lt = t - T.A2, push = lerp(1, 1.06, eio(prog(t, T.A2, T.B)));
+  const cl = prog(t, 3.9, 5.1);
+  return `<rect width="${W}" height="${H}" fill="${C.night}"/>
+    <g transform="translate(540,960) scale(${push}) translate(-540,-960)">
+      ${stars(3, 90, 1100)}
+      <circle cx="560" cy="540" r="230" fill="${C.cream}" ${ink(10)}/><circle cx="560" cy="540" r="230" fill="url(#dotsS)" opacity=".12"/>
+      <path d="M0,1180 L140,1010 L260,1090 L420,930 L560,1060 L720,960 L880,1080 L1080,990 L1080,1400 L0,1400Z" fill="${C.nightD}" ${ink(8)}/>
+      <path d="M0,1330 L1080,1330 L1080,1920 L0,1920Z" fill="#3a3530" ${ink(10)}/>
+      ${Array.from({ length: 9 }, (_, i) => `<rect x="${i * 130 - 20}" y="1330" width="118" height="90" fill="#4a4540" ${ink(6)}/>`).join("")}
+      <g transform="translate(540,1490) scale(1.35)">${cloakBack(true)}</g>
+      ${cl > 0 ? `<g opacity="${cl}">
+        <circle cx="610" cy="${1120 - 60 * cl}" r="${16 * cl}" fill="${C.cream}" ${ink(6)}/>
+        <circle cx="650" cy="${1020 - 90 * cl}" r="${26 * cl}" fill="${C.cream}" ${ink(7)}/>
+        ${cloud(560, 740, 0.35 + 0.65 * eo(prog(t, 4.3, 5.2)), 11)}</g>` : ""}
+    </g>
+    ${box(70, 270, "THE KING OF LATVERIA\nCANNOT SLEEP.", T.A2 + 0.25, t, { until: 4.6 })}`;
+}
+
+// ---- scenes B + C: the memory, summer turning to autumn (5.28 - 14.73) ----
+function memory(t) {
+  const s = eio(prog(t, T.autumn, T.autumn + 1.4)) + 0.25 * prog(t, 13.4, 14.7);
+  const sky1 = mix("#F2B45A", "#B9502C", clamp(s)), sky2 = mix("#F8DC8E", "#E59A55", clamp(s));
+  const lav = mix(C.lav, "#8A6F5A", clamp(s)), lavD = mix(C.lavD, "#5E4636", clamp(s)), hill = mix("#7FA34A", "#B0823A", clamp(s));
+  const sunY = lerp(560, 760, clamp(s)), r = rng(5);
+  let field = "";
+  for (let row = 0; row < 8; row++) {
+    const y = 1290 + row * 85, sc = 0.55 + row * 0.16;
+    for (let i = 0; i < 13; i++) {
+      const x = (i + (row % 2) * 0.5) * 92 - 20 + r() * 20, sw = Math.sin(t * 1.6 + x * 0.02 + row) * 6 * sc;
+      field += `<g transform="translate(${x},${y}) scale(${sc})"><path d="M0,0 Q${sw},-40 ${sw * 1.4},-80" stroke="${C.greenD}" stroke-width="5" fill="none"/>
+        ${[0, 1, 2, 3].map((k) => `<ellipse cx="${sw * 1.4 + (k % 2 ? 6 : -6)}" cy="${-84 - k * 16}" rx="9" ry="13" fill="${k % 2 ? lav : lavD}" ${ink(3)}/>`).join("")}</g>`;
+    }
+  }
+  // particles: petals in summer, leaves in autumn
+  let parts = "";
+  const pr = rng(21);
+  for (let i = 0; i < 34; i++) {
+    const x0 = pr() * W, sp = 60 + pr() * 90, ph = pr() * 20, au = clamp(s);
+    const y = au > 0.5 ? ((ph * 90 + t * sp * 2.2) % 2100) - 100 : 1500 - ((ph * 80 + t * sp) % 1700);
+    const x = x0 + Math.sin(t * 1.3 + ph) * 60, rot = (t * 90 + ph * 40) % 360;
+    parts += au > 0.5 ? `<path transform="translate(${x},${y}) rotate(${rot})" d="M0,-22 C16,-10 16,10 0,22 C-16,10 -16,-10 0,-22Z" fill="${pr() < 0.5 ? C.red : C.orange}" ${ink(4)}/>`
+      : `<ellipse transform="translate(${x},${y}) rotate(${rot})" rx="10" ry="6" fill="${C.lav}" ${ink(3)}/>`;
+  }
+  // Sue: solid, then invisible (dashed outline), pulled away by a stretching arm
+  const fade = prog(t, 11.7, 12.7), gone = prog(t, 12.9, 13.9), pull = eio(prog(t, 12.7, 13.9));
+  const sueX = lerp(660, 1180, pull), sueOp = 1 - fade;
+  const armGrow = eo(prog(t, 10.1, 11.4)), armEndX = sueX, armEndY = 1120;
+  const armPath = `M1180,760 C1020,640 ${lerp(820, 1120, pull)},1240 ${armEndX},${armEndY}`;
+  const victorBow = prog(t, 13.6, 14.6) * 4;
+  return `<rect width="${W}" height="${H}" fill="${sky1}"/>
+    <rect y="500" width="${W}" height="800" fill="${sky2}" opacity=".85"/>
+    <g opacity="${1 - clamp(s) * 0.4}">${rays(540, sunY, 1300, 18, t * 0.06, "#FFF3C4", 0.35, 0.05)}</g>
+    <circle cx="540" cy="${sunY}" r="190" fill="${mix("#FFF0B8", "#F2A65A", clamp(s))}" ${ink(10)}/>
+    <path d="M-40,1180 C200,1020 420,1040 600,1110 C780,1180 920,1080 1120,1120 L1120,1920 L-40,1920Z" fill="${hill}" ${ink(10)}/>
+    <path d="M-40,1180 C200,1020 420,1040 600,1110 C780,1180 920,1080 1120,1120 L1120,1920 L-40,1920Z" fill="url(#dotsS)" opacity=".1"/>
+    <g transform="translate(420,1150) rotate(${victorBow},0,-200)">${cloakBack(false, mix(C.green, "#5B7F3E", clamp(s)))}
+      <path d="M60,-120 Q110,-40 ${fade > 0.2 ? 165 : 120},${fade > 0.2 ? -10 : 30}" stroke="${C.ink}" stroke-width="40" fill="none"/>
+      <path d="M60,-120 Q110,-40 ${fade > 0.2 ? 165 : 120},${fade > 0.2 ? -10 : 30}" stroke="${C.green}" stroke-width="26" fill="none"/>
+      <circle cx="${fade > 0.2 ? 168 : 122}" cy="${fade > 0.2 ? -12 : 36}" r="17" fill="${C.skin}" ${ink(5)}/></g>
+    ${armGrow > 0 && gone < 1 ? `<g opacity="${1 - gone}"><path d="${armPath}" fill="none" stroke="${C.ink}" stroke-width="46" pathLength="1" stroke-dasharray="${armGrow} 1"/>
+      <path d="${armPath}" fill="none" stroke="${C.sue}" stroke-width="32" pathLength="1" stroke-dasharray="${armGrow} 1"/>
+      ${armGrow >= 1 ? `<ellipse cx="${armEndX}" cy="${armEndY - 30}" rx="78" ry="20" fill="none" stroke="${C.ink}" stroke-width="40"/><ellipse cx="${armEndX}" cy="${armEndY - 30}" rx="78" ry="20" fill="none" stroke="${C.sue}" stroke-width="26"/>
+      <path d="${armPath}" fill="none" stroke="${C.sueD}" stroke-width="7" pathLength="1" stroke-dasharray="0.012 0.03"/>` : ""}</g>` : ""}
+    <g transform="translate(${sueX},1150)">
+      <g opacity="${sueOp}">${sueBack()}<path d="M-60,-120 Q-110,-40 -120,30" stroke="${C.ink}" stroke-width="36" fill="none"/><path d="M-60,-120 Q-110,-40 -120,30" stroke="${C.sue}" stroke-width="22" fill="none"/><circle cx="-121" cy="38" r="14" fill="${C.skin}" ${ink(4)}/></g>
+      ${fade > 0 && gone < 1 ? `<g opacity="${(1 - gone) * Math.min(1, fade * 2)}" fill="none" stroke="${C.cream}" stroke-width="7" stroke-dasharray="4 16" stroke-linecap="round">
+        <path d="M-76,-262 C-88,-350 88,-350 76,-262 C98,-170 84,-118 62,-104"/><path d="M-62,-104 C-84,-118 -98,-170 -76,-262"/>
+        <path d="M-58,-150 L-112,305 Q0,326 112,305 L58,-150"/></g>` : ""}
+    </g>
+    ${field}${parts}
+    ${box(70, 270, "HE STILL DREAMS OF ONE SUMMER\nAND SUE STORM.", T.B + 0.55, t, { until: T.autumn + 0.4, fs: 46 })}
+    ${box(70, 270, "BUT SUE CHOSE\nREED RICHARDS.", 10.25, t, { until: 12.55 })}
+    ${box(70, 270, "AND VANISHED FROM HIS WORLD.", 12.75, t, { fs: 46 })}`;
+}
+function sceneB(t) {
+  const k = eo(prog(t, T.B, T.B + 0.75));
+  if (k >= 1) return memory(t);
+  const cid = id("iris");
+  return `${sceneA(T.B - 0.001)}
+    <clipPath id="${cid}"><circle cx="560" cy="740" r="${20 + k * 1500}"/></clipPath>
+    <g clip-path="url(#${cid})">${memory(t)}</g>
+    <circle cx="560" cy="740" r="${20 + k * 1500}" fill="none" ${ink(14)}/>`;
+}
+
+// ---- scene D: the mask (14.73 - 20.35) ----
+function maskScene(t) {
+  const fall = prog(t, T.D + 0.35, T.slam), y = lerp(-1500, 0, ei(fall));
+  const hit = t >= T.slam, since = t - T.slam;
+  const shake = hit ? Math.max(0, 1 - since / 0.5) * 26 : 0, r = rng(Math.floor(t * 30));
+  const sx = (r() - 0.5) * shake, sy = (r() - 0.5) * shake;
+  const glow = eo(prog(t, T.ignite, T.ignite + 0.8)), fireH = eo(prog(t, 17.0, 19.4)) * 820;
+  const bg = mix("#2A1410", "#7A2A16", glow);
+  return `<rect width="${W}" height="${H}" fill="${bg}"/>
+    ${rays(540, 900, 1500, 28, t * 0.08, glow > 0 ? "#B9502C" : "#3a1d16", 0.8, 0.04)}
+    ${hit && since < 0.6 ? `<g transform="translate(540,930) scale(${1 + since * 0.8})">${burst(0, 0, 420, 820, 16, 9, C.mustard, 0.2, 12)}</g>` : ""}
+    <g transform="translate(${540 + sx},${930 + sy}) scale(2.15)">
+      <path d="M-210,285 C-252,40 -205,-252 0,-272 C205,-252 252,40 210,285 Q0,335 -210,285Z" fill="${C.green}" ${ink(12)}/>
+      <path d="M-160,255 C-188,40 -152,-188 0,-203 C152,-188 188,40 160,255Z" fill="#120c0a" ${ink(8)}/>
+      <g transform="translate(0,${y})">${!hit ? Array.from({ length: 7 }, (_, i) => `<line x1="${-120 + i * 40}" y1="-420" x2="${-120 + i * 40}" y2="-${220 + (i % 3) * 60}" ${ink(6)}/>`).join("") : ""}
+        ${doomHead(glow, false)}</g>
+    </g>
+    ${hit && since < 0.09 ? `<rect width="${W}" height="${H}" fill="#fff"/>` : ""}
+    ${sfx("KLANNG!", 560, 560, 190, -8, T.slam, t, C.yellow, 1.3)}
+    ${fireH > 0 ? flames(H + 40 - fireH * 0.35, fireH, t, 31) : ""}
+    ${box(70, 270, "SO VICTOR\nBECAME DOOM.", 17.5, t, { fs: 56 })}`;
+}
+function sceneD(t) {
+  if (t < T.burn) return panel(maskScene(t));
+  // burn-through into the first destruction card: one ragged hole that eats the page
+  const k = ei(prog(t, T.burn, T.E[0])), mid = id("burn"), R = 40 + k * 1500;
+  const edge = (grow) => { const r = rng(77); let pts = [];
+    for (let i = 0; i < 48; i++) { const a = (i / 48) * Math.PI * 2, rr = (R + grow) * (0.78 + 0.32 * r() + 0.08 * Math.sin(t * 9 + i));
+      pts.push(`${(540 + Math.cos(a) * rr).toFixed(1)},${(1000 + Math.sin(a) * rr * 1.25).toFixed(1)}`); }
+    return pts.join(" "); };
+  return `${cardE(T.E[0] + 0.3, 0)}
+    <mask id="${mid}"><rect width="${W}" height="${H}" fill="#fff"/><polygon points="${edge(0)}" fill="#000"/></mask>
+    <g mask="url(#${mid})">${panel(maskScene(t))}
+      <polygon points="${edge(34)}" fill="none" stroke="${C.ink}" stroke-width="40"/>
+      <polygon points="${edge(14)}" fill="none" stroke="${C.mustard}" stroke-width="18"/>
+      <polygon points="${edge(4)}" fill="none" stroke="${C.orange}" stroke-width="14"/></g>`;
+}
+
+// ---- scene E: the destruction montage, one card per two bars (20.35 - 43.01) ----
+function frame(inner, lt, b, z = null) {
+  const slam = 1 + 0.07 * (1 - eo(prog(lt, 0, 0.22))), pulse = 1 + 0.016 * Math.exp(-b.phase * 6);
+  const cid = id("panel");
+  return `<rect width="${W}" height="${H}" fill="${C.paper}"/>
+    <clipPath id="${cid}"><rect x="34" y="150" width="1012" height="1640"/></clipPath>
+    <g clip-path="url(#${cid})"><g transform="translate(540,960) scale(${slam * pulse * (z ? z.s : 1)}) translate(${-(z ? z.cx : 540)},${-(z ? z.cy : 960)})">${inner}</g></g>
+    <rect x="34" y="150" width="1012" height="1640" fill="none" ${ink(14)}/>
+    ${lt < 0.07 ? `<rect width="${W}" height="${H}" fill="#fff" opacity=".85"/>` : ""}`;
+}
+function cardE(t, i) {
+  const t0 = T.E[i], lt = t - t0, b = beat(Math.max(t, T.E[0])), bob = Math.abs(Math.sin(b.phase * Math.PI)) * 10;
+  let inner = "", cap = "";
+  if (i === 0) { // an army of Doombots
+    let rows = "";
+    for (let row = 0; row < 5; row++) {
+      const sc = 0.2 + row * 0.13, y = 930 + row * row * 38 + row * 60, n = 7 - Math.floor(row / 2), gap = W / n;
+      for (let k = 0; k < n + 1; k++) {
+        const x = (k + (row % 2) * 0.5) * gap - 20 + lt * 8 * (row + 1) % gap;
+        rows += `<g transform="translate(${x},${y - (row % 2 ? bob : 10 - bob) * sc * 2}) scale(${sc})">
+          <path d="M-230,120 L230,120 L300,700 L-300,700Z" fill="${C.greenD}" ${ink(12)}/>${doomHead(0.9)}</g>`;
+      }
+    }
+    inner = `<rect width="${W}" height="${H}" fill="${C.burnt}"/><rect y="560" width="${W}" height="500" fill="${C.orange}"/>
+      ${rays(540, 820, 1400, 20, lt * 0.05, C.mustard, 0.35)}
+      <path d="M0,900 L1080,900 L1080,1920 L0,1920Z" fill="#5a3322" ${ink(8)}/>${rows}`;
+    cap = box(70, 230, "AN ARMY\nIN HIS IMAGE.", t0 + 0.15, t, { fs: 56 });
+  } else if (i === 1) { // the Power Cosmic: the supplied panel
+    return cardTower(t);
+  } else if (i === 2) { // cities burn
+    const r = rng(41); let city = "";
+    for (let k = 0; k < 11; k++) {
+      const w = 80 + r() * 90, h = 300 + r() * 600, x = k * 100 - 30, tilt = k % 4 === 1 ? Math.min(14, lt * 5) : 0;
+      let win = ""; for (let wy = 0; wy < h - 60; wy += 56) for (let wx = 16; wx < w - 20; wx += 34) if (r() < 0.6) win += `<rect x="${wx}" y="${wy + 30}" width="16" height="22" fill="${r() < 0.5 ? C.mustard : "#2a2422"}"/>`;
+      city += `<g transform="translate(${x},${1560 - h}) rotate(${tilt},${w / 2},${h})"><rect width="${w}" height="${h}" fill="#2f2a2a" ${ink(8)}/>${win}</g>`;
+    }
+    let booms = "";
+    for (let k = 0; k <= b.n + Math.floor(lt / b.len); k++) {
+      const rr = rng(100 + k), x = 120 + rr() * 840, y = 700 + rr() * 650, age = lt - k * b.len;
+      if (age < 0 || age > 1.6) continue;
+      const sc = eo(clamp(age / 0.25)) * (1 + age * 0.3);
+      booms += `<g transform="translate(${x},${y}) scale(${sc})" opacity="${1 - clamp((age - 1.1) / 0.5)}">${burst(0, 0, 70, 190, 11, 200 + k, C.mustard, k, 8)}${burst(0, 0, 40, 100, 9, 300 + k, C.red, k + 1, 6)}</g>`;
+    }
+    inner = `<rect width="${W}" height="${H}" fill="${C.burnt}"/><rect y="700" width="${W}" height="900" fill="${C.orange}" opacity=".7"/>
+      <rect y="300" width="${W}" height="1200" fill="url(#dots)" opacity=".12"/>${city}
+      <rect y="1555" width="${W}" height="400" fill="#211b19" ${ink(8)}/>${booms}
+      <g transform="translate(250,1590) scale(.82)">${doomFigure(1, 0)}</g>
+      ${sfx("KRA-KOOM!", 640, 640, 170, 7, t0 + 2 * b.len, t, C.yellow, 1.6)}`;
+    cap = box(70, 230, "CITIES BURN\nAT HIS WORD.", t0 + 0.15, t, { fs: 56 });
+  } else if (i === 3) { // Secret Wars, 1984: the Beyonder's power
+    const pulse = 1 + 0.05 * Math.sin(lt * 9);
+    inner = `<rect width="${W}" height="${H}" fill="#1c1029"/>${stars(14, 120, H)}
+      ${rays(540, 640, 1600, 30, lt * 0.06, C.mustard, 0.4)}
+      <circle cx="540" cy="640" r="${340 * pulse}" fill="${C.mustard}" ${ink(10)}/>
+      <circle cx="540" cy="640" r="${270 * pulse}" fill="${C.cream}" ${ink(10)}/><circle cx="540" cy="640" r="${150 * pulse}" fill="#FFF8E6"/>
+      ${krackle(540, 640, 520, 30 + Math.floor(lt * 5), 90)}
+      ${[-1, 1].map((sx) => `<path d="M${540 + sx * 120},${880} L${540 + sx * 260},${1180} L${540 + sx * 220},${1190} L${540 + sx * 330},${1420}" fill="none" stroke="#FFF6D8" stroke-width="16" opacity="${0.6 + 0.4 * Math.sin(lt * 20 + sx)}"/>`).join("")}
+      <path d="M140,1920 L260,1560 L420,1500 L660,1500 L820,1560 L940,1920Z" fill="#3b2f39" ${ink(10)}/>
+      <g transform="translate(540,1470) scale(.62)">${doomFigure(1, 1)}</g>`;
+    cap = box(70, 230, "SECRET WARS, 1984 ·\nHE STEALS A GOD'S POWER.", t0 + 0.15, t, { fs: 50 });
+  } else if (i === 4) { // Secret Wars, 2015: Battleworld, with Sue as his queen
+    const r = rng(52), cid = id("planet"); let patches = "";
+    const cols = [C.green, C.mustard, C.teal, C.magenta, C.orange, C.purple, "#7FA34A", C.sue, C.burnt, C.steel];
+    for (let gy = 0; gy < 9; gy++) for (let gx = 0; gx < 7; gx++) {
+      const x = gx * 170 - 40 + r() * 40, y = 1000 + gy * 120 + r() * 30;
+      patches += `<polygon points="${x},${y} ${x + 170 + r() * 30},${y + r() * 30} ${x + 160 + r() * 30},${y + 125 + r() * 20} ${x - r() * 20},${y + 120}" fill="${mix(cols[Math.floor(r() * cols.length)], "#E6D7B3", 0.22)}" ${ink(7)}/>`;
+    }
+    inner = `<rect width="${W}" height="${H}" fill="#101a2c"/>${stars(19, 150, 1100)}
+      <clipPath id="${cid}"><circle cx="540" cy="1900" r="980"/></clipPath>
+      <g clip-path="url(#${cid})" transform="rotate(${lt * 1.2},540,1900)">${patches}<rect y="900" width="${W}" height="1100" fill="url(#dotsS)" opacity=".12"/></g>
+      <circle cx="540" cy="1900" r="980" fill="none" ${ink(14)}/>
+      <path d="M360,980 L360,600 L395,470 L430,600 L470,400 L505,600 L540,330 L575,600 L610,400 L650,600 L685,470 L720,600 L720,980Z" fill="#2c3a2e" ${ink(10)}/>
+      <path d="M420,980 L420,640 L660,640 L660,980" fill="${C.greenDD}" ${ink(8)}/>
+      <rect x="320" y="800" width="80" height="180" fill="#2c3a2e" ${ink(8)}/><rect x="680" y="800" width="80" height="180" fill="#2c3a2e" ${ink(8)}/>
+      <circle cx="540" cy="520" r="34" fill="${C.mustard}" ${ink(7)}/>
+      <g transform="translate(540,${1020 - bob * 0.4}) scale(.5)">${doomFigure(0.8, 0)}</g>
+      <g transform="translate(790,1010) scale(.42)">${sueBack()}</g>`;
+    cap = box(70, 230, "2015 · HE REMAKES REALITY\nAND MAKES SUE HIS QUEEN.", t0 + 0.15, t, { fs: 48 });
+  } else { // everything, for one heart
+    const cr = rng(61); let cracks = "";
+    for (let k = 0; k < 9; k++) { let x = 540, y = 1400, d = `M${x},${y}`; const a0 = (k / 9) * Math.PI * 2;
+      for (let s = 0; s < 6; s++) { x += Math.cos(a0 + (cr() - 0.5)) * 70; y += Math.sin(a0 + (cr() - 0.5)) * 70; d += ` L${x},${y}`; }
+      cracks += `<path d="${d}" fill="none" stroke="${C.ink}" stroke-width="24" pathLength="1" stroke-dasharray="${eo(prog(lt, 0.3, 2.2))} 1"/><path d="${d}" fill="none" stroke="${C.mustard}" stroke-width="10" pathLength="1" stroke-dasharray="${eo(prog(lt, 0.3, 2.2))} 1"/>`; }
+    inner = `<rect width="${W}" height="${H}" fill="#120c10"/>${stars(23, 110, H)}
+      ${rays(540, 700, 1600, 26, lt * 0.05, C.red, 0.35)}
+      <g transform="translate(540,${640 - bob * 0.6}) scale(1.55)">${doomHead(1)}</g>
+      <circle cx="540" cy="1400" r="360" fill="${C.teal}" ${ink(12)}/>
+      <path d="M300,1250 C380,1180 460,1240 520,1210 C600,1170 640,1260 600,1320 C560,1380 470,1340 420,1400 C360,1460 280,1380 300,1250Z M640,1440 C700,1400 790,1440 780,1520 C770,1600 680,1620 640,1570 C600,1520 600,1470 640,1440Z" fill="${C.green}" ${ink(7)}/>
+      <circle cx="540" cy="1400" r="360" fill="url(#dotsS)" opacity=".15"/>${cracks}`;
+    cap = box(70, 230, "ALL OF IT…\nFOR ONE BROKEN HEART.", t0 + 0.15, t, { fs: 54 });
+  }
+  return frame(inner, lt, b) + cap;
+}
+function sceneE(t) { let i = 0; while (i < 5 && t >= T.E[i + 1]) i++; return cardE(t, i); }
+
+// ---- supplied comic panels, moved under a camera ----
+// box: the part of the scan that is artwork (inside any white margin); the camera never leaves it
+const PANELS = { tower: { w: 736, h: 1126, box: [34, 38, 702, 1066], href: "../assets/art/doom-power-incarnate.webp" },
+  reach: { w: 1200, h: 1200, box: [0, 0, 1200, 1200], href: "../assets/art/doom-arrives.webp" } };
+// keys: [time, image x, image y, scale]; the camera eases into each key over `move` seconds and holds, drifting in slightly
+function cam(t, keys, move = 0.3) {
+  let i = 0; while (i < keys.length - 1 && t >= keys[i + 1][0]) i++;
+  const a = keys[i], b = keys[i + 1];
+  if (!b) return [a[1], a[2], a[3] * (1 + 0.012 * (t - a[0]))];
+  const k = eio(prog(t, b[0] - move, b[0])), drift = 1 + 0.012 * Math.min(t - a[0], b[0] - move - a[0]);
+  return [lerp(a[1], b[1], k), lerp(a[2], b[2], k), lerp(a[3] * drift, b[3], k)];
+}
+function artPanel(a, [cx, cy, sc], over = "", shake = 0, seed = 1) {
+  const cid = id("art"), r = rng(seed), sx = (r() - 0.5) * shake, sy = (r() - 0.5) * shake;
+  const [x0, y0, x1, y1] = a.box, hw = 506 / sc + Math.abs(shake) / sc, hh = 820 / sc + Math.abs(shake) / sc;
+  cx = x1 - x0 > 2 * hw ? clamp(cx, x0 + hw, x1 - hw) : (x0 + x1) / 2;
+  cy = y1 - y0 > 2 * hh ? clamp(cy, y0 + hh, y1 - hh) : (y0 + y1) / 2;
+  return `<rect width="${W}" height="${H}" fill="${C.paper}"/>
+    <clipPath id="${cid}"><rect x="34" y="150" width="1012" height="1640"/></clipPath>
+    <g clip-path="url(#${cid})"><rect x="34" y="150" width="1012" height="1640" fill="${C.ink}"/>
+      <g transform="translate(${540 + sx},${970 + sy}) scale(${sc}) translate(${-cx},${-cy})"><image href="${a.href}" width="${a.w}" height="${a.h}"/></g>${over}</g>
+    <rect x="34" y="150" width="1012" height="1640" fill="none" ${ink(14)}/>`;
+}
+// the Power Cosmic: tilt up the giant from his boots to the mask, then the whole panel lands on the downbeat
+function cardTower(t) {
+  const t0 = T.E[1], hit = 27.917, since = t - hit;
+  const c = t < hit ? cam(t, [[t0, 430, 860, 2.5], [hit - 0.4, 368, 230, 3.1]], 2.9) : [368, 0, 1.6 * (1 + 0.02 * eo(prog(t, hit, T.E[2])))];
+  const shake = since >= 0 && since < 0.5 ? 46 * (1 - since / 0.5) : 0;
+  return artPanel(PANELS.tower, c, "", shake, Math.floor(t * 30))
+    + (t - t0 < 0.07 || (since >= 0 && since < 0.08) ? `<rect width="${W}" height="${H}" fill="#fff" opacity=".85"/>` : "")
+    + box(70, 230, "1966 · HE STEALS\nTHE POWER COSMIC.", t0 + 0.15, t, { until: hit - 0.2, fs: 54 });
+}
+// the one dialogue moment: mask, then each balloon in turn, then the whole panel
+function sceneG(t) {
+  const t0 = T.G, full = 52.461, P = PANELS.reach;
+  const hits = [48.699, 50.557, full], last = hits.filter((h) => t >= h).pop(), since = last ? t - last : 9;
+  const shake = since < 0.45 ? 40 * (1 - since / 0.45) : 0;
+  const flash = t - t0 < 0.07 || since < 0.07 ? `<rect width="${W}" height="${H}" fill="#fff" opacity=".85"/>` : "";
+  const c = cam(t, [[t0, 815, 470, 2.6], [48.699, 186, 150, 3.0], [50.557, 552, 160, 2.6], [full, 722, 600, 1.38]], 0.22);
+  return artPanel(P, c, "", shake, Math.floor(t * 30)) + flash;
+}
+
+// ---- scene F: the supplied artwork, Stark to Doom (43.01 - 50.56) ----
+const ART = { w: 1200, h: 1185, href: "../assets/art/ironman-doom-split.webp" };
+function sceneF(t) {
+  const END = 50.557; t -= T.F - 43.01;      // the moves below were timed for a finale at 43.01 s
+  const lt = t - 43.01;
+  // camera over the artwork: [centre x, centre y, scale]
+  const cover = H / ART.h;                 // 1.62: fills the height
+  const k1 = eio(prog(t, 43.01, 46.795)), k2 = eio(prog(t, 46.6, 47.5)), k3 = eio(prog(t, 48.699, 49.6));
+  let cx = lerp(330, 870, k1), cy = 592, sc = cover * lerp(1.0, 1.04, k1);
+  cx = lerp(cx, 655, k2); cy = lerp(cy, 360, k2); sc = lerp(sc, cover * 1.9, k2) * (1 + 0.06 * prog(t, 47.5, 48.699));
+  // end: the whole artwork as one panel above the title
+  const fit = 1000 / ART.w, py = 230 + (ART.h * fit) / 2;
+  cx = lerp(cx, ART.w / 2, k3); cy = lerp(cy, ART.h / 2, k3); sc = lerp(sc, fit, k3);
+  const ox = lerp(540, 540, k3), oy = lerp(960, py, k3);
+  const flashDivider = Math.max(0, 1 - Math.abs(t - 45.0) / 0.25);
+  const out = prog(t, 50.05, END);
+  const title = eo(prog(t, 49.2, 49.75));
+  return `<rect width="${W}" height="${H}" fill="${k3 > 0 ? C.paper : "#000"}"/>
+    <g transform="translate(${ox},${oy}) scale(${sc}) translate(${-cx},${-cy})">
+      <image href="${ART.href}" width="${ART.w}" height="${ART.h}"/>
+      ${k3 > 0 ? `<rect width="${ART.w}" height="${ART.h}" fill="none" stroke="${C.ink}" stroke-width="${14 / sc}"/>` : ""}
+      <rect x="590" y="0" width="22" height="${ART.h}" fill="#FFF6D8" opacity="${flashDivider * 0.9}"/>
+    </g>
+    ${lt < 0.08 ? `<rect width="${W}" height="${H}" fill="#fff" opacity=".9"/>` : ""}
+    ${box(70, 250, "THE MAN…", 43.31, t, { until: 45.6, fs: 58 })}
+    ${box(1010, 250, "…AND THE MASK.", 45.75, t, { until: 46.7, fs: 58, align: "right", rot: 1.5 })}
+    ${title > 0 ? `<g transform="translate(540,1365) scale(${0.6 + 0.4 * back(clamp(title))})" opacity="${clamp(title * 2)}">
+      <text text-anchor="middle" class="sfx" font-size="250" x="10" y="12" fill="${C.ink}" stroke="${C.ink}" stroke-width="36" stroke-linejoin="round">DOOM</text>
+      <text text-anchor="middle" class="sfx" font-size="250" fill="${C.green}" stroke="${C.ink}" stroke-width="24" stroke-linejoin="round" paint-order="stroke">DOOM</text></g>
+      <text x="540" y="1470" text-anchor="middle" font-size="34" fill="${C.ink}" letter-spacing="3" opacity="${clamp(title * 2)}">♪ MF DOOM — LAVENDER BUDS · FAN EDIT</text>` : ""}
+    ${out > 0 ? `<rect width="${W}" height="${H}" fill="#000" opacity="${out}"/>` : ""}`;
+}
+
+function panel(inner) {
+  const cid = id("pg");
+  return `<rect width="${W}" height="${H}" fill="${C.paper}"/>
+    <clipPath id="${cid}"><rect x="34" y="150" width="1012" height="1640"/></clipPath>
+    <g clip-path="url(#${cid})">${inner}</g><rect x="34" y="150" width="1012" height="1640" fill="none" ${ink(14)}/>`;
+}
+
+// ---- entry points ----
+const stage = document.getElementById("stage");
+function render(t) {
+  uid = 0;
+  // drawn scenes are animated "on twos" (15 drawings a second) with a boiling ink line;
+  // the supplied artwork moves smoothly and is left untouched
+  const art = (t >= T.E[1] && t < T.E[2]) || t >= T.G;
+  if (!art) t = Math.floor(t * 15 + 1e-6) / 15;
+  let s;
+  if (t < T.B) s = panel(sceneA(t));
+  else if (t < T.D) s = panel(sceneB(t));
+  else if (t < T.E[0]) s = sceneD(t);
+  else if (t < T.G) s = sceneE(t);
+  else if (t < T.F) s = sceneG(t);
+  else s = sceneF(t);
+  if (t >= T.D && t < T.D + 0.07) s += `<rect width="${W}" height="${H}" fill="#fff"/>`;
+  const seed = 1 + (Math.floor(t * 8) % 3);
+  stage.innerHTML = DEFS.replace("SEED", seed) + (art ? s : `<g filter="url(#rough)">${s}</g>`);
+}
+window.seek = (t) => { render(t); return new Promise((r) => requestAnimationFrame(() => r(true))); };
+window.ready = async () => {
+  const r = rng(99); let sp = "";
+  for (let i = 0; i < 260; i++) sp += `<circle cx="${r() * W}" cy="${r() * H}" r="${0.8 + r() * 2.6}" fill="#3a2c20" opacity="${0.15 + r() * 0.35}"/>`;
+  document.getElementById("specks").innerHTML = sp;
+  for (const a of [ART, PANELS.tower, PANELS.reach]) { const img = new Image(); img.src = a.href; await img.decode(); }
+  await document.fonts.ready;
+  render(0);
+  return true;
+};
+if (!navigator.webdriver && location.hash !== "#capture") {
+  // open in a browser to preview: plays from #t=seconds, with the track if it loads
+  ready().then(() => {
+    const start = Number((location.hash.match(/t=([\d.]+)/) || [])[1] || 0);
+    const audio = new Audio("../assets/audio/lavender-buds.mp3"); audio.currentTime = start;
+    const t0 = performance.now(); audio.play().catch(() => {});
+    const loop = () => { const t = start + (performance.now() - t0) / 1000; if (t < T.END) { render(t); requestAnimationFrame(loop); } };
+    loop();
+  });
+}
+</script>
+</body></html>

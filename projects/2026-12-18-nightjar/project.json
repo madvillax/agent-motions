@@ -1,0 +1,24 @@
+{
+  "engine": "baku",
+  "master": "long",
+  "deliverables": [
+    "long"
+  ],
+  "duration": 108,
+  "workflow": "animated-story",
+  "captions": {
+    "style": "karaoke",
+    "burn": true
+  },
+  "template": "animated-stories",
+  "src": "src",
+  "audio": {
+    "music": null,
+    "vo": null,
+    "lufs": -14
+  },
+  "title": "Silas Vane is Nightjar",
+  "slug": "nightjar",
+  "style": "cartoon",
+  "style_no": 1
+}

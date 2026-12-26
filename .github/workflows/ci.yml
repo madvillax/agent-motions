@@ -16,6 +16,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core libfribidi0
       - name: Repo consistency (marketplace, plugins, skills, mirrors, templates, projects)
         run: node scripts/validate.ts --repo
+      - name: Tests (QC, timing, animatic, export, paid adapters against a fake API)
+        run: node --test "tests/*.test.ts"
       - name: Shell syntax
         run: for f in tools/*.sh; do bash -n "$f"; done
       - name: Script and copy checker
@@ -40,10 +42,7 @@ jobs:
           grep -q devanagari /tmp/hi.log && test -s /tmp/hi.cap.mp4
       - name: Project scaffold smoke test
         run: |
-          for t in $(ls templates); do node scripts/create-project.ts "ci-$t" --template "$t" --duration 17; done
+          for t in $(ls templates); do node scripts/create-project.ts "ci-$t" --template "$t" --brand northwind --duration 17; done
+          for e in threejs manim baku; do node scripts/create-project.ts "ci-$e" --engine "$e"; done
           for p in projects/*-ci-*; do node scripts/validate.ts "$p"; done
-      - name: Export preset smoke test
-        run: |
-          ffmpeg -v error -f lavfi -i testsrc2=s=1920x1080:r=30:d=2 -f lavfi -i sine=d=2 -shortest -c:v libx264 -c:a aac /tmp/m.mp4
-          bash tools/export.sh short /tmp/m.mp4 /tmp/s.mp4
-          ffprobe -v error -show_entries stream=width,height -of csv=p=0 /tmp/s.mp4 | grep -q 1080,1920
+          node scripts/status.ts

@@ -1,5 +1,6 @@
 // Run the storyboard's generate jobs through provider adapters.
-//   node scripts/generate-assets.ts <project> [--scene hook] [--force] [--dry-run]
+//   node scripts/generate-assets.ts <project> [--scene hook] [--force] [--dry-run] [--paid]
+// Adapters that call a paid API only run with --paid, so nothing is spent by accident.
 // Every output is recorded in generated-assets/manifest.json (provider, model, prompt, seed, license).
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -16,7 +17,7 @@ if (import.meta.main) {
   const providers = await loadProviders();
   const mPath = join(dir, "generated-assets/manifest.json");
   const manifest: ManifestEntry[] = existsSync(mPath) ? readJson(mPath) : [];
-  let made = 0, skipped = 0, todo = 0, failed = 0;
+  let made = 0, skipped = 0, todo = 0, failed = 0, held = 0;
 
   for (const scene of sb.scenes) {
     if (a.scene && a.scene !== scene.id) continue;
@@ -26,6 +27,7 @@ if (import.meta.main) {
       const label = `[${scene.id}] ${job.kind} ${job.provider} -> ${job.out}`;
       if (!p) { console.error(`✗ ${label}: provider not installed`); failed++; continue; }
       if (existsSync(out) && !a.force && job.provider !== "manual") { skipped++; continue; }
+      if (!p.local && !a.paid && !a["dry-run"]) { console.log(`$ ${label}: calls a paid API; add --paid to run it`); held++; continue; }
       const missing = missingEnv(p);
       if (missing.length) { console.error(`✗ ${label}: set ${missing.join(", ")} in .env`); failed++; continue; }
       if (a["dry-run"]) { console.log(`· ${label}${job.prompt ? `\n    ${job.prompt}` : ""}`); continue; }
@@ -48,6 +50,6 @@ if (import.meta.main) {
     mkdirSync(dirname(mPath), { recursive: true });
     writeFileSync(mPath, JSON.stringify(manifest, null, 2) + "\n");
   }
-  console.log(`\n${made} made, ${skipped} already there, ${todo} manual to-do, ${failed} failed`);
+  console.log(`\n${made} made, ${skipped} already there, ${todo} manual to-do, ${held} waiting for --paid, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 }

@@ -37,7 +37,7 @@ The storyboard is the contract between the idea and the build. Every scene says 
     {
       "id": "product-hero",
       "start": 3, "duration": 4,
-      "engine": "blender",
+      "engine": "baku",
       "description": "Phone on a turntable, rim light, app UI on screen.",
       "camera": "orbit 40° left to right, 35 mm",
       "assets": ["assets/brand/ui-home.png"],

@@ -2,10 +2,10 @@
 
 WebGL scenes rendered through HyperFrames: the page exposes one `seek(t)` function, so every frame is a pure function of time.
 
-**Skills:** `threejs:threejs-fundamentals` first, then the specific ones (`threejs-animation`, `threejs-materials`, `threejs-lighting`, `threejs-shaders`, `threejs-postprocessing`, `threejs-loaders`, `threejs-react-three-fiber`, `threejs-performance`); `motion-studio:3d-animation`, `motion-studio:cinematography`.
+**Skills:** `threejs:threejs-fundamentals` first, then the specific ones (`threejs-animation`, `threejs-materials`, `threejs-lighting`, `threejs-shaders`, `threejs-postprocessing`, `threejs-loaders`); `motion-studio:3d-animation`, `motion-studio:cinematography`.
 
 ```bash
-cp -R engines/threejs/starter/. projects/<project>/src/
+# create-project.ts --engine threejs copies the starter into src/
 node scripts/preview.ts projects/<project>     # HyperFrames preview of src/index.html
 node scripts/render.ts projects/<project>
 ```

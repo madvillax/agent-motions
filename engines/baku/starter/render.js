@@ -1,7 +1,7 @@
 // Headless frame render for scripts/render.ts (called by render.sh, not by hand).
 // params: { blend, width, height, fps, samples }. root (--root) is the frames folder.
 // Renders only frames whose frame_####.png is missing, so a stopped render resumes where it stopped.
-// The JS twin of engines/blender/starter/render.py; render.sh encodes the master with ffmpeg.
+// render.sh encodes the master with ffmpeg.
 await ba.session.open({ path: params.blend });
 const scene = C.scene;
 const r = scene.render;

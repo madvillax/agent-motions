@@ -52,6 +52,8 @@ uv run scripts/burn.py video.mp4 words.pages.json --style pop --font assets/bran
 
 Default position: 68% down for vertical video (inside the 9:16 safe zone), 86% for wide. Move with `--y 0.75`. Use the brand font and brand highlight colour.
 
+In an HTML composition, `scripts/caption-track.js` plays the same pages live, in the same four styles.
+
 ## Hindi and other languages
 
 ```bash

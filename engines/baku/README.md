@@ -1,6 +1,6 @@
 # Baku engine
 
-Photoreal 3D through [Baku](https://github.com/anomalyco/baku): Blender 5.3 kept running without a window, one copy per named session, driven by the `ba` CLI or its MCP server. Unlike the [blender](../blender/) engine, it needs no Blender app open and no add-on, and every render returns preview images the agent can look at. This makes it the first choice for 3D an agent builds alone.
+Photoreal 3D through [Baku](https://github.com/anomalyco/baku): Blender 5.3 kept running without a window, one copy per named session, driven by the `ba` CLI or its MCP server. It needs no Blender app open and no add-on, and every render returns preview images the agent can look at. This is the 3D engine of this repo.
 
 **Skills:** `baku` (installed with ba: the loop, scripting, renders), `motion-studio:3d-animation`, `motion-studio:cinematography`. The shot recipes in `blender-3d:finn-x-blender-mcp` still apply: translate their Python to Baku's JavaScript (`ba guide`, section "bpy to JS").
 
@@ -14,7 +14,7 @@ Photoreal 3D through [Baku](https://github.com/anomalyco/baku): Blender 5.3 kept
 ## Per project
 
 ```bash
-cp -R engines/baku/starter/. projects/<project>/src/
+# create-project.ts --engine baku has already copied the starter into src/
 cd projects/<project>/src
 ba --session <project> script.run --path "$PWD/setup_scene.js" --root "$PWD" \
    --params "{\"save\":\"$PWD/scene.blend\",\"width\":1920,\"height\":1080,\"fps\":30}"
@@ -28,7 +28,7 @@ Pass absolute paths to `ba`. `src/scene.blend` is the source of truth: open it o
 
 | File | Does |
 |---|---|
-| `setup_scene.js` | Clean studio scene: Cycles, AgX, camera 50 mm f/2.8, key/fill/rim area lights, shadow-catcher floor, dark world, 5 s. The JS twin of `engines/blender/starter/setup_scene.py`. |
+| `setup_scene.js` | Clean studio scene: Cycles, AgX, camera 50 mm f/2.8, key/fill/rim area lights, shadow-catcher floor, dark world, 5 s. |
 | `preview.js` | `preview.ts` runs it in a `<project>-preview` session: 12 frames sampled across the shot, rendered with the scene's engine at 16 samples (a few seconds). |
 | `render.js` + `render.sh` | `render.ts` runs `render.sh <master.mp4> <w> <h> <fps> <samples>`. In a `<project>-render` session it opens the saved `scene.blend`, sets resolution, fps, AgX and motion blur, renders only the frames missing from `output/<slug>/master_frames/` (a stopped render resumes), shuts the session down, and encodes the master with ffmpeg at CRF 16. |
 

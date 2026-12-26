@@ -14,7 +14,7 @@ description: Plan and build 2D animated videos - explainers, animated stories, d
 | Kinetic type, icon animation, infographic, UI | HyperFrames | `hyperframes:hyperframes` + registry |
 | Math, physics, diagrams, equations | Manim | `engines/manim/README.md` |
 | 2D characters inside 3D sets (Ricks Clips) | Remotion + R3F | `blender-3d:ricks-clips-studio` |
-| Generated 2D footage (anime, cartoon look) | video model | `providers/video-generation` + `cinematography` prompting |
+| Generated 2D footage (anime, cartoon look) | video model | `providers/fal.ts` + `cinematography` prompting |
 
 ## Workflow
 

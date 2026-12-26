@@ -95,4 +95,4 @@ A podcast or audio script uses the same table; leave the Visual and On screen ce
 
 **Hindi and other languages.** Write the VO in the script you want spoken and captioned (Devanagari for Hindi). Add `lang: hi` to the frontmatter; `--speak` then uses the Hindi system voice (it switches to it on its own when the VO is in Devanagari). The word budget still applies: Hindi words are short, so time a draft with `--speak` and pass `--rate` if your voice reads faster. Reading level and the filler and hype lists are English-only. Save the VO text as `vo.txt` for `transcribe.py --script`.
 
-Hand off to `storyboarding` next. Posts, threads, newsletters, ad copy and YouTube titles: `content-writing`. For VO generation and timing to voice, see `providers/voice-generation` and the `captions` skill (`--script` keeps spellings exact).
+Hand off to `storyboarding` next. Posts, threads, newsletters, ad copy and YouTube titles: `content-writing`. For VO generation and timing to voice, see `providers/README.md` and the `captions` skill (`--script` keeps spellings exact).

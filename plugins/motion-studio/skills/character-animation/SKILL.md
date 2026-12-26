@@ -16,7 +16,7 @@ description: Characters for animated stories, explainers and ads - design for co
 | Route | How to keep the same character |
 |---|---|
 | Code/vector (anidoodle, HyperFrames, Remotion) | one component/rig reused; never redraw per scene |
-| 3D (Blender, Three.js) | one rigged model; library in `assets/characters/` |
+| 3D (Blender, Three.js) | one rigged model; reuse it across projects from its `.blend` or `.glb` |
 | Ricks Clips studio | `blender-3d:ricks-clips-studio` library/characters (20 ready characters) |
 | Generated images/video | a reference image set (sheet + 3 angles) passed to every generation; same seed and prompt prefix; check each output against the sheet and regenerate drift |
 

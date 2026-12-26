@@ -2,7 +2,7 @@
 //   ba --session <project> script.run --path "$PWD/setup_scene.js" --root "$PWD" \
 //      --params '{"save":"/abs/projects/<project>/src/scene.blend","width":1920,"height":1080,"fps":30}'
 // Camera 50 mm, three-point area lights, shadow-catcher floor, dark world, Cycles, AgX, 5 s.
-// The JS twin of engines/blender/starter/setup_scene.py. Run it once; afterwards edit the live session.
+// Run it once; afterwards edit the live session.
 const W = params.width ?? 1920, H = params.height ?? 1080, FPS = params.fps ?? 30;
 const rad = (d) => (d * Math.PI) / 180;
 

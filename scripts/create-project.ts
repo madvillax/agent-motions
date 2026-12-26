@@ -1,12 +1,17 @@
 // Create a video project from a template.
 //   node scripts/create-project.ts <name> --template product-launch [--style minimal-tech|74] [--engine hyperframes]
 //        --style takes a house look by name, or any style from styles/CATALOG.md by number or name
-//        [--master short] [--deliverables short,square] [--duration 30] [--title "Northwind launch"]
+//        [--brand northwind] [--master short] [--deliverables short,square] [--duration 30] [--title "Northwind launch"]
+// A new project renders straight away: HyperFrames projects start as an animatic of the storyboard,
+// other engines with a copy of engines/<engine>/starter. It then prints the stage plan.
+import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ENGINES, FORMATS, ROOT, args, listStyles, listTemplates, readJson, slugify, today } from "./lib/project.ts";
+import { ENGINES, FORMATS, ROOT, args, listBrands, listStyles, listTemplates, readJson, slugify, today } from "./lib/project.ts";
 import type { Engine, FormatName, Project, Storyboard } from "./lib/project.ts";
 import { findStyle, loadCatalog } from "./lib/style-catalog.ts";
+import { planText } from "./lib/stages.ts";
+import { writeAnimatic } from "./animatic.ts";
 
 /** Turn --style (a house look, a catalog number or a style name) into project fields and a label for the brief. */
 function resolveStyle(raw: string): { style?: string; style_no?: number; engine?: Engine; label: string } {
@@ -26,13 +31,19 @@ function resolveStyle(raw: string): { style?: string; style_no?: number; engine?
   return { style_no: s.n, ...(s.source === "anidoodle" ? { engine: "anidoodle" as Engine } : {}), label };
 }
 
+export function fillTemplate(text: string, p: Project, style: string): string {
+  return text.replaceAll("{{title}}", p.title).replaceAll("{{date}}", today()).replaceAll("{{duration}}", String(p.duration))
+    .replaceAll("{{style}}", style).replaceAll("{{engine}}", p.engine);
+}
+
 export function createProject(name: string, opts: Record<string, string | boolean | string[]>): string {
   const template = String(opts.template ?? "youtube-shorts");
   if (!listTemplates().includes(template)) throw new Error(`unknown template "${template}". Have: ${listTemplates().join(", ")}`);
   const tdir = join(ROOT, "templates", template);
   const { $comment: _c, ...base } = readJson<Omit<Project, "title" | "slug"> & { $comment?: string }>(join(tdir, "template.json"));
 
-  const slug = slugify(name);
+  // a name with no Latin letters or digits still needs a folder of its own
+  const slug = slugify(name) || `video-${createHash("sha256").update(name).digest("hex").slice(0, 6)}`;
   const dir = join(ROOT, "projects", `${today()}-${slug}`);
   if (existsSync(dir)) throw new Error(`exists: ${dir}`);
 
@@ -49,10 +60,13 @@ export function createProject(name: string, opts: Record<string, string | boolea
     ...(opts.engine ? { engine: String(opts.engine) as Engine } : {}),
     ...(opts.master ? { master: String(opts.master) as FormatName } : {}),
     ...(opts.deliverables ? { deliverables: String(opts.deliverables).split(",") as FormatName[] } : {}),
+    ...(opts.brand ? { brand: String(opts.brand) } : {}),
     ...(opts.duration ? { duration: Number(opts.duration) } : {}),
   };
   if (!ENGINES.includes(project.engine)) throw new Error(`engine must be one of ${ENGINES.join(", ")}`);
   if (!(project.master in FORMATS)) throw new Error(`master must be one of ${Object.keys(FORMATS).join(", ")}`);
+  if (!(project.duration > 0)) throw new Error("duration must be a number of seconds");
+  if (project.brand && !listBrands().includes(project.brand)) throw new Error(`brand must be one of ${listBrands().join(", ")} (add brands/<name>/brand.json)`);
   if (project.style && !listStyles().includes(project.style)) throw new Error(`style must be one of ${listStyles().join(", ")}`);
 
   mkdirSync(dir, { recursive: true });
@@ -60,13 +74,7 @@ export function createProject(name: string, opts: Record<string, string | boolea
     if (f === "template.json") continue;
     const src = join(tdir, f);
     if (f.endsWith(".md") || f.endsWith(".json")) {
-      const text = readFileSync(src, "utf8")
-        .replaceAll("{{title}}", project.title)
-        .replaceAll("{{date}}", today())
-        .replaceAll("{{duration}}", String(project.duration))
-        .replaceAll("{{style}}", picked?.label ?? project.style ?? "")
-        .replaceAll("{{engine}}", project.engine);
-      writeFileSync(join(dir, f), text);
+      writeFileSync(join(dir, f), fillTemplate(readFileSync(src, "utf8"), project, picked?.label ?? project.style ?? ""));
     } else cpSync(src, join(dir, f), { recursive: true });
   }
   for (const d of ["scenes", "generated-assets", "assets/brand", "assets/audio", "assets/footage", "stills", project.src ?? "src"]) {
@@ -87,6 +95,9 @@ export function createProject(name: string, opts: Record<string, string | boolea
     writeFileSync(sbPath, JSON.stringify(sb, null, 2) + "\n");
   }
   writeFileSync(join(dir, "project.json"), JSON.stringify(project, null, 2) + "\n");
+  const starter = join(ROOT, "engines", project.engine, "starter");
+  if (project.engine === "hyperframes") writeAnimatic(dir);
+  else if (existsSync(starter)) cpSync(starter, join(dir, project.src ?? "src"), { recursive: true });
   return dir;
 }
 
@@ -94,16 +105,18 @@ if (import.meta.main) {
   const a = args();
   const name = a._[0];
   if (!name || a.help) {
-    console.log(`usage: node scripts/create-project.ts <name> --template <t> [--style s] [--engine e] [--master f] [--deliverables a,b] [--duration n]
+    console.log(`usage: node scripts/create-project.ts <name> --template <t> [--style s] [--brand b] [--engine e] [--master f] [--deliverables a,b] [--duration n]
 templates: ${listTemplates().join(", ")}
 styles:    ${listStyles().join(", ")}, or any number from styles/CATALOG.md (node scripts/style.ts --list)
+brands:    ${listBrands().join(", ")}
 engines:   ${ENGINES.join(", ")}
 formats:   ${Object.keys(FORMATS).join(", ")}`);
     process.exit(name ? 0 : 1);
   }
   try {
     const dir = createProject(name, a);
-    console.log(dir);
+    const rel = dir.replace(ROOT + "/", "");
+    console.log(`${rel}\n\n${planText(readJson<Project>(join(dir, "project.json")).workflow, rel)}`);
   } catch (e) {
     console.error(String((e as Error).message));
     process.exit(1);

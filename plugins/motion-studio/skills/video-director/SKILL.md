@@ -9,15 +9,17 @@ You direct; the engine skills build. Turn a brief into the right workflow, engin
 
 ## 1. Start the project
 
-| The request is... | Workflow (creates the project + prints the stage plan) |
-|---|---|
-| a short / reel / TikTok | `node workflows/shorts.ts <name>` |
-| a YouTube video, explainer, tutorial, documentary | `node workflows/longform.ts <name>` |
-| a startup / product launch film | `node workflows/product-launch.ts <name>` |
-| an animated story with characters | `node workflows/animated-story.ts <name>` |
-| ads / marketing creative / hook tests | `node workflows/marketing.ts <name>` |
+In an existing project, or when the user says "continue", run `node scripts/status.ts` first: it reads every project's files and says what comes next. For a new one:
 
-Override defaults with `--title`, `--style`, `--engine`, `--duration`, `--master`, `--deliverables`. Other templates (`saas-demo`, `educational`, `documentary`, `cinematic-ads`, ...) via `node scripts/create-project.ts <name> --template <t>`. Projects live in `projects/<date>-<slug>/`.
+| The request is... | `node scripts/create-project.ts <name> --template <t>` |
+|---|---|
+| a short / reel / TikTok | `youtube-shorts` |
+| a YouTube explainer, tutorial, documentary | `youtube-longform`, `educational`, `documentary` |
+| a startup / product launch film, a SaaS demo | `product-launch`, `saas-demo` |
+| an animated story with characters | `animated-stories` |
+| ads / marketing creative / hook tests | `cinematic-ads` |
+
+It creates `projects/<date>-<slug>/`, prints the stage plan, and the project renders at once: HyperFrames projects as an animatic of the storyboard, other engines from their starter. Override defaults with `--title`, `--style`, `--brand`, `--engine`, `--duration`, `--master`, `--deliverables`. A brand is `brands/<name>/brand.json` (colours, fonts, voice).
 
 Settle before building, ask once for what is truly missing (brand assets, exact copy, product URL), decide the rest and log it in `brief.md`:
 
@@ -47,15 +49,14 @@ Every animation style has a permanent number (1-157) in `styles/catalog.json`, l
 | Hand-drawn / illustrated 2D (32 styles), scored loops, multi-aspect launch | anidoodle | `anidoodle:anidoodle`, `motion-studio:2d-animation` |
 | Flat-vector explainer (Kurzgesagt / Infographics / maps) | code | `blender-3d:finn-x-blender-mcp` (W01-W03, W09) |
 | Maths, physics, diagrams | Manim | `engines/manim/README.md`, `motion-studio:2d-animation` |
-| Photoreal 3D product, logo, maps, data, x-ray, UI widgets | Baku (headless Blender) or Blender MCP | `baku` + `engines/baku` (if `ba` is installed), else `blender-3d:blender-mcp`; `blender-3d:finn-x-blender-mcp` for shot recipes; `motion-studio:3d-animation` |
-| Stylised 3D, particles, shaders, abstract loops (no Blender) | Three.js | `threejs:threejs-fundamentals` + specific `threejs:*`, `engines/threejs` |
+| Photoreal 3D product, logo, maps, data, x-ray, UI widgets | Baku (headless Blender) | `baku` + `engines/baku/README.md`; `blender-3d:finn-x-blender-mcp` for shot recipes; `motion-studio:3d-animation` |
+| Stylised 3D, particles, shaders, abstract loops (no Baku) | Three.js | `threejs:threejs-fundamentals` + specific `threejs:*`, `engines/threejs` |
 | 2.5D / 3D story shorts, Roblox / Minecraft looks | Remotion + R3F | `blender-3d:ricks-clips-studio` |
 | React / data-driven batch renders | Remotion | `remotion:remotion-best-practices` |
 | Stickman or whiteboard animation: faceless explainers, stories, Shorts (20 styles, voiced and captioned) | stickman Code Engine (FFmpeg) or a video model | `stickman:directing-stickman-videos` (enable the `stickman` plugin first; ~950 MB) |
 | A short film in a named code-made style (99 styles: oil paint, watercolour, ukiyo-e, newsreel, satellite briefing, exploded teardown, LiDAR survey, neon tubes, ...) or an explainer from real material (satellite imagery, laser scans, CAD, archive footage) | Lemo-Opuscar library (code, headless browser, FFmpeg) | `lemo-opuscar:lemo-opuscar` (enable the `lemo-opuscar@lemolab` plugin first) |
 | Recurring characters | any | `motion-studio:character-animation` |
 | Generated footage, images, voices, music | providers | `providers/README.md`, `motion-studio:cinematography` (prompting) |
-| Faceless narrated explainer / documentary / kids song | Higgsfield | `genai-video:higgsfield-faceless-video` |
 | App UGC short (hook-first) | HyperFrames | `blender-3d:finn-x-blender-mcp` → `references/ugc-hooks.md` |
 | Remake a reference video or style | HyperFrames | `hyperframes:reverse-any-video`, `hyperframes:style-sampling` |
 | Design in Figma | HyperFrames | `hyperframes:figma` |
@@ -63,7 +64,7 @@ Every animation style has a permanent number (1-157) in `styles/catalog.json`, l
 | Words only: a script, podcast or VO with no video yet | none | `motion-studio:script-writing` (+ `motion-studio:research` for facts) |
 | Words only: posts, threads, newsletters, ad copy, YouTube titles | none | `motion-studio:content-writing` |
 
-Mix engines freely: render Baku/Blender/Three.js/Manim scenes to clips in `scenes/`, then compose titles, captions and music in HyperFrames. For 3D, check `tools/doctor.sh`: use Baku if `ba` is installed; else Blender MCP if the add-on is connected; else take the Three.js route and say so.
+Mix engines freely: render Baku/Three.js/Manim scenes to clips in `scenes/`, then compose titles, captions and music in HyperFrames. For 3D, check `tools/doctor.sh`: use Baku if `ba` is installed, else take the Three.js route and say so.
 
 ## 3. Stages
 
@@ -72,12 +73,13 @@ Mix engines freely: render Baku/Blender/Three.js/Manim scenes to clips in `scene
 | Brief | this one + `motion-studio:product-marketing` when it sells | `brief.md` | |
 | Research (facts, longform, documentary) | `motion-studio:research` | `research.md` | |
 | Script | `motion-studio:script-writing` | `script.md` | `node scripts/check-script.ts <p>` |
-| Storyboard | `motion-studio:storyboarding`, `motion-studio:cinematography` | `storyboard.json`, key frames | `node scripts/validate.ts <p>` |
-| Assets | providers, `hyperframes:media-use` | `generated-assets/`, `manifest.json` | `node scripts/generate-assets.ts <p>` |
+| Storyboard | `motion-studio:storyboarding`, `motion-studio:cinematography` | `storyboard.json`, animatic | `node scripts/validate.ts <p>`, `node scripts/animatic.ts <p>` |
+| Assets | providers, `hyperframes:media-use` | `generated-assets/`, `manifest.json` | `node scripts/generate-assets.ts <p>` (`--paid` for fal, ElevenLabs; ask first) |
+| Timing | one voice job per scene | scenes that fit the voice, `vo.wav` | `node scripts/sync-timing.ts <p> --apply` |
 | Music & sound | `music:music` | track, beat grid, SFX, licenses | `beats.py`, `fit.py` |
 | Build | the engine skills above, `motion-studio:motion-design` | `src/` | `node scripts/preview.ts <p>` |
 | Captions | `captions:captions` | `words.json`, `words.pages.json` | `transcribe.py`, `captions.py` |
-| Render & deliver | `motion-studio:quality-control` | `output/<slug>/*.mp4` | `node scripts/render.ts <p>` |
+| Render & deliver | `motion-studio:quality-control` | `output/<slug>/*.mp4`, `qc.json`, contact sheets | `node scripts/render.ts <p>` (runs `qc.ts`) |
 | Copy (posts, ads, YouTube packaging) | `motion-studio:content-writing` | `copy/*.md` | `node scripts/check-script.ts <p>` |
 
 Always: show a reference frame before building, and render and look at test stills before the full render.

@@ -19,7 +19,7 @@ Every project keeps `assets/audio/LICENSES.md`:
 | Free libraries with their own license | Pixabay Music, Mixkit, YouTube Audio Library | allowed uses (ads? client work?), attribution needed? |
 | Creative Commons | Free Music Archive, ccMixter | the exact CC variant per track: BY is fine for commercial work, NC is not, ND forbids editing |
 | Subscription libraries | Artlist, Epidemic Sound, Musicbed, Uppbeat | the subscription must be active and cover the channel or client |
-| AI music generators | providers in `providers/music-generation` | commercial use is often plan-dependent; save the generation ID and plan |
+| AI music generators | providers in `providers/README.md` | commercial use is often plan-dependent; save the generation ID and plan |
 | Composed in code | anidoodle scores | yours; no third-party license |
 | Public domain recordings | Musopen and similar | both the composition and the recording must be public domain |
 

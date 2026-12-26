@@ -1,25 +1,24 @@
-// Discovers provider adapters: every providers/<folder>/<id>.ts with a default export.
-// Drop a new adapter file in and it is available to storyboard.json by its id.
-import { readdirSync, statSync } from "node:fs";
+// Discovers provider adapters: every providers/<id>.ts whose default export is a Provider.
+// Drop a new adapter file in and storyboard.json can use it by its id. Keys are read from .env.
+import { existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { Provider } from "./types.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
+// Real environment variables win over .env.
+const ENV_FILE = join(HERE, "..", ".env");
+if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
+
 export async function loadProviders(): Promise<Map<string, Provider>> {
   const found = new Map<string, Provider>();
-  for (const entry of readdirSync(HERE)) {
-    const dir = join(HERE, entry);
-    if (!statSync(dir).isDirectory()) continue;
-    for (const f of readdirSync(dir)) {
-      if (!f.endsWith(".ts") || f.startsWith("_")) continue;
-      const mod = (await import(pathToFileURL(join(dir, f)).href)) as { default?: Provider };
-      const p = mod.default;
-      if (!p?.id || typeof p.generate !== "function") continue;
-      if (found.has(p.id)) throw new Error(`duplicate provider id "${p.id}" (${join(entry, f)})`);
-      found.set(p.id, p);
-    }
+  for (const f of readdirSync(HERE)) {
+    if (!f.endsWith(".ts") || f === "registry.ts" || f === "types.ts") continue;
+    const p = ((await import(pathToFileURL(join(HERE, f)).href)) as { default?: Provider }).default;
+    if (!p?.id || typeof p.generate !== "function") continue;
+    if (found.has(p.id)) throw new Error(`duplicate provider id "${p.id}" (${f})`);
+    found.set(p.id, p);
   }
   return found;
 }

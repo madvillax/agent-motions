@@ -30,13 +30,13 @@ agent-motions is MIT licensed (see `LICENSE`). It bundles skills written by othe
 |---|---|---|
 {nl.join(rows)}
 
-Apache-2.0 components (anidoodle, HyperFrames skills) keep their LICENSE files, and anidoodle its NOTICE; keep them when you redistribute, and mark any files you change.
+Apache-2.0 components (HyperFrames skills) keep their LICENSE files; keep them when you redistribute, and mark any files you change.
 
 The **Finn × Blender MCP** kit (`blender-3d/finn-x-blender-mcp`, `blender-3d/ricks-clips-studio`) is the work of @finnardley and is included with the author's permission. It is not covered by this repository's MIT license; see the `NOTICE.md` in those folders.
 
 ## Installed from upstream, not bundled
 
-These plugins are listed in the marketplace but fetched from their own repositories at install time, because those repositories carry no license that allows redistribution:
+These plugins are listed in the marketplace but fetched from their own repositories at install time, because of their size or because their license does not allow redistribution:
 
 | Plugin | Repository | Why not bundled |
 |---|---|---|
@@ -44,7 +44,7 @@ These plugins are listed in the marketplace but fetched from their own repositor
 
 ## Tools used at runtime (not bundled)
 
-FFmpeg, Node.js, Python, uv, faster-whisper, Pillow, NumPy, Blender, Manim, HyperFrames CLI, Remotion CLI. Each is under its own license and installed by the user. Remotion requires a company license for some commercial uses; see `remotion:remotion-license`.
+FFmpeg, Node.js, Python, uv, faster-whisper, Pillow, NumPy, Kokoro-82M, Baku, Manim, HyperFrames CLI, Remotion CLI. Each is under its own license and installed by the user. Remotion requires a company license for some commercial uses; see `remotion:remotion-license`.
 """
 open(os.path.join(ROOT, "NOTICE.md"), "w").write(text)
 print(f"NOTICE.md: {len(rows)} bundled skills, {len(up)} upstream plugins")

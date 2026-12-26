@@ -5,7 +5,7 @@
   "deliverables": [
     "short"
   ],
-  "duration": 20,
+  "duration": 14.747,
   "workflow": "shorts",
   "captions": {
     "style": "pop",
@@ -15,9 +15,10 @@
   "src": "src",
   "audio": {
     "music": null,
-    "vo": null,
+    "vo": "generated-assets/vo.wav",
     "lufs": -14
   },
   "title": "Northwind Notes - launch short",
-  "slug": "example-video"
+  "slug": "example-video",
+  "brand": "northwind"
 }

@@ -4,11 +4,17 @@
 //         audio mix (project.audio.music / vo)      -> master.mixed.mp4      (music skill mix.py)
 //         captions (project.captions.burn)           -> master.captioned.mp4  (captions skill)
 //         tools/export.sh per deliverable            -> output/<slug>/<slug>.<format>.mp4
+//         qc.ts on every deliverable                 -> qc.json + a contact sheet each; exit 1 on errors
+// The project is validated first, so a broken storyboard fails before a long render.
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT, args, projectDir, readJson } from "./lib/project.ts";
-import type { Project } from "./lib/project.ts";
+import { loadProviders } from "../providers/registry.ts";
+import { isAnimatic } from "./animatic.ts";
+import { qcProject } from "./qc.ts";
+import { refreshVoice } from "./sync-timing.ts";
+import { FORMATS, ROOT, args, projectDir, readJson, validateProject } from "./lib/project.ts";
+import type { FormatName, Project, Storyboard } from "./lib/project.ts";
 import { renderCommand } from "./lib/engines.ts";
 
 function run(cmd: string, a: string[], cwd = ROOT): void {
@@ -26,6 +32,15 @@ if (import.meta.main) {
   let current = join(out, "master.mp4");
 
   try {
+    const problems = validateProject(dir, [...(await loadProviders()).keys()]);
+    if (problems.length) throw new Error(`fix the project first:\n  ${problems.join("\n  ")}`);
+    const only = (a.only ? String(a.only).split(",") : p.deliverables) as FormatName[];
+    for (const f of only) if (!(f in FORMATS)) throw new Error(`--only: "${f}" is not a format (${Object.keys(FORMATS).join(", ")})`);
+    if (p.engine === "hyperframes" && isAnimatic(dir, p.src)) console.log("! src/ is still the generated animatic, not a finished build");
+
+    refreshVoice(dir, p, readJson<Storyboard>(join(dir, "storyboard.json")).scenes);
+    for (const f of [p.audio?.music, p.audio?.vo]) if (f && !existsSync(join(dir, f))) throw new Error(`${f} is missing; make it before rendering (node scripts/generate-assets.ts ${a._[0]})`);
+
     if (!a["skip-engine"]) {
       const c = renderCommand(p, join(dir, p.src ?? "src"), current, String(a.quality ?? "looks"));
       if (c.note) console.log(c.note);
@@ -53,11 +68,13 @@ if (import.meta.main) {
       }
     }
 
-    const only = a.only ? String(a.only).split(",") : p.deliverables;
     for (const fmt of only) {
       const dest = join(out, `${p.slug}.${fmt}.mp4`);
-      run("bash", [join(ROOT, "tools/export.sh"), fmt, current, dest, a.reframe === "crop" ? "--crop" : "--fit"]);
+      run("bash", [join(ROOT, "tools/export.sh"), fmt, current, dest, a.reframe === "crop" ? "--crop" : "--fit", `--lufs=${p.audio?.lufs ?? -14}`]);
     }
+    console.log("");
+    const errors = qcProject(dir, only);
+    if (errors) throw new Error(`qc found ${errors} error(s); the files are in ${out}`);
     console.log(`\n✓ ${only.length} deliverable(s) in ${out}`);
   } catch (e) {
     console.error(`✗ ${(e as Error).message}`);

@@ -56,7 +56,7 @@ export function checkCatalog(cat = loadCatalog()): string[] {
   cat.styles.forEach((s, i) => {
     if (s.n !== i + 1) errs.push(`styles/catalog.json: entry ${i + 1} is numbered ${s.n}; numbers must run 1..N in order`);
     if (!cat.sources[s.source]) errs.push(`styles/catalog.json: #${s.n} has unknown source "${s.source}"`);
-    if (s.ref && !existsSync(join(ROOT, s.ref))) errs.push(`styles/catalog.json: #${s.n} ${s.name}: ${s.ref} does not exist`);
+    if (s.ref && s.source === "house" && !existsSync(join(ROOT, s.ref))) errs.push(`styles/catalog.json: #${s.n} ${s.name}: ${s.ref} does not exist`);
   });
   const seen = new Map<string, number>();
   for (const s of cat.styles) {
@@ -78,7 +78,7 @@ export function describe(s: StyleEntry, cat = loadCatalog()): string {
   if (s.about) lines.push(`  about:   ${s.about}`);
   if (src.plugin) lines.push(`  plugin:  ${src.plugin}`);
   lines.push(`  skill:   ${src.skill}`);
-  if (s.ref) lines.push(`  read:    ${s.ref}`);
+  if (s.ref) lines.push(`  read:    ${s.ref}${s.source === "house" ? "" : `   (inside the ${s.source} skill folder)`}`);
   lines.push(`  build:   ${src.build.replaceAll("<id>", s.id)}`);
   return lines.join("\n");
 }

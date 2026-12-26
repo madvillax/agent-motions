@@ -6,7 +6,7 @@ HTML rendered to video by seeking a paused timeline frame by frame. The default 
 
 ```bash
 cd projects/<project>
-npx hyperframes init src --non-interactive --resolution portrait   # or landscape
+# src/index.html starts as an animatic; replace it scene by scene (delete its first line first)
 npx hyperframes add <block>            # from the registry, inside src/
 node ../../scripts/preview.ts .         # = npx hyperframes preview
 npx hyperframes check --json            # layout/contrast/motion gate before rendering

@@ -1,14 +1,5 @@
 # Shared assets
 
-Assets reused across projects. Project-specific files live in `projects/<p>/assets/`.
+Files reused across projects: fonts, music, sound effects, textures, 3D models. Make a folder when you have something to put in it. A project's own files live in `projects/<project>/assets/`, brands in `brands/`.
 
-- [fonts](fonts/): Font files for brand and style kits.
-- [music](music/): Shared music beds you have the rights to reuse across projects.
-- [sound-effects](sound-effects/): Reusable SFX: whooshes, clicks, pops, impacts, risers.
-- [textures](textures/): Grain, paper, dust, scan lines, light leaks, HDRIs.
-- [3d-models](3d-models/): GLB/FBX/USDZ/.
-- [characters](characters/): One folder per recurring character: `sheet.
-- [illustrations](illustrations/): Reusable illustrations, icons and spot art.
-- [brand-kits](brand-kits/): One folder per brand: `brand.
-
-Licenses: `LICENSES.md`.
+Every file here needs a row in `LICENSES.md`: title, author, source, licence, date. Commit only what its licence lets you redistribute.

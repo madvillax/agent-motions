@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Open-source setup for making AI-generated content with coding agents: video and animation (2D, 3D, product, launch, marketing, shorts and longform), stills, voice, music and captions",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "pluginRoot": "./plugins"
   },
   "plugins": [
@@ -28,8 +28,8 @@
     {
       "name": "hyperframes",
       "source": "hyperframes",
-      "description": "HyperFrames (HTML rendered to video): launch films, explainers, kinetic type, captions, charts, ~450 registry blocks, media (voice, music, SFX), Figma import, reverse-engineering any video.",
-      "version": "0.1.0",
+      "description": "HyperFrames (HTML rendered to video): launch films, explainers, kinetic type, charts, ~450 registry blocks, media, Figma import, remakes of a reference video.",
+      "version": "0.2.0",
       "keywords": [
         "hyperframes",
         "html-video",
@@ -41,8 +41,12 @@
     },
     {
       "name": "anidoodle",
-      "source": "anidoodle",
-      "description": "Code-drawn 2D art and film in 32 styles with scores composed in code, narration, and multi-aspect product launch renders (anidoodle by Alex Greenshpun).",
+      "source": {
+        "source": "github",
+        "repo": "alexgreensh/anidoodle",
+        "sha": "4c782c89199ed27ab6394b9b1a744eb61e9fc159"
+      },
+      "description": "Code-drawn 2D art and film in 32 styles with scores composed in code (installed from alexgreensh/anidoodle, pinned).",
       "version": "0.1.0",
       "keywords": [
         "2d",
@@ -57,8 +61,8 @@
     {
       "name": "threejs",
       "source": "threejs",
-      "description": "Three.js skills for 3D motion: fundamentals, animation, geometry, materials, lighting, shaders, post-processing, loaders, R3F, performance.",
-      "version": "0.1.0",
+      "description": "Three.js skills for 3D motion: fundamentals, animation, geometry, materials, textures, lighting, shaders, post-processing, loaders.",
+      "version": "0.2.0",
       "keywords": [
         "3d",
         "threejs",
@@ -71,8 +75,8 @@
     {
       "name": "blender-3d",
       "source": "blender-3d",
-      "description": "3D in Blender over MCP: Finn x Blender shot library (product, logo, maps, data, x-ray, widgets), viral-format workflows, the Ricks Clips Remotion+R3F studio, and Blender MCP export know-how. Bundles the blender-mcp server.",
-      "version": "0.1.0",
+      "description": "3D shot library: Finn x Blender recipes (product, logo, maps, data, x-ray, widgets) and viral-format workflows, plus the Ricks Clips Remotion+R3F studio. Render the recipes with Baku.",
+      "version": "0.2.0",
       "keywords": [
         "3d",
         "blender",
@@ -93,21 +97,6 @@
         "product",
         "ui-motion",
         "startup"
-      ],
-      "category": "design",
-      "license": "MIT"
-    },
-    {
-      "name": "genai-video",
-      "source": "genai-video",
-      "description": "Generative-model video: Higgsfield faceless narrated videos (MiniMax H3 lives in the minimax-h3 plugin).",
-      "version": "0.1.0",
-      "keywords": [
-        "generative",
-        "text-to-video",
-        "faceless",
-        "higgsfield",
-        "minimax"
       ],
       "category": "design",
       "license": "MIT"

@@ -7,27 +7,20 @@ description: QA a video before delivery - frame checks, text and safe zones, mot
 
 Run this on every render before the user sees it. Fix, re-render, re-check. Report what you checked.
 
-## 1. Technical specs
+## 1. Measure
+
+`render.ts` runs this on every deliverable. Run it alone after any other export:
 
 ```bash
-ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,pix_fmt -show_entries format=duration -of compact final.mp4
-ffmpeg -i final.mp4 -af ebur128=peak=true -f null - 2>&1 | tail -12        # integrated LUFS + true peak
+node scripts/qc.ts <project>
+node scripts/qc.ts path/to/video.mp4 --format short --duration 30 --lufs -14
 ```
 
-| Check | Pass |
-|---|---|
-| Resolution / aspect | exactly the preset (`tools/export.sh`) |
-| Frame rate | constant, as planned (30 or 24) |
-| Pixel format | yuv420p (plays everywhere) |
-| Duration | within ±0.1 s of the plan |
-| Loudness | -14 LUFS ±1, true peak ≤ -1 dBTP |
-| Faststart | `moov` before `mdat` (export.sh does this) |
+It checks size, frame rate, pixel format, length, fast start, loudness (target ±1 LUFS), true peak, missing or silent sound, black frames and stretches where nothing moves for 3 s. Errors stop the hand-over. Weigh each warning, and say why if you keep it.
 
 ## 2. Look at frames
 
-```bash
-for t in 0 0.25 0.5 0.75 0.98; do ffmpeg -v error -y -ss $(echo "$t * $(ffprobe -v error -show_entries format=duration -of csv=p=0 final.mp4)" | bc) -i final.mp4 -frames:v 1 qc_$t.png; done
-```
+Open the `.sheet.jpg` contact sheet written next to each video, then any frame that looks off at full size (`ffmpeg -ss <t> -i final.mp4 -frames:v 1 frame.png`). For HyperFrames projects also run `npx hyperframes check` in `src/`: it finds overlapping, cut-off and low-contrast text.
 
 Open each frame and check:
 - First frame is not black or empty (it is the thumbnail on many platforms).

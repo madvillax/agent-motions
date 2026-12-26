@@ -84,7 +84,7 @@
    "id": "balloon",
    "name": "Crayon",
    "about": "wax crayon on toothed paper: back-and-forth scribble fills that skip the valleys, a darker crayon on the shade side, a white one burnishing the highlight, a fat contour gone over twice",
-   "ref": "plugins/anidoodle/skills/anidoodle/engine/src/canvas-core/balloon.ts"
+   "ref": "engine/src/canvas-core/balloon.ts"
   },
   {
    "n": 8,
@@ -92,7 +92,7 @@
    "id": "blueprint",
    "name": "Cyanotype blueprint",
    "about": "ruling pen and spring-bow compass in white ink on Prussian-blue cyanotype stock",
-   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/blueprint.md"
+   "ref": "references/styles/blueprint.md"
   },
   {
    "n": 9,
@@ -100,7 +100,7 @@
    "id": "brokenColour",
    "name": "Broken colour",
    "about": "opaque oil dabs from a loaded flat hog brush on primed linen, unmixed colours side by side for the eye to mix",
-   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/brokenColour.md"
+   "ref": "references/styles/brokenColour.md"
   },
   {
    "n": 10,
@@ -108,7 +108,7 @@
    "id": "charcoalErasure",
    "name": "Charcoal, erased and redrawn",
    "about": "vine and compressed charcoal on heavy rag paper, stumped, lifted with a kneaded eraser, redrawn over its own residue",
-   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/charcoalErasure.md"
+   "ref": "references/styles/charcoalErasure.md"
   },
   {
    "n": 11,
@@ -116,7 +116,7 @@
    "id": "colouredPencil",
    "name": "Coloured pencil",
    "about": "wax coloured pencils hatched in one diagonal on toothy cream cartridge paper, hues layered, darks cross-hatched",
-   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/colouredPencil.md"
+   "ref": "references/styles/colouredPencil.md"
   },
   {
    "n": 12,
@@ -124,7 +124,7 @@
    "id": "dreamGlaze",
    "name": "Dream glaze",
    "about": "resin-thinned oil glazes laid with a very small soft brush on a smooth white ground: no visible stroke, every form turned pixel by pixel under one low sun, every edge hard",
-   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/dreamGlaze.md"
+   "ref": "references/styles/dreamGlaze.md"
   },
   {
    "n": 13,
@@ -132,7 +132,7 @@
    "id": "embroidery",
    "name": "Hand embroidery",
    "about": "stranded cotton floss stitched through natural plain-weave linen in a beech hoop",
-   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/embroidery.md"
+   "ref": "references/styles/embroidery.md"
   },
   {
    "n": 14,
@@ -140,7 +140,7 @@
    "id": "flatVector",
    "name": "Flat vector",
    "about": "pen-tool paths in a vector app, flat fills that land when a path closes, long-shadow shapes with a transparency ramp, a raster grain brush over the shade sides",
-   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/flatVector.md"
+   "ref": "references/styles/flatVector.md"
   },
   {
    "n": 15,
@@ -148,7 +148,7 @@
    "id": "folkTale",
    "name": "Folk-tale storybook",
    "about": "gouache and watercolour over an HB pencil drawing on cream cartridge: opaque, dry-brushed paint in the foreground thinning to a pale wash and then to bare pencil in the distance",
-   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/folkTale.md"
+   "ref": "references/styles/folkTale.md"
   },
   {
    "n": 16,
@@ -156,7 +156,7 @@
    "id": "fox",
    "name": "Cut-paper collage",
    "about": "zero drawn lines: torn pieces with a white fibrous edge, scissor pieces crisp, each lifting a soft shadow off the piece below",
-   "ref": "plugins/anidoodle/skills/anidoodle/engine/src/canvas-core/fox.ts"
+   "ref": "engine/src/canvas-core/fox.ts"
   },
   {
    "n": 17,
@@ -164,7 +164,7 @@
    "id": "halftone",
    "name": "Newsprint halftone",
    "about": "web-offset newspaper print: black on a 45 degree AM screen plus one orange spot at 15 degrees, oil ink gaining into unbleached groundwood newsprint",
-   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/halftone.md"
+   "ref": "references/styles/halftone.md"
   },
   {
    "n": 18,
@@ -172,7 +172,7 @@
    "id": "isometric",
    "name": "Isometric cutaway",
    "about": "flat vector planes on a true 2:1 isometric grid, three tones per material, crisp edges, pen-tool order",
-   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/isometric.md"
+   "ref": "references/styles/isometric.md"
   },
   {
    "n": 19,
@@ -180,7 +180,7 @@
    "id": "koi",
    "name": "Marker comic",
    "about": "alcohol-marker cel fills with a hard shadow edge under one heavy contour that thickens away from the light",
-   "ref": "plugins/anidoodle/skills/anidoodle/engine/src/canvas-core/koi.ts"
+   "ref": "engine/src/canvas-core/koi.ts"
   },
   {
    "n": 20,
@@ -188,7 +188,7 @@
    "id": "lighthouse",
    "name": "Risograph",
    "about": "soy ink, one layer per drum multiplied through its own registration offset; every other colour an overprint, tone a halftone screen per ink angle, white is bare paper",
-   "ref": "plugins/anidoodle/skills/anidoodle/engine/src/canvas-core/lighthouse.ts"
+   "ref": "engine/src/canvas-core/lighthouse.ts"
   },
   {
    "n": 21,
@@ -196,7 +196,7 @@
    "id": "lowPoly",
    "name": "Low-poly",
    "about": "triangle meshes projected by hand through a pinhole camera, each facet flat-shaded by its normal against one low sun, painter-sorted far to near; no 3D engine",
-   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/lowPoly.md"
+   "ref": "references/styles/lowPoly.md"
   },
   {
    "n": 22,
@@ -204,7 +204,7 @@
    "id": "mellan",
    "name": "Single-line engraving",
    "about": "one unbroken engraved line whose width follows a procedural tone field: the whole picture is a single stroke",
-   "ref": "plugins/anidoodle/skills/anidoodle/engine/src/canvas-core/mellan.ts"
+   "ref": "engine/src/canvas-core/mellan.ts"
   },
   {
    "n": 23,
@@ -212,7 +212,7 @@
    "id": "midCentury",
    "name": "Mid-century gouache",
    "about": "opaque matte designer's gouache on warm illustration board, a dry brush dragged over the flats, a loose brush-and-ink line printed off register",
-   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/midCentury.md"
+   "ref": "references/styles/midCentury.md"
   },
   {
    "n": 24,
@@ -220,7 +220,7 @@
    "id": "moonPhases",
    "name": "Chalkboard",
    "about": "side-of-the-chalk scumble on a slate board, lit limbs worked twice, every stroke broken by the board's tooth with dust either side, ghosts of old lessons",
-   "ref": "plugins/anidoodle/skills/anidoodle/engine/src/canvas-core/moonPhases.ts"
+   "ref": "engine/src/canvas-core/moonPhases.ts"
   },
   {
    "n": 25,
@@ -228,7 +228,7 @@
    "id": "paintedOil",
    "name": "Oil on canvas",
    "about": "opaque oil paint with hog-bristle brushes on a toned linen canvas, lean block-in to fat impasto",
-   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/paintedOil.md"
+   "ref": "references/styles/paintedOil.md"
   },
   {
    "n": 26,
@@ -236,7 +236,7 @@
    "id": "paperCraft",
    "name": "Toy-theatre paper collage",
    "about": "a cardboard toy theatre: patterned and sugar papers cut and torn, gouache-painted cut-outs with a white sticker margin, every piece with a card edge and a gap to the flat behind",
-   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/paperCraft.md"
+   "ref": "references/styles/paperCraft.md"
   },
   {
    "n": 27,
@@ -244,7 +244,7 @@
    "id": "pixelArt",
    "name": "Pixel art",
    "about": "a 120x120 grid of cells, each one of 16 declared palette colours, laid one cell at a time and blown up by a whole number, no smoothing",
-   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/pixelArt.md"
+   "ref": "references/styles/pixelArt.md"
   },
   {
    "n": 28,
@@ -252,7 +252,7 @@
    "id": "pocketWatch",
    "name": "Ballpoint sketch",
    "about": "one blue ballpoint on cream cartridge, near-constant weight; tone only from where the hatching sits, plus the blob where a firm stroke stops",
-   "ref": "plugins/anidoodle/skills/anidoodle/engine/src/canvas-core/pocketWatch.ts"
+   "ref": "engine/src/canvas-core/pocketWatch.ts"
   },
   {
    "n": 29,
@@ -260,7 +260,7 @@
    "id": "ranunculus",
    "name": "Pencil & watercolour",
    "about": "graphite and pan watercolour on cold-press: washes that never quite fill their outline, form shaded toward one light, graphite over the paint",
-   "ref": "plugins/anidoodle/skills/anidoodle/engine/src/canvas-core/ranunculus.ts"
+   "ref": "engine/src/canvas-core/ranunculus.ts"
   },
   {
    "n": 30,
@@ -268,7 +268,7 @@
    "id": "rubberHose",
    "name": "Rubber hose",
    "about": "India ink at one pressure on a clear cel over a blue-pencil rough, flat grey paint on the back, photographed and printed on black-and-white film",
-   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/rubberHose.md"
+   "ref": "references/styles/rubberHose.md"
   },
   {
    "n": 31,
@@ -276,7 +276,7 @@
    "id": "scrapbook",
    "name": "Archival scrapbook",
    "about": "foxed rag-paper album page; torn cards, cellulose tape, a clothespin on twine; copperplate engravings hand-tinted; typewriter, ransom-note cut letters, red pen, rubber stamp",
-   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/scrapbook.md"
+   "ref": "references/styles/scrapbook.md"
   },
   {
    "n": 32,
@@ -284,7 +284,7 @@
    "id": "scratchboard",
    "name": "Scratchboard",
    "about": "white china clay under black India ink; every mark is ink scraped away with a knife or scratch nib",
-   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/scratchboard.md"
+   "ref": "references/styles/scratchboard.md"
   },
   {
    "n": 33,
@@ -292,7 +292,7 @@
    "id": "stipple",
    "name": "Pen-and-ink stipple",
    "about": "one 0.25 mm technical pen dotted straight down onto hot-press bristol; tone is dot density only",
-   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/stipple.md"
+   "ref": "references/styles/stipple.md"
   },
   {
    "n": 34,
@@ -300,7 +300,7 @@
    "id": "storybook",
    "name": "Storybook pencil + watercolour",
    "about": "storybook graphite and gentle pan watercolour, drawn for a recurring character",
-   "ref": "plugins/anidoodle/skills/anidoodle/engine/src/canvas-core/storybook.ts"
+   "ref": "engine/src/canvas-core/storybook.ts"
   },
   {
    "n": 35,
@@ -308,7 +308,7 @@
    "id": "sumiE",
    "name": "Sumi-e ink painting",
    "about": "one loaded soft brush of sumi ink, five dilutions, on unsized absorbent xuan paper, with a cinnabar seal",
-   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/sumiE.md"
+   "ref": "references/styles/sumiE.md"
   },
   {
    "n": 36,
@@ -316,7 +316,7 @@
    "id": "toyBrick",
    "name": "Toy brick",
    "about": "moulded ABS toy bricks, rendered flat-plastic in orthographic view: face tones by the cube rule, bevel highlights, seam hairlines, real studs, a soft ground shadow",
-   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/toyBrick.md"
+   "ref": "references/styles/toyBrick.md"
   },
   {
    "n": 37,
@@ -324,7 +324,7 @@
    "id": "woodcut",
    "name": "Ukiyo-e colour woodblock",
    "about": "water-based pigment printed by baren from hand-carved cherry blocks onto damp kozo washi: a sumi keyblock, flat colour blocks, bokashi wipes",
-   "ref": "plugins/anidoodle/skills/anidoodle/references/styles/woodcut.md"
+   "ref": "references/styles/woodcut.md"
   },
   {
    "n": 38,
@@ -332,7 +332,7 @@
    "id": "wren",
    "name": "Ink & line-wash",
    "about": "wet washes first that flood past the line and settle along each shape's bottom edge, backruns, then a flexible nib thick on the press and hair-thin on the lift",
-   "ref": "plugins/anidoodle/skills/anidoodle/engine/src/canvas-core/wren.ts"
+   "ref": "engine/src/canvas-core/wren.ts"
   },
   {
    "n": 39,

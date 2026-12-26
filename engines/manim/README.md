@@ -4,7 +4,7 @@ Python-scripted mathematical animation (Manim Community). Best for equations, gr
 
 ```bash
 uv tool install manim                 # needs a LaTeX install for MathTex (brew install --cask mactex-no-gui)
-cp -R engines/manim/starter/. projects/<project>/src/
+# create-project.ts --engine manim copies the starter into src/
 node scripts/preview.ts projects/<project>          # = manim -pql scene.py
 node scripts/render.ts projects/<project>           # = manim -qk --fps <fps> -r <w>,<h> -o master.mp4 scene.py
 ```

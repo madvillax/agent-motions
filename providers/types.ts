@@ -1,5 +1,5 @@
 // The contract every provider adapter implements. One file per adapter under
-// providers/<kind-folder>/<id>.ts with a default export of type Provider.
+// providers/<id>.ts with a default export of type Provider.
 import type { GenerateJob, GenerateKind } from "../scripts/lib/project.ts";
 
 export interface ProviderContext {

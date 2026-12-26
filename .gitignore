@@ -5,6 +5,7 @@ projects/*/stills/
 projects/*/generated-assets/*
 !projects/*/generated-assets/.gitkeep
 projects/*/src/out/
+.hyperframes/
 *_frames/
 *.blend1
 out/

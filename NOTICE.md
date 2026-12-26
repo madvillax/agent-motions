@@ -27,9 +27,6 @@ agent-motions is MIT licensed (see `LICENSE`). It bundles skills written by othe
 | `hyperframes/reverse-any-video` | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | Apache-2.0 |
 | `hyperframes/style-sampling` | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | Apache-2.0 |
 | `hyperframes/figma` | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | Apache-2.0 |
-| `hyperframes/slideshow` | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | Apache-2.0 |
-| `hyperframes/remotion-to-hyperframes` | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | Apache-2.0 |
-| `anidoodle/anidoodle` | [alexgreensh/anidoodle](https://github.com/alexgreensh/anidoodle) | Apache-2.0 |
 | `threejs/threejs-fundamentals` | [cloudai-x/threejs-skills](https://github.com/cloudai-x/threejs-skills) | MIT |
 | `threejs/threejs-animation` | [cloudai-x/threejs-skills](https://github.com/cloudai-x/threejs-skills) | MIT |
 | `threejs/threejs-geometry` | [cloudai-x/threejs-skills](https://github.com/cloudai-x/threejs-skills) | MIT |
@@ -39,26 +36,22 @@ agent-motions is MIT licensed (see `LICENSE`). It bundles skills written by othe
 | `threejs/threejs-postprocessing` | [cloudai-x/threejs-skills](https://github.com/cloudai-x/threejs-skills) | MIT |
 | `threejs/threejs-textures` | [cloudai-x/threejs-skills](https://github.com/cloudai-x/threejs-skills) | MIT |
 | `threejs/threejs-loaders` | [cloudai-x/threejs-skills](https://github.com/cloudai-x/threejs-skills) | MIT |
-| `threejs/threejs-asset-pipeline` | [cloudai-x/threejs-skills](https://github.com/cloudai-x/threejs-skills) | MIT |
-| `threejs/threejs-react-three-fiber` | [cloudai-x/threejs-skills](https://github.com/cloudai-x/threejs-skills) | MIT |
-| `threejs/threejs-performance` | [cloudai-x/threejs-skills](https://github.com/cloudai-x/threejs-skills) | MIT |
 | `blender-3d/finn-x-blender-mcp` | used with permission | Used with permission of the author (@finnardley); not covered by the repo MIT license |
 | `blender-3d/ricks-clips-studio` | used with permission | Used with permission of the author (@finnardley); not covered by the repo MIT license |
-| `blender-3d/blender-mcp` | [vladmdgolam/agent-skills](https://github.com/vladmdgolam/agent-skills) | MIT |
 | `launch-motion/product-launch-motion` | [AbubakrChan/product-launch-motion](https://github.com/AbubakrChan/product-launch-motion) | MIT |
-| `genai-video/higgsfield-faceless-video` | [higgsfield-ai/skills](https://github.com/higgsfield-ai/skills) | MIT |
 | `post-production/ffmpeg-skill` | [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) | MIT |
 
-Apache-2.0 components (anidoodle, HyperFrames skills) keep their LICENSE files, and anidoodle its NOTICE; keep them when you redistribute, and mark any files you change.
+Apache-2.0 components (HyperFrames skills) keep their LICENSE files; keep them when you redistribute, and mark any files you change.
 
 The **Finn × Blender MCP** kit (`blender-3d/finn-x-blender-mcp`, `blender-3d/ricks-clips-studio`) is the work of @finnardley and is included with the author's permission. It is not covered by this repository's MIT license; see the `NOTICE.md` in those folders.
 
 ## Installed from upstream, not bundled
 
-These plugins are listed in the marketplace but fetched from their own repositories at install time, because those repositories carry no license that allows redistribution:
+These plugins are listed in the marketplace but fetched from their own repositories at install time, because of their size or because their license does not allow redistribution:
 
 | Plugin | Repository | Why not bundled |
 |---|---|---|
+| `anidoodle` | [alexgreensh/anidoodle](https://github.com/alexgreensh/anidoodle) | Apache-2.0; 13 MB and 1,300 files, so it is installed from upstream at a pinned commit |
 | `remotion` | [remotion-dev/skills](https://github.com/remotion-dev/skills) | no license upstream |
 | `minimax-h3` | [MiniMax-AI/MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3) | no license upstream; 93 MB, so off by default |
 | `stickman` | [kaomei/stickman-video-director](https://github.com/kaomei/stickman-video-director) | MIT, but ~950 MB with its sound library and reference renders, so off by default |
@@ -66,4 +59,4 @@ These plugins are listed in the marketplace but fetched from their own repositor
 
 ## Tools used at runtime (not bundled)
 
-FFmpeg, Node.js, Python, uv, faster-whisper, Pillow, NumPy, Blender, Manim, HyperFrames CLI, Remotion CLI. Each is under its own license and installed by the user. Remotion requires a company license for some commercial uses; see `remotion:remotion-license`.
+FFmpeg, Node.js, Python, uv, faster-whisper, Pillow, NumPy, Kokoro-82M, Baku, Manim, HyperFrames CLI, Remotion CLI. Each is under its own license and installed by the user. Remotion requires a company license for some commercial uses; see `remotion:remotion-license`.

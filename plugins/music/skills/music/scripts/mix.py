@@ -72,7 +72,8 @@ def main():
         mix.append(f"[s{n}]")
 
     tail = f"amix=inputs={len(mix)}:normalize=0:duration=longest" if len(mix) > 1 else "anull"
-    trim = f",atrim=duration={length(a.video):.3f}" if a.video else ""
+    # pad first: audio shorter than the picture would otherwise cut the video short (-shortest)
+    trim = f",apad,atrim=duration={length(a.video):.3f}" if a.video else ""
     graph.append(f"{''.join(mix)}{tail}{trim},loudnorm=I={a.lufs}:TP=-1:LRA=11,aresample=48000[out]")
 
     cmd = ["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(graph)]

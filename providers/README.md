@@ -1,40 +1,24 @@
 # Providers
 
-Adapters that **generate** assets for a project: images, video clips, voice-over, music, sound effects and transcripts. Storyboard scenes list `generate` jobs; `pnpm assets <project>` runs them and records every output in `generated-assets/manifest.json` (provider, model, prompt, seed, license) so assets can be regenerated and their rights traced.
+Adapters that generate assets for a project. Storyboard scenes list `generate` jobs, `node scripts/generate-assets.ts <project>` runs them, and each output is recorded in `generated-assets/manifest.json` with its model, prompt, seed and licence.
 
 ```json
-{ "kind": "voice", "provider": "system-tts", "prompt": "Meet Northwind.", "out": "generated-assets/vo.wav" }
+{ "kind": "voice", "provider": "kokoro", "prompt": "Meet Northwind.", "out": "generated-assets/vo-hook.wav" }
 ```
 
-## Included (local, free, nothing leaves the machine)
+| id | Makes | Runs | Notes |
+|---|---|---|---|
+| `kokoro` | voice | locally, free | Natural voice-over. `options: { voice, speed, lang }`; `npx hyperframes tts --list` names the voices. First run downloads about 500 MB |
+| `system-tts` | voice | locally, free | macOS `say` / Linux `espeak-ng`. Scratch only. `options: { lang: "hi" }` picks the Hindi voice |
+| `whisper-local` | transcription | locally, free | Word timings for captions. `options: { lang, script: "vo.txt" }`; the script corrects spellings |
+| `manual` | anything | - | Made by hand or by another skill; listed as a to-do until the file exists |
+| `fal` | image, video, any fal.ai model | **paid**, `FAL_KEY` | `options.model` picks the model; images default to FLUX schnell |
+| `elevenlabs` | voice, music, sfx | **paid**, `ELEVENLABS_API_KEY` | Voice needs `options.voice_id`; music and sfx take `options.seconds` |
 
-| id | Kind | What |
-|---|---|---|
-| `whisper-local` | transcription | faster-whisper word timings (captions, lip-sync, edit points); any language Whisper knows, e.g. `options: { lang: "hi", script: "vo.txt" }` |
-| `system-tts` | voice | macOS `say` / Linux `espeak-ng` scratch voice-over for timing; `options: { lang: "hi" }` picks the Hindi voice (macOS Lekha) |
-| `manual` | any | made by hand or by another skill; listed as a to-do until the file exists |
+Paid adapters are skipped unless you add `--paid`. `--dry-run` lists every job first. Keys go in `.env` (see `.env.example`), which the scripts load themselves.
 
-## Adding a provider
+Use one voice job per scene, so `sync-timing.ts` can fit each scene to its line.
 
-1. Copy `_template.ts.example` to `providers/<kind-folder>/<id>.ts`.
-2. Implement `generate(job, ctx)`: call the API, write `ctx.outPath`, return model/seed/license.
-3. Add its key names to `.env.example`. Never commit keys.
-4. `pnpm validate <project>` now accepts `"provider": "<id>"`.
+**Another service:** copy `template.ts.example` to `<id>.ts` and implement `generate(job, ctx)`: call the API, write `ctx.outPath`, return the model, seed and licence. Set `local: false` when it costs money.
 
-Good candidates, by kind:
-
-| Folder | Examples of services with APIs |
-|---|---|
-| `image-generation/` | OpenAI Images, Google Imagen, fal.ai (Flux and others), Replicate, Stability |
-| `video-generation/` | Google Veo, fal.ai (Kling, Seedance and others), Runway, Luma, MiniMax Hailuo, Higgsfield |
-| `voice-generation/` | ElevenLabs, OpenAI TTS, Cartesia, HeyGen (via `hyperframes:media-use`) |
-| `music-generation/` | ElevenLabs Music, Stable Audio |
-| `transcription/` | OpenAI / Deepgram / AssemblyAI for hosted transcription |
-
-Check each service's current terms for commercial use of outputs and put them in the adapter's `license` field.
-
-## Rules
-
-- Generated assets are inputs to the edit, not the edit. Engines still compose, time, caption and mix them.
-- Same character across generations: pass the reference sheet on every call (see `character-animation`).
-- No likeness or voice of a real person without their consent.
+The same character across generations needs its reference sheet on every call (see the `character-animation` skill). No likeness or voice of a real person without their consent.

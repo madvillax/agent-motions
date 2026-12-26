@@ -20,7 +20,7 @@
     "render": "node scripts/render.ts",
     "qc": "node scripts/qc.ts",
     "check": "node scripts/validate.ts --repo",
-    "test": "node --test tests/",
+    "test": "node --test \"tests/*.test.ts\"",
     "doctor": "bash tools/doctor.sh"
   },
   "repository": {

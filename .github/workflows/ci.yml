@@ -17,7 +17,7 @@ jobs:
       - name: Repo consistency (marketplace, plugins, skills, mirrors, templates, projects)
         run: node scripts/validate.ts --repo
       - name: Tests (QC, timing, animatic, export, paid adapters against a fake API)
-        run: node --test tests/
+        run: node --test "tests/*.test.ts"
       - name: Shell syntax
         run: for f in tools/*.sh; do bash -n "$f"; done
       - name: Script and copy checker

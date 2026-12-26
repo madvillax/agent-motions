@@ -1,12 +1,12 @@
-// node --test tests/        (needs ffmpeg; no network, no keys)
+// node --test "tests/*.test.ts"        (needs ffmpeg; no network, no keys)
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import elevenlabs from "../providers/elevenlabs.ts";
 import fal from "../providers/fal.ts";
-import { MARKER, animaticHtml } from "../scripts/animatic.ts";
+import { animaticHtml, isAnimatic } from "../scripts/animatic.ts";
 import { capture, mediaSeconds } from "../scripts/lib/media.ts";
 import { args, listTemplates, readJson, today, ROOT } from "../scripts/lib/project.ts";
 import type { Project, Storyboard } from "../scripts/lib/project.ts";
@@ -58,7 +58,7 @@ test("qc measures a real file: black opening, silence and the index position", (
 
 test("qc does not call a line of text on a dark ground black", () => {
   const dark = join(tmp, "dark.mp4");
-  capture("ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i", "color=c=0x0A0A0B:s=1920x1080:r=30:d=2", "-vf", "drawbox=x=100:y=500:w=300:h=60:t=fill:color=white", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", dark]);
+  capture("ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i", "color=c=0x0A0A0B:s=1920x1080:r=30:d=2", "-vf", "drawbox=x=100:y=500:w=200:h=16:t=fill:color=white", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", dark]);
   assert.deepEqual(measure(dark).black, []);
 });
 
@@ -78,10 +78,15 @@ test("export.sh reaches the asked loudness, and mix.py keeps the full picture un
   assert.ok(m.lufs !== null && Math.abs(m.lufs + 16) <= 1, `${m.lufs} LUFS`);
 });
 
-test("the animatic carries the marker, tiles the scenes and escapes text", () => {
+test("an edited animatic is no longer ours to overwrite, and it tiles the scenes and escapes text", () => {
   const p = { title: "A <b>", slug: "a", template: "youtube-shorts", engine: "hyperframes", master: "short", deliverables: ["short"], duration: 5 } as Project;
   const html = animaticHtml(p, { scenes: [{ ...scene("one", 0, 2), text: ["<script>x"] }, scene("two", 2, 3)] });
-  assert.ok(html.startsWith(MARKER));
+  mkdirSync(join(tmp, "page/src"), { recursive: true });
+  const page = join(tmp, "page/src/index.html");
+  writeFileSync(page, html);
+  assert.equal(isAnimatic(join(tmp, "page")), true);
+  writeFileSync(page, html.replace("two", "my own scene")); // first line untouched, page edited
+  assert.equal(isAnimatic(join(tmp, "page")), false);
   assert.ok(!html.includes("<script>x") && html.includes("&lt;script&gt;x"));
   assert.equal(html.match(/<section /g)?.length, 2);
   assert.ok(html.includes('data-duration="5"') && html.includes('data-width="1080"'));
@@ -161,4 +166,35 @@ test("the scene voices are placed at their scene starts, and rebuilt when missin
   assert.ok(Math.abs(mediaSeconds(join(dir, VO)) - 5) < 0.05);
   const quiet = spans(capture("ffmpeg", ["-hide_banner", "-nostats", "-i", join(dir, VO), "-af", "silencedetect=n=-50dB:d=0.5", "-f", "null", "-"]).err, "silence", 5);
   assert.deepEqual(quiet.map((s) => [Math.round(s.start), Math.round(s.end)]), [[1, 2], [3, 5]]);
+  // the storyboard moved after the voice was placed: the track is placed again
+  writeFileSync(join(dir, "storyboard.json"), "{}");
+  utimesSync(join(dir, "storyboard.json"), new Date(), new Date(Date.now() + 5000));
+  refreshVoice(dir, { audio: { vo: VO } } as Project, [scenes[0], { ...scenes[1], duration: 5 }]);
+  assert.ok(Math.abs(mediaSeconds(join(dir, VO)) - 7) < 0.05);
+});
+
+test("a fal job survives a bad poll, and an interrupted one is resumed, not paid for again", async () => {
+  const real = globalThis.fetch;
+  let submits = 0, failures = 1;
+  const base = "https://queue.fal.run/fal-ai/flux/requests/r9";
+  globalThis.fetch = (async (url: any, init: any = {}) => {
+    url = String(url);
+    const json = (o: unknown) => new Response(JSON.stringify(o));
+    if (init.method === "POST") { submits++; return json({ request_id: "r9", status_url: `${base}/status`, response_url: base }); }
+    if (url.endsWith("/status")) return failures-- > 0 ? new Response("bad gateway", { status: 502 }) : json({ status: "COMPLETED" });
+    if (url === base) return json({ images: [{ url: "https://v3b.fal.media/b.png" }] });
+    return new Response("PNG");
+  }) as typeof fetch;
+  try {
+    const ctx = { projectDir: tmp, outPath: join(tmp, "b.png"), env: { FAL_KEY: "k", FAL_RETRY_MS: "1" }, log: () => {} };
+    const job = { kind: "image" as const, provider: "fal", prompt: "a cup", out: "b.png" };
+    await fal.generate(job, ctx);
+    assert.equal(submits, 1);
+    failures = 99;
+    await assert.rejects(fal.generate(job, ctx), /502/);
+    failures = 0;
+    await fal.generate(job, ctx);
+    assert.equal(submits, 2); // the second job was resumed
+    assert.ok(!existsSync(join(tmp, "b.png.fal.json")));
+  } finally { globalThis.fetch = real; }
 });

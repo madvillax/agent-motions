@@ -1,20 +1,23 @@
 // Draw the storyboard as a moving HyperFrames page, so a project renders before anything is built.
 //   node scripts/animatic.ts <project>     # (re)writes src/index.html from storyboard.json + the brand
-// create-project runs it for HyperFrames projects. It never overwrites a page you have edited by hand:
-// building starts by deleting the marker comment on the first line.
+// create-project runs it for HyperFrames projects. The first line carries a hash of the page, so any edit
+// by hand turns it into your page, and it is never overwritten again.
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { FORMATS, args, loadBrand, projectDir, readJson } from "./lib/project.ts";
 import type { Brand, Project, Storyboard } from "./lib/project.ts";
 
-export const MARKER = "<!-- animatic: generated from storyboard.json; delete this line when you start building by hand -->";
+const hash = (body: string) => createHash("sha256").update(body).digest("hex").slice(0, 16);
+const seal = (body: string) => `<!-- animatic ${hash(body)}: generated from storyboard.json. Edit freely: a changed page is never regenerated -->\n${body}`;
 
 const PLAIN: Brand = { name: "", colors: { background: "#0A0A0B", text: "#F5F5F4", accent: "#7C8CFF", muted: "#8A8A93" }, fonts: { display: "Inter", text: "Inter" } };
 const esc = (s: string) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
 export function isAnimatic(dir: string, src = "src"): boolean {
   const f = join(dir, src, "index.html");
-  return existsSync(f) && readFileSync(f, "utf8").startsWith(MARKER);
+  const m = existsSync(f) ? readFileSync(f, "utf8").match(/^<!-- animatic ([0-9a-f]{16}):.*-->\n([\s\S]*)$/) : null;
+  return m !== null && hash(m[2]) === m[1];
 }
 
 export function animaticHtml(p: Project, sb: Storyboard, brand: Brand = PLAIN): string {
@@ -29,8 +32,7 @@ export function animaticHtml(p: Project, sb: Storyboard, brand: Brand = PLAIN): 
       </section>`;
   }).join("\n");
   const cues = sb.scenes.map((s, i) => ({ sel: `#s${i}`, at: s.start, len: s.duration }));
-  return `${MARKER}
-<!doctype html>
+  return seal(`<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -66,7 +68,7 @@ ${scenes}
     </script>
   </body>
 </html>
-`;
+`);
 }
 
 /** Write the animatic. Returns false (and leaves the file alone) when src/index.html was built by hand. */

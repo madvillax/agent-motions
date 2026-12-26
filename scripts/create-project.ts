@@ -4,6 +4,7 @@
 //        [--brand northwind] [--master short] [--deliverables short,square] [--duration 30] [--title "Northwind launch"]
 // A new project renders straight away: HyperFrames projects start as an animatic of the storyboard,
 // other engines with a copy of engines/<engine>/starter. It then prints the stage plan.
+import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ENGINES, FORMATS, ROOT, args, listBrands, listStyles, listTemplates, readJson, slugify, today } from "./lib/project.ts";
@@ -41,7 +42,8 @@ export function createProject(name: string, opts: Record<string, string | boolea
   const tdir = join(ROOT, "templates", template);
   const { $comment: _c, ...base } = readJson<Omit<Project, "title" | "slug"> & { $comment?: string }>(join(tdir, "template.json"));
 
-  const slug = slugify(name);
+  // a name with no Latin letters or digits still needs a folder of its own
+  const slug = slugify(name) || `video-${createHash("sha256").update(name).digest("hex").slice(0, 6)}`;
   const dir = join(ROOT, "projects", `${today()}-${slug}`);
   if (existsSync(dir)) throw new Error(`exists: ${dir}`);
 

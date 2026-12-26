@@ -4,7 +4,7 @@ Run `bash tools/doctor.sh` first, and these before a pull request:
 
 ```bash
 node scripts/validate.ts --repo
-node --test tests/
+node --test "tests/*.test.ts"
 ```
 
 | Adding | Put it in | Notes |

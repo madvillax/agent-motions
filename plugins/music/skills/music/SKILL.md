@@ -19,7 +19,7 @@ Scripts are in `scripts/`. `beats.py` runs with `uv run` (installs numpy itself)
 | Route | When | How |
 |---|---|---|
 | **Composed in code** | hand-drawn/2D pieces, full control, zero license risk | `anidoodle:anidoodle` scores music in code (21 genres) |
-| **Generated** | custom length and mood, launch films | a music model through `providers/music-generation` or `hyperframes:media-use`; keep the provider's terms with the project |
+| **Generated** | custom length and mood, launch films | a music model through `providers/README.md` or `hyperframes:media-use`; keep the provider's terms with the project |
 | **Library track** | real instruments, fast | a royalty-free library; record title, artist, URL and license in `assets/audio/LICENSES.md` |
 | **The user's own track** | brand already has music | ask for stems if they exist |
 

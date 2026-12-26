@@ -45,13 +45,13 @@ export function assembleVoice(dir: string, scenes: Scene[]): void {
   capture("ffmpeg", ["-v", "error", "-y", ...placed.flatMap((c) => ["-i", c.file]), "-filter_complex", graph, "-map", "[out]", join(dir, VO)]);
 }
 
-/** Rebuild VO when it is missing (it is not committed) or a scene's voice was made again after it. */
+/** Rebuild VO when it is missing (it is not committed), or a clip or the storyboard changed after it. */
 export function refreshVoice(dir: string, p: Project, scenes: Scene[]): void {
   if (p.audio?.vo !== VO) return;
   const clips = scenes.flatMap(voiceJobs).map((g) => join(dir, g.out));
   if (!clips.length || clips.includes(join(dir, VO)) || !clips.every((f) => existsSync(f))) return;
   const vo = join(dir, VO);
-  if (!existsSync(vo) || clips.some((f) => statSync(f).mtimeMs > statSync(vo).mtimeMs)) assembleVoice(dir, scenes);
+  if (!existsSync(vo) || [...clips, join(dir, "storyboard.json")].some((f) => existsSync(f) && statSync(f).mtimeMs > statSync(vo).mtimeMs)) assembleVoice(dir, scenes);
 }
 
 if (import.meta.main) {
@@ -67,11 +67,19 @@ if (import.meta.main) {
   if (!jobs.length) { console.log("no voice jobs in the storyboard; nothing to fit"); process.exit(0); }
   if (missing.length) { console.error(`✗ not recorded yet: ${missing.map((j) => j.out).join(", ")}\n  run: node scripts/generate-assets.ts ${a._[0]}`); process.exit(1); }
 
-  // one voice job for a many-scene film is a single read of the whole script: it can only be compared as a whole
+  // One voice job in a many-scene film may be a read of the whole script, so no scene is fitted to it;
+  // it is still placed at its scene's start and used.
   if (jobs.length === 1 && sb.scenes.length > 1) {
     const s = mediaSeconds(jobs[0].file);
     console.log(`one voice file for the whole film: ${s.toFixed(2)} s of speech in ${p.duration} s. Use one voice job per scene to fit scenes to it.`);
-    process.exit(s > p.duration ? 1 : 0);
+    const start = sb.scenes.find((x) => x.id === jobs[0].scene)!.start;
+    if (start + s > p.duration + 0.05) { console.error(`✗ it starts at ${start} s and would be cut off; lengthen the scenes or shorten the read`); process.exit(1); }
+    if (a.apply) {
+      if (jobs[0].out !== VO) assembleVoice(dir, sb.scenes);
+      writeFileSync(join(dir, "project.json"), JSON.stringify({ ...p, audio: { ...p.audio, vo: VO } }, null, 2) + "\n");
+      console.log(`✓ placed at ${start} s in ${VO}`);
+    }
+    process.exit(0);
   }
 
   const lengths = jobs.map((j) => ({ ...j, seconds: mediaSeconds(j.file) }));

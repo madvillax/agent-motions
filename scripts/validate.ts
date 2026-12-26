@@ -71,7 +71,11 @@ function checkRepo(providers: string[]): string[] {
   const enabled = Object.keys(readJson<{ enabledPlugins?: Record<string, boolean> }>(join(ROOT, ".claude/settings.json")).enabledPlugins ?? {});
   for (const e of enabled) if (e.endsWith(`@${mkt.name}`) && !mkt.plugins.some((p) => `${p.name}@${mkt.name}` === e)) errs.push(`.claude/settings.json enables ${e}, which is not in the marketplace`);
   // guides must not point at files that are gone: every `scripts/x.ts`-style path they name has to exist
-  const own = readdirSync(join(ROOT, "plugins/motion-studio/skills")).map((s) => `plugins/motion-studio/skills/${s}/SKILL.md`);
+  const lock = readJson<{ skills: { plugin: string; skill: string; license?: string; source?: string }[] }>(join(ROOT, "skills-lock.json"));
+  const own = lock.skills.filter((s) => s.source === "local" && s.license === "MIT").flatMap((s) => {
+    const dir = `plugins/${s.plugin}/skills/${s.skill}`;
+    return (readdirSync(join(ROOT, dir), { recursive: true }) as string[]).filter((f) => f.endsWith(".md")).map((f) => `${dir}/${f}`);
+  });
   for (const f of ["README.md", "AGENTS.md", "CLAUDE.md", "CONTRIBUTING.md", "engines/README.md", "providers/README.md", "plugins/motion-studio/commands/new-video.md", ...own]) {
     for (const m of readFileSync(join(ROOT, f), "utf8").matchAll(/(?<![\w/.-])(?:scripts|tools|engines|providers|brands|styles|templates|tests|docs|workflows|components)\/[\w./-]*\w/g)) {
       if (!/\/(x|name)\b/.test(m[0]) && !existsSync(join(ROOT, m[0])) && !existsSync(join(ROOT, f, "..", m[0]))) errs.push(`${f} names ${m[0]}, which does not exist`);

@@ -24,7 +24,7 @@ node scripts/render.ts <project> [--quality draft|looks|delivery]   # render, mi
 node scripts/qc.ts <project|video.mp4>             # measure a finished video, write a contact sheet
 node scripts/style.ts <number|name>                # what a numbered style is and how to build it
 bash tools/export.sh <short|feed|square|long|long4k|cinema> in.mp4
-node scripts/validate.ts --repo && node --test tests/    # after changing the repo itself
+node scripts/validate.ts --repo && node --test "tests/*.test.ts"    # after changing the repo itself
 ```
 
 ## Where things are

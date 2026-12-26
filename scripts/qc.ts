@@ -8,7 +8,7 @@ import { closeSync, existsSync, openSync, readSync, statSync, writeFileSync } fr
 import { join, resolve } from "node:path";
 import { capture } from "./lib/media.ts";
 import { FORMATS, ROOT, args, projectDir, readJson } from "./lib/project.ts";
-import type { FormatName, Project } from "./lib/project.ts";
+import type { FormatName, Project, Storyboard } from "./lib/project.ts";
 
 export interface Expect { format?: FormatName; duration?: number; lufs: number; sound: boolean }
 export interface Span { start: number; end: number }
@@ -84,10 +84,10 @@ export function measure(file: string): Measured {
   const audio = info.streams.some((s: { codec_type: string }) => s.codec_type === "audio");
   const [n, d] = String(v.avg_frame_rate).split("/").map(Number);
   const duration = Number(info.format.duration);
-  // one decode for everything; the picture checks run on a small copy. "Black" means 99.8% of the picture,
-  // so a line of text on a dark ground does not count.
+  // one decode for everything; the picture checks run on a small copy. "Black" means
+  // all of the picture, so one small line of text on a dark ground does not count.
   const log = capture("ffmpeg", ["-hide_banner", "-nostats", "-i", file,
-    "-vf", "scale=320:-2,blackdetect=d=0.1:pic_th=0.998:pix_th=0.06,freezedetect=n=-60dB:d=3",
+    "-vf", "scale=320:-2,blackdetect=d=0.1:pic_th=0.9999:pix_th=0.06,freezedetect=n=-60dB:d=3",
     ...(audio ? ["-af", "ebur128=peak=true"] : ["-an"]), "-f", "null", "-"]).err;
   const summary = log.slice(log.lastIndexOf("Summary:"));
   const num = (re: RegExp) => { const m = audio ? summary.match(re) : null; const x = m ? Number(m[1]) : NaN; return Number.isFinite(x) ? x : null; };
@@ -105,7 +105,10 @@ export function contactSheet(file: string, duration: number, wide: boolean): str
   return out;
 }
 
-export function report(file: string, want: Expect): { file: string; measured: Measured; findings: Finding[]; sheet: string } {
+export interface Result { file: string; measured: Measured; findings: Finding[]; sheet: string }
+export interface QcFile { checked: string; errors: number; results: Result[] }
+
+export function report(file: string, want: Expect): Result {
   const measured = measure(file);
   const findings = judge(measured, want);
   const sheet = contactSheet(file, measured.duration, measured.width > measured.height);
@@ -117,13 +120,19 @@ export function report(file: string, want: Expect): { file: string; measured: Me
   return { file: file.replace(ROOT + "/", ""), measured, findings, sheet: sheet.replace(ROOT + "/", "") };
 }
 
+/** A storyboard with recorded lines must end up with sound, even if nobody set audio.vo. */
+function hasVoice(dir: string): boolean {
+  const f = join(dir, "storyboard.json");
+  return existsSync(f) && readJson<Storyboard>(f).scenes.some((s) => s.generate?.some((g) => g.kind === "voice"));
+}
+
 /** QC a project's deliverables. Returns the number of errors. */
 export function qcProject(dir: string, only?: FormatName[]): number {
   const p = readJson<Project>(join(dir, "project.json"));
   const out = join(ROOT, "output", p.slug);
-  const want = { duration: p.duration, lufs: p.audio?.lufs ?? -14, sound: Boolean(p.audio?.music || p.audio?.vo) };
+  const want = { duration: p.duration, lufs: p.audio?.lufs ?? -14, sound: Boolean(p.audio?.music || p.audio?.vo) || hasVoice(dir) };
   let errors = 0;
-  const results = [];
+  const results: Result[] = [];
   for (const format of only ?? p.deliverables) {
     const file = join(out, `${p.slug}.${format}.mp4`);
     if (!existsSync(file)) { console.log(`✗ ${file.replace(ROOT + "/", "")} is missing`); errors++; continue; }
@@ -131,7 +140,14 @@ export function qcProject(dir: string, only?: FormatName[]): number {
     errors += r.findings.filter((x) => x.level === "error").length;
     results.push(r);
   }
-  if (results.length) writeFileSync(join(out, "qc.json"), JSON.stringify({ checked: new Date().toISOString(), errors, results }, null, 2) + "\n");
+  if (results.length) {
+    // after --only, keep what is still true about the other deliverables: their file has not changed since
+    const qcFile = join(out, "qc.json");
+    const before = existsSync(qcFile) ? readJson<QcFile>(qcFile) : null;
+    const kept = (before?.results ?? []).filter((r) => !results.some((n) => n.file === r.file) && existsSync(join(ROOT, r.file)) && statSync(join(ROOT, r.file)).mtimeMs <= Date.parse(before!.checked));
+    const all = [...results, ...kept];
+    writeFileSync(qcFile, JSON.stringify({ checked: new Date().toISOString(), errors: all.flatMap((r) => r.findings).filter((x) => x.level === "error").length, results: all }, null, 2) + "\n");
+  }
   return errors;
 }
 
